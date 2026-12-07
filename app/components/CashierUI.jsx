@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { safeFetchJson, getSessionErrorKind, tabLogout } from '@/lib/clientFetch';
 import { getLocalizedSingleString } from '@/lib/displayName';
 import { useOrderEvents } from '@/lib/orderEvents';
@@ -48,7 +47,6 @@ const REPORT_PRESETS = [
 const REPORT_COPY = {
   en: {
     title: 'Revenue & Menu Item Performance',
-    subtitle: 'Paid revenue and completed item lines in the selected business range.',
     item: 'Item',
     units: 'Units',
     orders: 'Orders',
@@ -56,13 +54,11 @@ const REPORT_COPY = {
     expand: 'Show report',
     collapse: 'Hide report',
     unattributed: 'Unattributed',
-    roundingNote: 'Card totals follow canonical Birr rounding; item amounts are line-level.',
     noItems: 'No completed items in this range.',
     error: 'Unable to load the revenue report.',
   },
   am: {
     title: 'የገቢ እና የምናሌ አፈጻጸም',
-    subtitle: 'በተመረጠው የስራ ክልል ውስጥ የተከፈለ ገቢ እና የተጠናቀቁ እቃዎች።',
     item: 'እቃ',
     units: 'ብዛት',
     orders: 'ትዕዛዞች',
@@ -70,13 +66,11 @@ const REPORT_COPY = {
     expand: 'ሪፖርት አሳይ',
     collapse: 'ሪፖርት ደብቅ',
     unattributed: 'ያልተመደበ',
-    roundingNote: 'የካርድ ድምሮች በቀኖናዊ የብር ማጠጋጋት ይታያሉ፤ የእቃ መጠኖች በመስመር ደረጃ ናቸው።',
     noItems: 'በዚህ ክልል የተጠናቀቁ እቃዎች የሉም።',
     error: 'የገቢ ሪፖርቱን መጫን አልተቻለም።',
   },
   om: {
     title: 'Galii fi Raawwii Meeshaa Menuu',
-    subtitle: "Galii kaffalame fi sarara meeshaa xumurame daangaa hojii filatame keessatti.",
     item: 'Meeshaa',
     units: "Baay'ina",
     orders: 'Ajajoota',
@@ -84,7 +78,6 @@ const REPORT_COPY = {
     expand: 'Riipeertii agarsiisi',
     collapse: 'Riipeertii dhoksi',
     unattributed: 'Kan hin ramadamne',
-    roundingNote: "Ida'oon kaardii safartuu Birrii kanonaalii hordofa; hangi meeshaa sadarkaa sararaati.",
     noItems: "Daangaa kana keessatti meeshaan xumurame hin jirin.",
     error: "Riipeertii galii fecuu hin danda'amne.",
   },
@@ -831,16 +824,6 @@ export default function CashierUI() {
 
           <div className="flex items-center gap-2">
             <LanguageToggle />
-            <Link
-              href="/"
-              aria-label={t('home')}
-              title={t('home')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] text-[var(--c-muted)] shadow-sm hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" />
-              </svg>
-            </Link>
             <ThemeToggleHome />
           </div>
         </div>
@@ -869,7 +852,6 @@ export default function CashierUI() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 id="cashier-report-title" className="text-xs font-black uppercase tracking-widest text-[var(--c-muted)]">{reportLabels.title}</h2>
-              <p className="mt-1 hidden text-[11px] font-medium text-[var(--c-muted)] sm:block">{reportLabels.subtitle}</p>
               <p className="mt-1 text-[11px] font-bold text-[var(--c-text)]" aria-live="polite">{reportDateLabel}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -940,7 +922,6 @@ export default function CashierUI() {
                     {reportLabels.unattributed}: <span className="font-black text-[var(--c-text)]">{fmtMoney(reportRevenue.unattributed)}</span>
                   </p>
                 ) : null}
-                <p className="mt-1 text-[10px] font-medium text-[var(--c-muted)]">{reportLabels.roundingNote}</p>
                 <div className="mt-3 grid gap-3 lg:grid-cols-2">
                   <MenuItemGroup title={t('food')} items={foodReportItems} copy={reportLabels} lang={lang} />
                   <MenuItemGroup title={t('drink')} items={drinkReportItems} copy={reportLabels} lang={lang} />

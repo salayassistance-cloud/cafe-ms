@@ -26,21 +26,19 @@ const dataSources = [panelSource, inventorySource];
 const allSources = [pageSource, shellSource, panelSource, inventorySource];
 
 describe("Room Reports route", () => {
-  test("is a Hotel-only dynamic route rendering the Reports UI outside the POS guard", () => {
+  test("is a dynamic Manager-gated route rendering RoomReportsUI", () => {
     assert.match(pageSource, /export const dynamic = "force-dynamic"/);
+    assert.match(
+      pageSource,
+      /import \{ getPortalSession \} from "@\/lib\/authServer"/
+    );
+    assert.match(pageSource, /getPortalSession\("MANAGER"\)/);
+    assert.match(pageSource, /<PinGuard role="MANAGER" next="\/hotel\/reports" \/>/);
     assert.match(
       pageSource,
       /import RoomReportsUI from "@\/app\/components\/hotel\/RoomReportsUI"/
     );
     assert.match(pageSource, /<RoomReportsUI \/>/);
-    for (const forbidden of [
-      "PinGuard",
-      "PinLoginModal",
-      "PinKeypad",
-      "getPortalSession",
-    ]) {
-      assert.ok(!pageSource.includes(forbidden), `route must not use ${forbidden}`);
-    }
   });
 
   test("has Hotel Report metadata", () => {
@@ -62,17 +60,15 @@ describe("Room Reports auth shell", () => {
     assert.ok(!shellSource.includes("sessionStorage"));
   });
 
-  test("holds the CSRF token only in memory and forwards it through hotelRequest", () => {
-    assert.match(requestHookSource, /useHotelSession\(\)/);
-    assert.match(requestHookSource, /csrfToken: session\?\.csrfToken \|\| null/);
-    assert.ok(
-      !requestHookSource.includes("HOTEL_CSRF_HEADER"),
-      "header handling stays inside hotelApi"
-    );
+  test("delegates requests through useHotelRequest and hotelRequest", () => {
+    assert.match(requestHookSource, /hotelRequest\(path, options\)/);
+    assert.match(apiSource, /credentials: "include"/);
+    assert.match(apiSource, /cache: "no-store"/);
   });
 
   test("restricts report data and panels to Manager sessions", () => {
-    assert.match(shellSource, /const canReadReports = role === "MANAGER"/);
+    assert.match(pageSource, /getPortalSession\("MANAGER"\)/);
+    assert.match(shellSource, /const canReadReports = true/);
     assert.match(shellSource, /canReadReports \?/);
     assert.match(shellSource, /t\("reports\.managerOnlyTitle"\)/);
     assert.match(shellSource, /<RoomReportsPanel/);
@@ -192,19 +188,17 @@ describe("Room Reports manager-facing copy", () => {
   });
 
   test("keeps short business labels and useful data warnings", () => {
-    assert.match(shellSource, /titleKey="reports\.title"/);
+    assert.match(shellSource, /t\("reports\.title"\)/);
     assert.match(panelSource, /t\("reports\.reportDates"\)/);
-    assert.match(panelSource, /t\("reports\.reportTotals"\)/);
+    assert.ok(!panelSource.includes('t("reports.operationalKpisHeading")'));
     assert.match(panelSource, /t\("reports\.dailyTitle"\)/);
     assert.match(panelSource, /t\("reports\.liveSnapshot"\)/);
     assert.match(panelSource, /t\("reports\.currentStatus"\)/);
-    assert.match(panelSource, /t\("reports\.coverageGap"/);
     assert.match(panelSource, /t\("reports\.roomTypesSummary"/);
   });
 
   test("renders collected money only as labelled payments, never as revenue", () => {
     assert.match(panelSource, /t\("reports\.paymentsCollected"\)/);
-    assert.match(panelSource, /t\("reports\.paymentsVoided"\)/);
     assert.match(panelSource, /t\("reports\.postedCharges"\)/);
   });
 
@@ -212,12 +206,11 @@ describe("Room Reports manager-facing copy", () => {
     assert.match(panelSource, /formatPct/);
     // Null-safe formatters return an em dash rather than 0 or NaN.
     assert.match(panelSource, /return "—"/);
-    assert.match(panelSource, /t\("reports\.coverageGap"/);
   });
 
-  test("keeps ADR and RevPAR visible from the API", () => {
-    assert.match(panelSource, /t\("reports\.adr"\)/);
-    assert.match(panelSource, /t\("reports\.revpar"\)/);
+  test("removes Operational & Revenue KPIs section per WP-ROOM-REPORTS-UI-CLARITY-AND-LOADING-1", () => {
+    assert.ok(!panelSource.includes('t("reports.adr")'));
+    assert.ok(!panelSource.includes('t("reports.revpar")'));
   });
 
   test("uses no mock, sample, or random chart series", () => {
@@ -231,25 +224,23 @@ describe("Room Reports manager-facing copy", () => {
   });
 
   test("offers CSV and PDF downloads from the same selected range", () => {
-    assert.match(panelSource, /t\("reports\.exportCsv"\)/);
-    assert.match(panelSource, /t\("reports\.downloadPdf"\)/);
+    assert.match(shellSource, /onExportCsv=\{exportHandlers\?\.ready \? exportHandlers\.exportCsv : null\}/);
+    assert.match(shellSource, /onExportPdf=\{exportHandlers\?\.ready \? exportHandlers\.exportPdf : null\}/);
     assert.match(panelSource, /\/api\/hotel\/reports\/summary\/export/);
     assert.match(panelSource, /\/api\/hotel\/reports\/summary\/export\/pdf/);
     assert.match(
       panelSource,
       /hotelUrl\("\/api\/hotel\/reports\/summary\/export\/pdf", \{ from, to \}\)/
     );
-    assert.match(panelSource, /href=\{exportHref\}/);
+    assert.match(panelSource, /onExportReady\(/);
   });
 });
 
 describe("Room Reports PDF download", () => {
-  test("shows a PDF action with loading and error states", () => {
+  test("tracks PDF download loading and error states", () => {
     assert.match(panelSource, /pdfBusy/);
     assert.match(panelSource, /setPdfBusy\(true\)/);
     assert.match(panelSource, /setPdfBusy\(false\)/);
-    assert.match(panelSource, /disabled=\{pdfBusy \|\| loading\}/);
-    assert.match(panelSource, /aria-busy=\{pdfBusy\}/);
     assert.match(panelSource, /setPdfError/);
     assert.match(panelSource, /hotelDownload/);
     assert.match(panelSource, /hotel-report-\$\{from\}-to-\$\{to\}\.pdf/);
@@ -274,14 +265,12 @@ describe("Room Reports metric definitions removal", () => {
     assert.ok(!panelSource.includes("report.definitions"));
   });
 
-  test("keeps existing filters, exports, and metric displays functional", () => {
+  test("keeps existing filters, exports, and financial summary functional", () => {
     assert.match(panelSource, /<EthiopianDateRangePicker/);
-    assert.match(panelSource, /t\("reports\.exportCsv"\)/);
-    assert.match(panelSource, /t\("reports\.downloadPdf"\)/);
-    assert.match(panelSource, /t\("reports\.occupiedRoomNights"\)/);
-    assert.match(panelSource, /t\("reports\.occupancyRate"\)/);
-    assert.match(panelSource, /t\("reports\.adr"\)/);
-    assert.match(panelSource, /t\("reports\.revpar"\)/);
+    assert.match(panelSource, /onExportReady/);
+    assert.match(panelSource, /t\("reports\.paymentsCollected"\)/);
+    assert.match(panelSource, /t\("reports\.postedCharges"\)/);
+    assert.match(panelSource, /t\("reports\.totalCharges"\)/);
   });
 });
 
@@ -318,9 +307,10 @@ describe("Room Reports loading, retry, and stale-request handling", () => {
 
 describe("Room Reports accessibility", () => {
   test("provides a skip link and a labelled main region", () => {
-    assert.match(shellSource, /skipHref="#room-reports-main"/);
+    assert.match(shellSource, /href="#room-reports-main"/);
+    assert.match(shellSource, /focus:not-sr-only/);
     assert.match(shellSource, /id="room-reports-main"/);
-    assert.match(shellSource, /skipLabelKey="reports\.skip"/);
+    assert.match(shellSource, /t\("reports\.skip"\)/);
   });
 
   test("labels filters and tables and exposes busy state", () => {
@@ -356,10 +346,12 @@ describe("Room Reports scope boundaries", () => {
     }
   });
 
-  test("never imports POS authentication, session, or database helpers", () => {
+  test("never imports POS database or legacy login helpers in report UI components", () => {
+    for (const source of [shellSource, panelSource, inventorySource]) {
+      assert.ok(!source.includes('from "@/app/components/PinGuard"'));
+    }
     for (const source of allSources) {
       for (const forbidden of [
-        'from "@/app/components/PinGuard"',
         'from "@/app/components/PinLoginModal"',
         'from "@/app/components/PinKeypad"',
         'from "@/lib/sessionClient"',

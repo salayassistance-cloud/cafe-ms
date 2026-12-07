@@ -266,7 +266,7 @@ describe("C1 — valid catalog-backed orders and existing flows still work", () 
     assert.equal(doc.items[0].components[0].note, "no onion");
   });
 
-  test("EXTRA/component identity rules are unchanged (extraItemId only, catalog parent required)", () => {
+  test("EXTRA/component identity rules are unchanged (extraItemId + quantity + unitPrice, catalog parent required)", () => {
     const extraItemId = new mongoose.Types.ObjectId().toString();
     const accepted = validateCreateOrderPayload(
       payload([
@@ -282,14 +282,17 @@ describe("C1 — valid catalog-backed orders and existing flows still work", () 
       "extraItemId",
       "kind",
       "quantity",
+      "unitPrice",
     ]);
     assert.equal(accepted.data.items[0].components[0].extraItemId, extraItemId);
+    assert.equal(accepted.data.items[0].components[0].quantity, 2);
+    assert.equal(accepted.data.items[0].components[0].unitPrice, 9999);
 
     const freeTextParent = validateCreateOrderPayload(
       payload([
         line({
           itemId: undefined,
-          components: [{ kind: "PRICED_COMPONENT", extraItemId, quantity: 1 }],
+          components: [{ kind: "PRICED_COMPONENT", extraItemId, quantity: 1, unitPrice: 25 }],
         }),
       ])
     );

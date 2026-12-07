@@ -6,9 +6,9 @@ import { requireAuth } from "@/lib/security";
 import { can } from "@/lib/policy";
 import { withApi } from "@/lib/withApi";
 import { ok, fail, isDbError } from "@/lib/apiResponse";
-import { validateRecipeUpdate } from "@/lib/recipeValidation";
+import { validateRecipeUpdate, validateRecipeDelete } from "@/lib/recipeValidation";
 import { serializeRecipe } from "@/lib/recipeService";
-import { updateRecipe } from "@/lib/recipeWriteService";
+import { updateRecipe, deactivateRecipe, recipeVersionOf } from "@/lib/recipeWriteService";
 import { isRecipeWriteError } from "@/lib/recipeUnitCoordination";
 import { validateObjectId, sanitizeString } from "@/lib/validate";
 
@@ -50,7 +50,7 @@ async function patchHandler(request, { params }) {
     const responseMenuDoc = doc.menuItemId ? await MenuItem.findById(doc.menuItemId).lean() : null;
     const menuMap = responseMenuDoc ? new Map([[String(responseMenuDoc._id), responseMenuDoc]]) : new Map();
     const responseInvIds = (doc.ingredients || []).map((i) => String(i.inventoryItemId));
-    const responseInvDocs = responseInvIds.length ? await InventoryItem.find({ _id: { $in: responseInvIds } }).select("name category unit currentStock status").lean() : [];
+    const responseInvDocs = responseInvIds.length ? await InventoryItem.find({ _id: { $in: responseInvIds } }).select("name category stockGroup unit currentStock reservedStock minimumStock cost status").lean() : [];
     const invMap = new Map(responseInvDocs.map((i) => [String(i._id), i]));
 
     return ok({ recipe: serializeRecipe(doc, menuMap, invMap) }, 200);
@@ -75,20 +75,44 @@ async function deleteHandler(request, { params }) {
   const sid = sanitizeString(id, { maxLen: 50 });
   if (!sid || !validateObjectId(sid)) return fail("Invalid recipe id", 400);
 
+  const len = request.headers.get("content-length");
+  if (len && Number(len) > 50 * 1024) return fail("Payload too large", 413);
+
+  let body = null;
+  try {
+    const text = await request.text();
+    if (text && text.trim()) {
+      body = JSON.parse(text);
+    }
+  } catch {
+    return fail("Invalid request body", 400);
+  }
+
+  const { searchParams } = new URL(request.url);
+  const validated = validateRecipeDelete(body, searchParams);
+  if (!validated.ok) return fail(validated.error, 400, validated.code);
+
   try {
     const conn = await connectToDatabase();
-    const Recipe = getRecipeModel(conn);
-    const doc = await Recipe.findOneAndUpdate(
-      { _id: sid },
-      { $set: { isActive: false, updatedAt: new Date() } },
-      { returnDocument: 'after' }
-    ).lean();
-    if (!doc) return fail("Recipe not found", 404);
-    return ok({ recipe: { _id: String(doc._id), isActive: doc.isActive } }, 200);
+    const doc = await deactivateRecipe(conn, sid, {
+      version: validated.data.version,
+      actor: auth.payload,
+    });
+    return ok(
+      {
+        recipe: {
+          _id: String(doc._id),
+          isActive: doc.isActive,
+          version: recipeVersionOf(doc),
+        },
+      },
+      200
+    );
   } catch (err) {
+    if (isRecipeWriteError(err)) return fail(err.message, err.status, err.code);
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] recipes DELETE error:", err);
-    return fail(err?.message || "Failed to deactivate recipe", 500);
+    return fail("Failed to deactivate recipe", 500);
   }
 }
 

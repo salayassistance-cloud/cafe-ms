@@ -12,8 +12,8 @@ import { normalizeStockGroup } from "@/lib/inventoryCategories";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/inventory/items?category=&status=
-// List inventory items — MANAGER only, supports category/status filters
+// GET /api/inventory/items?category=&stockGroup=&status=&q=&storeMode=&page=&limit=
+// List inventory items — MANAGER only, supports category/status/search/storeMode filters and bounded pagination
 async function getHandler(request) {
   const auth = await requireAuth(request, ["MANAGER"]);
   if (!auth.ok) return fail(auth.error, auth.status, auth.code);
@@ -23,6 +23,10 @@ async function getHandler(request) {
   const rawCategory = searchParams.get("category");
   const rawStockGroup = searchParams.get("stockGroup");
   const rawStatus = searchParams.get("status");
+  const rawQuery = searchParams.get("q") ?? searchParams.get("search");
+  const rawStoreMode = searchParams.get("storeMode");
+  const rawPage = searchParams.get("page");
+  const rawLimit = searchParams.get("limit");
 
   const query = {};
   if (rawCategory) {
@@ -40,17 +44,65 @@ async function getHandler(request) {
     if (allowed.includes(st)) query.status = st;
     else if (st.length > 0) return fail(`Invalid status filter: ${st}`, 400);
   }
+  if (rawQuery != null && String(rawQuery).trim() !== "") {
+    const q = sanitizeString(rawQuery, { maxLen: 100, allowEmpty: true });
+    if (q) {
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.name = { $regex: escaped, $options: "i" };
+    }
+  }
+  if (rawStoreMode != null && String(rawStoreMode).trim() !== "") {
+    const mode = String(rawStoreMode).trim().toUpperCase();
+    if (mode === "ENABLED") query.stores = { $ne: null };
+    else if (mode === "LEGACY") query.stores = null;
+    else if (mode !== "ALL") return fail(`Invalid storeMode filter: ${rawStoreMode}`, 400);
+  }
+
+  let page = 1;
+  if (rawPage != null && String(rawPage).trim() !== "") {
+    const parsedPage = Number(rawPage);
+    if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+      return fail("page must be an integer >= 1", 400);
+    }
+    page = parsedPage;
+  }
+
+  let limit = 200;
+  if (rawLimit != null && String(rawLimit).trim() !== "") {
+    const parsedLimit = Number(rawLimit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit < 1 || parsedLimit > 200) {
+      return fail("limit must be an integer between 1 and 200", 400);
+    }
+    limit = parsedLimit;
+  }
 
   try {
     const conn = await connectToDatabase();
     const InventoryItem = getInventoryItemModel(conn);
-    const docs = await InventoryItem.find(query)
-      .select("name category stockGroup unit currentStock reservedStock minimumStock cost supplier status createdAt updatedAt")
-      .sort({ createdAt: -1 })
-      .limit(200)
-      .lean();
+    const skip = (page - 1) * limit;
+    const [totalCount, docs] = await Promise.all([
+      InventoryItem.countDocuments(query),
+      InventoryItem.find(query)
+        .select("name category stockGroup stockAccess stores unit currentStock reservedStock minimumStock cost supplier status createdAt updatedAt")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+    ]);
     const items = docs.map(serializeInventoryItem);
-    return ok({ count: items.length, items }, 200);
+    const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+    return ok(
+      {
+        count: items.length,
+        totalCount,
+        page,
+        limit,
+        totalPages,
+        hasMore: page * limit < totalCount,
+        items,
+      },
+      200
+    );
   } catch (err) {
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] inventory items GET error:", err);
@@ -103,6 +155,7 @@ async function postHandler(request) {
             name: doc.name,
             category: doc.category,
             stockGroup: doc.stockGroup || null,
+            stores: doc.stores ? (doc.stores.toObject ? doc.stores.toObject() : doc.stores) : null,
             unit: doc.unit,
             currentStock: Number(doc.currentStock) || 0,
             minimumStock: Number(doc.minimumStock) || 0,

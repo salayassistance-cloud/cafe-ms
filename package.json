@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test:wp2ad:rs": "node --import ./tests/helpers/pos-phase25-register.mjs --test tests/integration/wp2ad-replica-set.integration.mjs",
+    "test:shared-stock:rs": "node --import ./tests/helpers/pos-phase25-register.mjs --test tests/integration/wp-shared-stock-replica-set.integration.mjs",
+    "test:hotel:rs": "node --test tests/integration/hotel-replica-set.integration.mjs",
     "db:sync": "node scripts/sync-indexes.js",
     "db:sync:categories": "node --env-file=.env.local scripts/sync-menu-categories.js --apply",
     "db:seed-auth": "node --env-file=.env.local scripts/seed-auth.js",

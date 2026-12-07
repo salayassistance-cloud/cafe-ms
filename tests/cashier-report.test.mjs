@@ -384,4 +384,20 @@ describe('Cashier report wiring', () => {
     assert.ok(ui.includes('sm:grid-cols-[minmax(0,1fr)_3rem_3rem_5.25rem]'));
     assert.ok(ui.includes('col-span-2 flex'));
   });
+
+  test('WP-CASHIER-UI-CLEANUP-1: removes report subtitle, roundingNote, and Home icon link', () => {
+    assert.equal(
+      ui.includes('Paid revenue and completed item lines in the selected business range.'),
+      false
+    );
+    assert.equal(
+      ui.includes('Card totals follow canonical Birr rounding; item amounts are line-level.'),
+      false
+    );
+    assert.equal(ui.includes('በተመረጠው የስራ ክልል ውስጥ የተከፈለ ገቢ እና የተጠናቀቁ እቃዎች።'), false);
+    assert.equal(ui.includes('የካርድ ድምሮች በቀኖናዊ የብር ማጠጋጋት ይታያሉ፤ የእቃ መጠኖች በመስመር ደረጃ ናቸው።'), false);
+    assert.equal(ui.includes('reportLabels.subtitle'), false);
+    assert.equal(ui.includes('reportLabels.roundingNote'), false);
+    assert.equal(ui.includes('href="/"'), false);
+  });
 });

@@ -8,6 +8,9 @@
 // and CSV escaping are exercised deterministically.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { after, before, describe, test } from "node:test";
 import mongoose from "mongoose";
 
@@ -1014,6 +1017,7 @@ describe("CSV export handler", () => {
       "Payments collected (ETB)",
       "Voided payments (ETB)",
       "Posted room charges (ETB)",
+      "Posted room services (ETB)",
       "Scheduled arrivals",
       "No-show arrivals",
       "Check-ins",
@@ -1102,7 +1106,8 @@ describe("CSV export handler", () => {
     assert.ok(csv.includes("Available room-nights,N/A"));
     assert.ok(csv.includes("Occupancy rate (%),N/A"));
     assert.ok(csv.includes("Payments collected (ETB),7500.00"));
-    assert.ok(csv.includes("Outstanding balance (ETB),N/A"));
+    assert.ok(csv.includes("Checked-out outstanding (ETB),N/A"));
+    assert.ok(csv.includes("In-house outstanding (ETB),N/A"));
     // No thousands separators: Excel must see a number, not text.
     assert.ok(!csv.includes("7,500.00"));
     assert.ok(!csv.startsWith("\uFEFF"), "the BOM belongs to the HTTP handler");
@@ -1260,7 +1265,9 @@ describe("PDF export renderer", () => {
       "Payments collected (ETB)",
       "Voided payments (ETB)",
       "Posted room charges (ETB)",
-      "Outstanding balance (ETB)",
+      "Posted room services (ETB)",
+      "Checked-out outstanding (ETB)",
+      "In-house outstanding (ETB)",
       "ADR (ETB)",
       "RevPAR (ETB)",
       "Scheduled arrivals",
@@ -1509,3 +1516,88 @@ function csvFixture(overrides = {}) {
     ...overrides,
   };
 }
+
+describe("WP-HOTEL-REPORTS-1 — UI & CSV/PDF export parity", () => {
+  test("CSV and PDF expose separate checked-out/in-house outstanding rows and daily room services", async () => {
+    const sample = csvFixture({
+      totals: {
+        occupiedRoomNights: 2,
+        availableRoomNights: 4,
+        occupancyRatePct: 50,
+        paymentsRecordedMinor: 150000,
+        paymentsRecordedCount: 1,
+        paymentsVoidedMinor: 0,
+        paymentsVoidedCount: 0,
+        postedRoomChargesMinor: 100000,
+        postedRoomServicesMinor: 25000,
+        scheduledArrivals: 1,
+        noShowArrivals: 0,
+        checkIns: 1,
+        departuresDue: 1,
+        checkOuts: 1,
+        outstandingMinor: 10000,
+        checkedOutOutstandingMinor: 10000,
+        inHouseOutstandingMinor: 45000,
+        adrMinor: 50000,
+        revparMinor: 25000,
+      },
+      days: [
+        {
+          date: "2030-06-01",
+          occupiedRoomNights: 2,
+          availableRoomNights: 4,
+          occupancyRatePct: 50,
+          paymentsRecordedMinor: 150000,
+          paymentsVoidedMinor: 0,
+          postedRoomChargesMinor: 100000,
+          postedRoomServicesMinor: 25000,
+          scheduledArrivals: 1,
+          noShowArrivals: 0,
+          checkIns: 1,
+          departuresDue: 1,
+          checkOuts: 1,
+        },
+      ],
+    });
+
+    const csv = renderHotelReportsSummaryCsv(sample);
+    assert.ok(csv.includes("Posted room services (ETB),250.00"));
+    assert.ok(csv.includes("Checked-out outstanding (ETB),100.00"));
+    assert.ok(csv.includes("In-house outstanding (ETB),450.00"));
+    assert.ok(csv.includes("2030-06-01,"));
+    assert.ok(csv.includes(",1000.00,250.00,1,0,1,1,1"));
+
+    const pdf = await renderHotelReportsSummaryPdf(sample, {
+      compress: false,
+      generatedAt: REPORT_NOW,
+    });
+    const flat = extractPdfText(pdf).replace(/\s+/g, " ").replace(/- /g, "-");
+    assert.ok(flat.includes("Posted room services (ETB)"));
+    assert.ok(flat.includes("Checked-out outstanding (ETB)"));
+    assert.ok(flat.includes("In-house outstanding (ETB)"));
+    assert.ok(flat.includes("Services (ETB)"));
+    assert.ok(flat.includes("250.00"));
+    assert.ok(flat.includes("100.00"));
+    assert.ok(flat.includes("450.00"));
+  });
+
+  test("HOTEL_REPORT_DEFINITIONS documents postedRoomServicesMinor, checkedOutOutstandingMinor, and inHouseOutstandingMinor", async () => {
+    const { HOTEL_REPORT_DEFINITIONS } = await import("../lib/hotel/services/reports.js");
+    assert.match(HOTEL_REPORT_DEFINITIONS.postedRoomServicesMinor, /postedAt/i);
+    assert.match(HOTEL_REPORT_DEFINITIONS.postedRoomServicesMinor, /POSTED/);
+    assert.match(HOTEL_REPORT_DEFINITIONS.checkedOutOutstandingMinor, /CHECKED_OUT/);
+    assert.match(HOTEL_REPORT_DEFINITIONS.checkedOutOutstandingMinor, /Not period revenue/i);
+    assert.match(HOTEL_REPORT_DEFINITIONS.inHouseOutstandingMinor, /IN_HOUSE/);
+    assert.match(HOTEL_REPORT_DEFINITIONS.inHouseOutstandingMinor, /Not period revenue/i);
+    assert.match(HOTEL_REPORT_DEFINITIONS.outstandingMinor, /checkedOutOutstandingMinor/);
+
+    const uiSrc = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../app/components/hotel/RoomReportsPanel.jsx"),
+      "utf8"
+    );
+    assert.match(uiSrc, /reports\.serviceCharges/);
+    assert.match(uiSrc, /postedRoomServicesMinor/);
+    assert.match(uiSrc, /daily\.colServices/);
+    assert.match(uiSrc, /day\.postedRoomServicesMinor/);
+  });
+});

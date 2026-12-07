@@ -206,7 +206,7 @@ describe('HOT_DRINK order state machine', () => {
 
   test('KDS projection exposes hot-drink status, timestamps and attribution', () => {
     const svc = src('lib/orderService.js');
-    const shapeStart = svc.indexOf('export function toKdsShape(order)');
+    const shapeStart = svc.indexOf('export function toKdsShape(order, options = {})');
     assert.ok(shapeStart > -1);
     const shape = svc.slice(shapeStart);
     assert.ok(shape.includes('hotDrinkStaffId: order.hotDrinkStaffId ? String(order.hotDrinkStaffId) : null'));

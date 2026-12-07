@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageProvider";
 
-const HIDDEN_ROUTES = ["/waiter", "/kitchen", "/barista", "/kds"];
+const HIDDEN_ROUTES = ["/waiter", "/kitchen"];
 
 // Selector offers only Amharic and English. Translation data for other
 // supported languages is left untouched; it is simply not selectable here.

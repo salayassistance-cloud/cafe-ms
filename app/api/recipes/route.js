@@ -39,7 +39,7 @@ async function getHandler(request) {
 
     const [menuDocs, invDocs] = await Promise.all([
       menuIds.length ? MenuItem.find({ _id: { $in: menuIds } }).lean() : [],
-      invIds.length ? InventoryItem.find({ _id: { $in: invIds } }).select("name category unit currentStock status").lean() : [],
+      invIds.length ? InventoryItem.find({ _id: { $in: invIds } }).select("name category stockGroup unit currentStock reservedStock minimumStock cost status").lean() : [],
     ]);
 
     const menuMap = new Map(menuDocs.map((m) => [String(m._id), m]));

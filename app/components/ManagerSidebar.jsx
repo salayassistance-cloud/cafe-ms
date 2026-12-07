@@ -7,6 +7,7 @@ import {
   IconDashboardFilled,
   IconBookFilled,
   IconArchiveFilled,
+  IconBuildingStore,
   IconUsers,
   IconFileTypeCsv,
   IconFileTypePdf,
@@ -25,6 +26,7 @@ const RAW_ENTRIES = [
   { id: 'reports', label: 'Manager Reports', href: '/manager/reports', icon: IconDashboardFilled, type: 'link' },
   { id: 'menu', label: 'Menu Management', href: '/manager/menu-crud', icon: IconBookFilled, type: 'link' },
   { id: 'inventory', label: 'Inventory', href: '/manager/inventory', icon: IconArchiveFilled, type: 'link' },
+  { id: 'stores', label: 'Stores Management', href: '/manager/stores', icon: IconBuildingStore, type: 'link' },
   { id: 'staff', label: 'Staff Management', href: '/manager/staff', icon: IconUsers, type: 'link' },
   { id: 'hotelRooms', label: 'Room Management', href: '/hotel/rooms', icon: IconBedFilled, type: 'link' },
   { id: 'hotelReports', label: 'Room Reports', href: '/hotel/reports', icon: IconClipboardListFilled, type: 'link' },
@@ -63,13 +65,20 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
   const [draggingId, setDraggingId] = useState(null);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setOrder(reconcileOrder(parsed));
-      }
-    } catch {}
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          setOrder(reconcileOrder(parsed));
+        }
+      } catch {}
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const saveOrder = (newOrder) => {

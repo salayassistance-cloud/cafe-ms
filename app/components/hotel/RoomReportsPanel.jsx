@@ -32,6 +32,11 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import EthiopianDateRangePicker from "@/app/components/EthiopianDateRangePicker";
+import { filterActiveDailyRows } from "@/lib/hotel/reportDailyFilter";
+import {
+  detectActiveReportPreset,
+  getHotelReportDatePresets,
+} from "@/lib/hotel/reportPresets";
 import { hotelDownload, hotelUrl, humanHotelError } from "./hotelApi";
 import { useHotelI18n } from "./HotelI18n";
 import RoomInventoryReport from "./RoomInventoryReport";
@@ -69,6 +74,7 @@ const DAILY_COLUMN_KEYS = [
   "daily.colPayments",
   "daily.colVoids",
   "daily.colCharges",
+  "daily.colServices",
   "daily.colArrivals",
   "daily.colNoShows",
   "daily.colCheckIns",
@@ -148,10 +154,34 @@ function LocalDateCell({ ymd }) {
   );
 }
 
+const STAY_TABLE_PAGE_SIZE = 10;
+
+const NAV_PILL_ACTIVE =
+  "bg-[#FFD600] dark:bg-[#FF5500] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]";
+const NAV_PILL_INACTIVE =
+  "bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]";
+
+const PRESET_LABEL_KEYS = Object.freeze({
+  TODAY: "reports.presetToday",
+  YESTERDAY: "reports.presetYesterday",
+  THIS_WEEK: "reports.presetThisWeek",
+  THIS_MONTH: "reports.presetThisMonth",
+  LAST_7_DAYS: "reports.presetLast7",
+});
+
+function StayLocalDate({ iso }) {
+  const { lang } = useHotelI18n();
+  if (!iso) return <span>—</span>;
+  const formatted = formatEthiopianLocalDate(iso, lang);
+  return <span>{formatted || "—"}</span>;
+}
+
 export default function RoomReportsPanel({ request, today, onExportReady }) {
   const { t, lang } = useHotelI18n();
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
+  const [staySort, setStaySort] = useState("CHECKED_IN_DESC");
+  const [stayPage, setStayPage] = useState(1);
   const [report, setReport] = useState(null);
   const [summary, setSummary] = useState({
     totalRooms: null,
@@ -215,7 +245,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
         ),
       ]);
 
-    if (loadIdRef.current !== requestId) return;
+    if (loadIdRef.current !== requestId || signal.aborted) return;
 
     const totalOf = (result) =>
       result.status === "fulfilled" && typeof result.value?.total === "number"
@@ -256,7 +286,11 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
       },
     });
 
-    if (summaryResult.status === "rejected" && summaryResult.reason?.status !== 401) {
+    if (
+      summaryResult.status === "rejected" &&
+      summaryResult.reason?.name !== "AbortError" &&
+      summaryResult.reason?.status !== 401
+    ) {
       setDataNotice({
         tone: "error",
         message: t("reports.loadError", {
@@ -296,10 +330,22 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
   function applyWindow(nextFrom, nextTo) {
     const start = nextFrom || today;
     const end = nextTo || start;
+    if (start === from && end === to) return;
+    abortRef.current?.abort();
+    loadIdRef.current += 1;
+    setLoading(true);
+    setDataNotice(null);
+    setReport(null);
+    setActivity(EMPTY_ACTIVITY);
+    setLoadedAt(null);
     setFrom(start);
     setTo(end);
+    setStayPage(1);
     setPdfError(null);
   }
+
+  const presets = getHotelReportDatePresets();
+  const activePreset = detectActiveReportPreset(from, to);
 
   const downloadCsv = useCallback(() => {
     if (!from || !to || from > to) return;
@@ -346,6 +392,36 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
   const showsReport = report !== null;
   const totals = showsReport ? report.totals ?? {} : {};
   const days = showsReport && Array.isArray(report.days) ? report.days : [];
+  const stayRowsRaw = showsReport && Array.isArray(report.stayRows) ? report.stayRows : [];
+  const totalPostedChargesMinor =
+    totals.totalPostedChargesMinor ??
+    (totals.postedRoomChargesMinor !== undefined && totals.postedRoomServicesMinor !== undefined
+      ? Number(totals.postedRoomChargesMinor) +
+        Number(totals.postedServiceChargesMinor ?? totals.postedRoomServicesMinor) +
+        Number(totals.postedOtherChargesMinor ?? 0)
+      : null);
+
+  const sortedStayRows = [...stayRowsRaw].sort((a, b) => {
+    if (staySort === "ROOM_ASC") {
+      return String(a.roomNumber || "").localeCompare(String(b.roomNumber || ""), undefined, { numeric: true });
+    }
+    if (staySort === "TOTAL_CHARGES_DESC") {
+      return (b.totalChargesMinor ?? -1) - (a.totalChargesMinor ?? -1);
+    }
+    if (staySort === "OUTSTANDING_DESC") {
+      return (b.outstandingMinor ?? -1) - (a.outstandingMinor ?? -1);
+    }
+    const ta = a.checkedInAt ? new Date(a.checkedInAt).getTime() : 0;
+    const tb = b.checkedInAt ? new Date(b.checkedInAt).getTime() : 0;
+    return tb - ta;
+  });
+  const stayTotalPages = Math.max(1, Math.ceil(sortedStayRows.length / STAY_TABLE_PAGE_SIZE));
+  const safeStayPage = Math.min(stayPage, stayTotalPages);
+  const pagedStayRows = sortedStayRows.slice(
+    (safeStayPage - 1) * STAY_TABLE_PAGE_SIZE,
+    safeStayPage * STAY_TABLE_PAGE_SIZE
+  );
+
   const coverage = showsReport ? report.denominatorCoverage ?? null : null;
   const inventory = showsReport ? report.inventory ?? {} : {};
 
@@ -392,38 +468,58 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
       ) : null}
 
       <section aria-labelledby="reports-range-heading">
-        <Card className="p-4 sm:p-5">
-          <SectionHeader
-            title={t("reports.reportDates")}
-          />
-          <div className="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-              <EthiopianDateRangePicker from={from} to={to} onChange={applyWindow} />
+        <h2 id="reports-range-heading" className="sr-only">
+          {t("reports.reportDates")}
+        </h2>
+        <nav
+          aria-label={t("reports.reportDates")}
+          className="rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out sm:px-6"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Quick range presets in main navbar (matching Manager Reports) */}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("reports.reportDates")}>
+              {presets.map((preset) => {
+                const isActive = activePreset === preset.key;
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    onClick={() => applyWindow(preset.from, preset.to)}
+                    aria-pressed={isActive}
+                    className={`flex h-10 items-center rounded-full px-3.5 text-[11px] font-bold uppercase tracking-wide transition-colors duration-150 ease-out motion-reduce:transition-none ${
+                      isActive ? NAV_PILL_ACTIVE : NAV_PILL_INACTIVE
+                    }`}
+                  >
+                    {t(PRESET_LABEL_KEYS[preset.key])}
+                  </button>
+                );
+              })}
             </div>
-            <button
-              type="button"
-              className={BTN_SECONDARY}
-              onClick={() => {
-                setFrom(today);
-                setTo(today);
-                setPdfError(null);
-              }}
-              disabled={resetDisabled || loading}
-            >
-              {t("reports.today")}
-            </button>
-            <button
-              type="button"
-              className={BTN_SECONDARY}
-              onClick={load}
-              disabled={loading || rangeInvalid}
-            >
-              <IconRefresh
-                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-                aria-hidden="true"
+
+            {/* Divider */}
+            <div className="hidden h-6 w-px bg-[#E2E8F0] dark:bg-[#2A2B36] sm:block" />
+
+            {/* Custom Ethiopian Calendar range picker (presets disabled inside popup) */}
+            <div className="flex flex-wrap items-center gap-2">
+              <EthiopianDateRangePicker
+                from={from}
+                to={to}
+                onChange={applyWindow}
+                showPresets={false}
               />
-              {t("common.refresh")}
-            </button>
+              <button
+                type="button"
+                className={BTN_SECONDARY}
+                onClick={load}
+                disabled={loading || rangeInvalid}
+              >
+                <IconRefresh
+                  className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                {t("common.refresh")}
+              </button>
+            </div>
           </div>
           {rangeInvalid ? (
             <Banner tone="error" className="mt-3">
@@ -446,123 +542,257 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
               </button>
             </Banner>
           ) : null}
-        </Card>
+        </nav>
       </section>
 
-      <section aria-labelledby="reports-metrics-heading" className="space-y-4">
-        <div>
+      {/* 1. Manager-Focused Top Financial Summary */}
+      <section aria-labelledby="reports-financial-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
-            id="reports-metrics-heading"
+            id="reports-financial-heading"
             className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
           >
-            {t("reports.reportTotals")}
+            {t("reports.financialSummaryHeading")}
           </h2>
+          {loading ? (
+            <span
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]"
+            >
+              <Spinner className="h-3 w-3" />
+              {t("common.refreshing")}
+            </span>
+          ) : null}
         </div>
-
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <ReportCard
-            label={t("reports.occupiedRoomNights")}
-            value={formatCount(totals.occupiedRoomNights)}
-            busy={loading && !showsReport}
-            Icon={IconBedFilled}
-          />
-          <ReportCard
-            label={t("reports.occupancyRate")}
-            value={formatPct(totals.occupancyRatePct)}
-            busy={loading && !showsReport}
-            Icon={IconUsers}
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <ReportCard
             label={t("reports.paymentsCollected")}
             value={formatMoney(totals.paymentsRecordedMinor)}
+            sublabel={
+              totals.paymentsRecordedCount !== undefined
+                ? t("reports.paymentsCountNote", { count: formatCount(totals.paymentsRecordedCount) })
+                : null
+            }
             busy={loading && !showsReport}
-            Icon={IconCalendarEvent}
-          />
-          <ReportCard
-            label={t("reports.paymentsVoided")}
-            value={formatMoney(totals.paymentsVoidedMinor)}
-            busy={loading && !showsReport}
-            Icon={IconCalendarEvent}
           />
           <ReportCard
             label={t("reports.postedCharges")}
             value={formatMoney(totals.postedRoomChargesMinor)}
             busy={loading && !showsReport}
-            Icon={IconDoorEnter}
           />
           <ReportCard
-            label={t("reports.outstanding")}
-            value={formatMoney(totals.outstandingMinor)}
+            label={t("reports.serviceCharges")}
+            value={formatMoney(totals.postedServiceChargesMinor ?? totals.postedRoomServicesMinor)}
             busy={loading && !showsReport}
-            Icon={IconDoorEnter}
           />
           <ReportCard
-            label={t("reports.adr")}
-            value={formatMoney(totals.adrMinor)}
+            label={t("reports.otherCharges")}
+            value={formatMoney(totals.postedOtherChargesMinor ?? (showsReport ? 0 : null))}
             busy={loading && !showsReport}
-            Icon={IconUsers}
           />
           <ReportCard
-            label={t("reports.revpar")}
-            value={formatMoney(totals.revparMinor)}
+            label={t("reports.totalCharges")}
+            value={formatMoney(totalPostedChargesMinor)}
+            sublabel={t("reports.chargesBreakdownNote")}
             busy={loading && !showsReport}
-            Icon={IconUsers}
           />
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <ReportCard
-            label={t("reports.scheduledArrivals")}
-            value={formatCount(totals.scheduledArrivals)}
-            busy={loading && !showsReport}
-            Icon={IconCalendarEvent}
-          />
-          <ReportCard
-            label={t("reports.noShowArrivals")}
-            value={formatCount(totals.noShowArrivals)}
-            busy={loading && !showsReport}
-            Icon={IconCalendarEvent}
-          />
-          <ReportCard
-            label={t("reports.actualCheckIns")}
-            value={formatCount(totals.checkIns)}
-            busy={loading && !showsReport}
-            Icon={IconDoorEnter}
-          />
-          <ReportCard
-            label={t("reports.departuresDue")}
-            value={formatCount(totals.departuresDue)}
-            busy={loading && !showsReport}
-            Icon={IconDoorEnter}
-          />
-          <ReportCard
-            label={t("reports.actualCheckOuts")}
-            value={formatCount(totals.checkOuts)}
-            busy={loading && !showsReport}
-            Icon={IconDoorEnter}
-          />
-        </div>
-
-        {coverageMessage ? (
-          <Banner tone="info" className="mb-0">
-            {coverageMessage}
-          </Banner>
-        ) : null}
+      {/* 2. Activity & Payment Table */}
+      <Card className="p-4 sm:p-5">
+        <SectionHeader
+          title={t("reports.stayTableTitle")}
+          action={
+            <label className="flex items-center gap-2 text-xs">
+              <span className="font-bold text-[#64748B] dark:text-[#94A3B8]">{t("reports.sortLabel")}</span>
+              <select
+                value={staySort}
+                onChange={(e) => {
+                  setStaySort(e.target.value);
+                  setStayPage(1);
+                }}
+                aria-label={t("reports.sortLabel")}
+                className="h-8 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#1E293B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white"
+              >
+                <option value="CHECKED_IN_DESC">{t("reports.sortCheckedInDesc")}</option>
+                <option value="TOTAL_CHARGES_DESC">{t("reports.sortTotalChargesDesc")}</option>
+                <option value="OUTSTANDING_DESC">{t("reports.sortOutstandingDesc")}</option>
+                <option value="ROOM_ASC">{t("reports.sortRoomAsc")}</option>
+              </select>
+            </label>
+          }
+        />
 
         {summaryFailed && !loading ? (
-          <Card className="p-4 sm:p-5">
-            <EmptyState
-              title={t("reports.summaryUnavailable")}
-              description={t("reports.summaryUnavailableBody")}
-              action={
-                <button type="button" className={BTN_SECONDARY} onClick={load}>
-                  {t("common.tryAgain")}
-                </button>
-              }
-            />
-          </Card>
-        ) : null}
-      </section>
+          <EmptyState
+            title={t("reports.summaryUnavailable")}
+            description={t("reports.summaryUnavailableBody")}
+            action={
+              <button type="button" className={BTN_SECONDARY} onClick={load}>
+                {t("common.tryAgain")}
+              </button>
+            }
+          />
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="mt-3 hidden md:block overflow-x-auto">
+              <table
+                className="w-full min-w-[68rem] text-left text-xs"
+                aria-label={t("reports.stayTableTitle")}
+                aria-busy={loading}
+              >
+                <caption className="sr-only">{t("reports.stayTableTitle")}</caption>
+                <thead>
+                  <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColRoom")}</th>
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColGuest")}</th>
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColArrival")}</th>
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColDeparture")}</th>
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColCheckedIn")}</th>
+                    <th scope="col" className="px-3 pb-2">{t("reports.stayColCheckedOut")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColRoomCharge")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColServiceCharge")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColOtherCharge")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColTotalCharges")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColPaymentsReceived")}</th>
+                    <th scope="col" className="px-3 pb-2 text-right">{t("reports.stayColOutstanding")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading && pagedStayRows.length === 0 ? (
+                    <SkeletonRows rows={3} cols={12} />
+                  ) : pagedStayRows.length > 0 ? (
+                    pagedStayRows.map((row) => (
+                      <tr key={row.stayId} className="border-t border-[#E2E8F0] dark:border-[#2A2B36]">
+                        <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white whitespace-nowrap">
+                          {row.roomNumber || "—"}
+                        </td>
+                        <td className="px-3 py-2.5 font-semibold">
+                          {row.guestName || t("common.guestDetailsUnavailable")}
+                        </td>
+                        <td className="px-3 py-2.5 font-medium whitespace-nowrap">
+                          <StayLocalDate iso={row.arrivalDate} />
+                        </td>
+                        <td className="px-3 py-2.5 font-medium whitespace-nowrap">
+                          <StayLocalDate iso={row.departureDate} />
+                        </td>
+                        <td className="px-3 py-2.5 font-medium whitespace-nowrap">
+                          {row.checkedInAt ? formatDateTime(row.checkedInAt, lang) : t("reports.notCheckedIn")}
+                        </td>
+                        <td className="px-3 py-2.5 font-medium whitespace-nowrap">
+                          {row.checkedOutAt ? formatDateTime(row.checkedOutAt, lang) : t("reports.notCheckedOut")}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                          {formatMoney(row.roomChargesMinor)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-medium tabular-nums">
+                          {formatMoney(row.serviceChargesMinor)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-medium tabular-nums">
+                          {formatMoney(row.otherChargesMinor)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#1E293B] dark:text-white">
+                          {formatMoney(row.totalChargesMinor)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#16A34A] dark:text-[#4ADE80]">
+                          {formatMoney(row.paymentsReceivedMinor)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#D97706] dark:text-[#FBBF24]">
+                          {formatMoney(row.outstandingMinor)}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={12}>
+                        <EmptyState
+                          title={t("reports.stayTableEmpty")}
+                          description={t("reports.stayTableEmptyBody")}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="mt-3 space-y-3 md:hidden">
+              {loading && pagedStayRows.length === 0 ? (
+                <div className="py-6 text-center text-xs text-[#64748B]">{t("common.refreshing")}</div>
+              ) : pagedStayRows.length > 0 ? (
+                pagedStayRows.map((row) => (
+                  <div
+                    key={row.stayId}
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-2 dark:border-[#2A2B36] dark:bg-[#252631]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-[#1E293B] dark:text-white">
+                        {t("reports.stayColRoom")}: {row.roomNumber || "—"}
+                      </span>
+                      <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">
+                        {row.guestName || t("common.guestDetailsUnavailable")}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      <div>{t("reports.stayColArrival")}: <StayLocalDate iso={row.arrivalDate} /></div>
+                      <div>{t("reports.stayColDeparture")}: <StayLocalDate iso={row.departureDate} /></div>
+                      <div>{t("reports.stayColCheckedIn")}: {row.checkedInAt ? formatDateTime(row.checkedInAt, lang) : t("reports.notCheckedIn")}</div>
+                      <div>{t("reports.stayColCheckedOut")}: {row.checkedOutAt ? formatDateTime(row.checkedOutAt, lang) : t("reports.notCheckedOut")}</div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] dark:border-[#2A2B36]">
+                      <div>{t("reports.stayColRoomCharge")}: <strong className="tabular-nums">{formatMoney(row.roomChargesMinor)}</strong></div>
+                      <div>{t("reports.stayColServiceCharge")}: <strong className="tabular-nums">{formatMoney(row.serviceChargesMinor)}</strong></div>
+                      <div>{t("reports.stayColOtherCharge")}: <strong className="tabular-nums">{formatMoney(row.otherChargesMinor)}</strong></div>
+                      <div>{t("reports.stayColTotalCharges")}: <strong className="tabular-nums">{formatMoney(row.totalChargesMinor)}</strong></div>
+                      <div>{t("reports.stayColPaymentsReceived")}: <strong className="tabular-nums text-[#16A34A] dark:text-[#4ADE80]">{formatMoney(row.paymentsReceivedMinor)}</strong></div>
+                      <div className="col-span-2">{t("reports.stayColOutstanding")}: <strong className="tabular-nums text-[#D97706] dark:text-[#FBBF24]">{formatMoney(row.outstandingMinor)}</strong></div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <EmptyState
+                  title={t("reports.stayTableEmpty")}
+                  description={t("reports.stayTableEmptyBody")}
+                />
+              )}
+            </div>
+
+            {sortedStayRows.length > STAY_TABLE_PAGE_SIZE ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B] dark:border-[#2A2B36] dark:text-[#94A3B8]">
+                <span>
+                  {t("reports.pageOf", {
+                    page: safeStayPage,
+                    totalPages: stayTotalPages,
+                    total: sortedStayRows.length,
+                  })}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className={BTN_SECONDARY}
+                    disabled={safeStayPage <= 1}
+                    onClick={() => setStayPage((p) => Math.max(1, p - 1))}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className={BTN_SECONDARY}
+                    disabled={safeStayPage >= stayTotalPages}
+                    onClick={() => setStayPage((p) => Math.min(stayTotalPages, p + 1))}
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
+      </Card>
 
       <Card className="p-4 sm:p-5">
         <SectionHeader title={t("reports.dailyTitle")} />
@@ -580,7 +810,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             </h2>
             <p className="mt-0.5 text-[11px] font-medium text-[#94A3B8] dark:text-[#64748B]">
               {loadedAt
-                ? t("reports.updated", { time: formatDateTime(loadedAt) })
+                ? t("reports.updated", { time: formatDateTime(loadedAt, lang) })
                 : t("reports.notLoaded")}
             </p>
           </div>
@@ -649,7 +879,6 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
 
         <ActivityTable
           title={t("reports.arrivalsTitle")}
-          subtitle={t("reports.arrivalsSubtitle")}
           data={activity.arrivals}
           loading={loading}
           columnKeys={[
@@ -692,7 +921,6 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
 
         <ActivityTable
           title={t("reports.checkInsTitle")}
-          subtitle={t("reports.checkInsSubtitle")}
           data={activity.checkIns}
           loading={loading}
           columnKeys={[
@@ -730,7 +958,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
   );
 }
 
-function ReportCard({ label, value, busy, Icon }) {
+function ReportCard({ label, value, sublabel = null, busy, Icon = null }) {
   return (
     <Card className="p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
@@ -741,23 +969,33 @@ function ReportCard({ label, value, busy, Icon }) {
           {busy ? (
             <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
           ) : (
-            <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
-              {value}
-            </p>
+            <>
+              <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
+                {value}
+              </p>
+              {sublabel ? (
+                <p className="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                  {sublabel}
+                </p>
+              ) : null}
+            </>
           )}
         </div>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#A16207] dark:bg-[#2A2110] dark:text-[#FCD34D]">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
+        {Icon ? (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#A16207] dark:bg-[#2A2110] dark:text-[#FCD34D]">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        ) : null}
       </div>
     </Card>
   );
 }
 
 function DailyTable({ days, loading, summaryLoaded }) {
-  const { lang, t } = useHotelI18n();
+  const { t } = useHotelI18n();
   const columns = DAILY_COLUMN_KEYS.map((key) => t(key));
   const tableLabel = t("daily.label");
+  const activeDays = filterActiveDailyRows(days);
 
   if (!loading && !summaryLoaded) {
     return (
@@ -786,10 +1024,10 @@ function DailyTable({ days, loading, summaryLoaded }) {
           </tr>
         </thead>
         <tbody>
-          {loading && days.length === 0 ? (
+          {loading && activeDays.length === 0 ? (
             <SkeletonRows rows={3} cols={columns.length} />
-          ) : days.length > 0 ? (
-            days.map((day) => (
+          ) : activeDays.length > 0 ? (
+            activeDays.map((day) => (
               <tr
                 key={day.date}
                 className="border-t border-[#E2E8F0] dark:border-[#2A2B36]"
@@ -816,6 +1054,9 @@ function DailyTable({ days, loading, summaryLoaded }) {
                   {formatMoney(day.postedRoomChargesMinor)}
                 </td>
                 <td className="px-3 py-2.5 font-medium tabular-nums">
+                  {formatMoney(day.postedRoomServicesMinor)}
+                </td>
+                <td className="px-3 py-2.5 font-medium tabular-nums">
                   {formatCount(day.scheduledArrivals)}
                 </td>
                 <td className="px-3 py-2.5 font-medium tabular-nums">
@@ -836,8 +1077,8 @@ function DailyTable({ days, loading, summaryLoaded }) {
             <tr>
               <td colSpan={columns.length}>
                 <EmptyState
-                  title={t("daily.noDays")}
-                  description={t("daily.noDaysBody")}
+                  title={days.length > 0 ? t("daily.noActivity") : t("daily.noDays")}
+                  description={days.length > 0 ? t("daily.noActivityBody") : t("daily.noDaysBody")}
                 />
               </td>
             </tr>

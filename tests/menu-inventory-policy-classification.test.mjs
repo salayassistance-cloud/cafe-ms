@@ -619,9 +619,11 @@ describe("Phase 2C — InventoryUI canonical classification", () => {
 
   test("UI source uses canonical policy, not a Recipe-derived partition", () => {
     const ui = src("app/components/InventoryUI.jsx");
+    const recipesList = src("app/components/RecipesMenuInventoryList.jsx");
     assert.ok(ui.includes("resolveSavedMenuItemPolicy(menuPolicies"));
     assert.ok(ui.includes("setRecipeClassificationFilter('UNKNOWN')"));
-    assert.ok(ui.includes("hasRecipeIssue("));
+    assert.ok(ui.includes("hasRecipeIssue={hasRecipeIssue}"));
+    assert.ok(recipesList.includes("hasRecipeIssue("));
     assert.equal(ui.includes("trackedMenuItemIds"), false);
 
     const page = src("app/manager/inventory/page.js");

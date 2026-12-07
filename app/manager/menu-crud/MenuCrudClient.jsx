@@ -6,11 +6,13 @@
 import { useState, useEffect, useTransition, useRef, Fragment } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { createCategory, updateCategory, deleteCategory, createMenuItem, updateMenuItem, deleteMenuItem, setMenuItemInventoryPolicy } from './actions';
+import { createCategory, updateCategory, deleteCategory, createMenuItem, updateMenuItem, deleteMenuItem, setMenuItemInventoryPolicy, beginMenuItemTrackedRecipeSetup } from './actions';
 import { appendTabCredential } from '@/lib/clientFetch';
 import ManagerTopControls from '@/app/components/ManagerTopControls';
 import { useLanguage } from '@/app/components/LanguageProvider';
 import { getLocalizedSingleString } from '@/lib/displayName';
+import { resolveEditClassificationActions, resolveCreateClassificationAction, hasPendingMenuItemEdits } from '@/lib/inventoryPolicy';
+import { buildReconciledMenuItemSnapshot, runConfigureRecipeWorkflow, runCreateTrackedNavigation } from '@/lib/menuCrudWorkflow';
 import MenuItemImage, { MENU_IMAGE_FALLBACK } from '@/app/components/MenuItemImage';
 
 // Exact same pill & card constants as /manager/reports
@@ -146,6 +148,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
   // Synchronous guard: React's isPending is established only after the
   // transition starts, so a ref is needed to block two rapid clicks.
   const classificationInFlight = useRef(false);
+  const submitInFlight = useRef(false);
   // Keep the displayed saved policy tied to server data after a refresh.
   // Ordinary item edits never touch these fields, so a pending draft survives.
   useEffect(() => {
@@ -291,19 +294,24 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
     });
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setFormError(''); setFormSuccess('');
-    // Validation
+  function validateMenuItemForm() {
     if (!form.nameEn.trim() && !form.nameAm.trim() && !form.nameOm.trim()) {
-      setFormError(t('nameRequiredMulti')); return;
+      setFormError(t('nameRequiredMulti'));
+      return null;
     }
-    if (!form.category) { setFormError(t('categoryRequired')); return; }
+    if (!form.category) {
+      setFormError(t('categoryRequired'));
+      return null;
+    }
     const priceNum = Number(form.price);
-    if (!Number.isFinite(priceNum) || priceNum < 0) { setFormError(t('priceNonNegative')); return; }
-    // H1: new catalog items must state an explicit tracking policy.
-    if (!editingId && !form.inventoryPolicy) { setFormError(t('inventoryPolicyRequired')); return; }
+    if (!Number.isFinite(priceNum) || priceNum < 0) {
+      setFormError(t('priceNonNegative'));
+      return null;
+    }
+    return priceNum;
+  }
 
+  function buildMenuItemFormData(priceNum, { includePolicy = false } = {}) {
     const fd = new FormData();
     fd.set('nameEn', form.nameEn.trim());
     fd.set('nameAm', form.nameAm.trim());
@@ -320,23 +328,39 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
     else fd.set('isAvailable', 'false');
     if (form.isFasting) fd.set('isFasting', 'true');
     if (form.isNonFasting) fd.set('isNonFasting', 'true');
-    // Create-only: edits never re-submit policy (audited review is deferred).
-    if (!editingId) fd.set('inventoryPolicy', form.inventoryPolicy);
+    if (includePolicy) fd.set('inventoryPolicy', form.inventoryPolicy);
     if (imageFile) fd.set('image', imageFile);
     if (editingItem?.imageUrl) fd.set('existingImageUrl', editingItem.imageUrl);
     // AUTH-ARCH-11: carry this tab's credential for Server Action auth.
     appendTabCredential(fd);
+    return fd;
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (isPending || submitInFlight.current) return;
+    setFormError(''); setFormSuccess('');
+    const priceNum = validateMenuItemForm();
+    if (priceNum === null) return;
+    // H1: new catalog items must state an explicit tracking policy.
+    if (!editingId && !form.inventoryPolicy) { setFormError(t('inventoryPolicyRequired')); return; }
+
+    const fd = buildMenuItemFormData(priceNum, { includePolicy: !editingId });
+    submitInFlight.current = true;
 
     startTransition(async () => {
-      let res;
-      if (editingId) {
-        fd.set('id', editingId);
-        res = await updateMenuItem(null, fd);
-      } else {
-        res = await createMenuItem(null, fd);
-      }
-      if (!res.success) setFormError(res.error);
-      else {
+      try {
+        let res;
+        if (editingId) {
+          fd.set('id', editingId);
+          res = await updateMenuItem(null, fd);
+        } else {
+          res = await createMenuItem(null, fd);
+        }
+        if (!res?.success) {
+          setFormError(res?.error || 'Failed to save menu item');
+          return;
+        }
         setFormSuccess(res.message);
         // Optimistic local update for instant feedback (server revalidation follows)
         if (!editingId) {
@@ -366,6 +390,8 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
             targetStation: activeTab,
             station: activeTab,
             categoryType: stationType(activeTab),
+            inventoryPolicy: form.inventoryPolicy,
+            inventoryPolicyResolved: true,
           };
           setItems(prev => [optimistic, ...prev]);
         } else {
@@ -392,21 +418,44 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
           } : i));
           setEditingId(null);
         }
-        // Reset form if created
         if (!editingId) {
-          setForm({
-            nameEn: '', nameAm: '', nameOm: '',
-            descriptionEn: '', descriptionAm: '', descriptionOm: '',
-            price: '',
-            category: filteredCategories[0]?._id ? String(filteredCategories[0]._id) : '',
-            isSpecial: false, isNew: false, isAvailable: true, isFasting: false, isNonFasting: true,
-            inventoryPolicy: '',
+          const createdItemId = res.itemId;
+          const wasTrackStock = form.inventoryPolicy === 'TRACKED';
+          runCreateTrackedNavigation({
+            createdItemId,
+            wasTrackStock,
+            navigateFn: (id) => {
+              router.push(`/manager/inventory?tab=recipes&createMenuId=${id}&returnTo=${encodeURIComponent('/manager/menu-crud')}`);
+            },
+            resetCreateFormFn: () => {
+              setForm({
+                nameEn: '', nameAm: '', nameOm: '',
+                descriptionEn: '', descriptionAm: '', descriptionOm: '',
+                price: '',
+                category: filteredCategories[0]?._id ? String(filteredCategories[0]._id) : '',
+                isSpecial: false, isNew: false, isAvailable: true, isFasting: false, isNonFasting: true,
+                inventoryPolicy: '',
+              });
+              setImageFile(null); setPreviewUrl('');
+              if (fileRef.current) fileRef.current.value = '';
+            },
+            onNavFailureFn: () => {
+              setFormSuccess('');
+              setEditingId(String(createdItemId));
+              setSavedPolicy('TRACKED');
+              setClassificationDraft('TRACKED');
+              setFormError(t('menuCreatedRecipeNavFailed'));
+            },
+            refreshFn: () => router.refresh(),
           });
-          setImageFile(null); setPreviewUrl('');
-          if (fileRef.current) fileRef.current.value = '';
+          return;
         }
         // Phase 5: single targeted revalidation (was double refresh + 800ms duplicate)
         router.refresh();
+      } catch (err) {
+        setFormError(err?.message || 'Failed to save menu item');
+      } finally {
+        submitInFlight.current = false;
       }
     });
   }
@@ -468,6 +517,14 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
       try {
         const res = await setMenuItemInventoryPolicy(null, fd);
         if (!res.success) {
+          // If TRACKED requires active recipe, prompt to navigate to recipe configuration
+          if (classificationDraft === 'TRACKED' && res.error && res.error.toLowerCase().includes('recipe')) {
+            const goToRecipe = confirm(`${res.error}\n\n${t('inventoryPolicyRecipeRequiredPrompt') || 'Tracking stock requires a valid active recipe. Would you like to configure its recipe now?'}`);
+            if (goToRecipe) {
+              router.push(`/manager/inventory?tab=recipes&createMenuId=${editingId}&returnTo=${encodeURIComponent('/manager/menu-crud')}`);
+              return;
+            }
+          }
           // Nothing displayed as saved until the server confirms the write.
           setFormError(res.error);
           return;
@@ -486,6 +543,80 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         // Network/server exception: show an error and leave the confirmed
         // saved policy untouched.
         setFormError(err?.message || 'Failed to change inventory classification');
+      } finally {
+        classificationInFlight.current = false;
+      }
+    });
+  }
+
+  async function handleConfigureRecipe() {
+    if (!editingId || isPending || classificationInFlight.current) return;
+    setFormError(''); setFormSuccess('');
+    const hasEdits = hasPendingMenuItemEdits(editingItem, form, activeTab, imageFile);
+    let validatedPrice = null;
+    if (hasEdits) {
+      validatedPrice = validateMenuItemForm();
+      if (validatedPrice === null) return;
+    }
+
+    classificationInFlight.current = true;
+    startTransition(async () => {
+      try {
+        await runConfigureRecipeWorkflow({
+          editingId,
+          hasEdits,
+          partialFailureMessagePrefix: t('menuEditsSavedRecipeSetupFailed'),
+          updateMenuItemFn: async (targetId) => {
+            const itemFd = buildMenuItemFormData(validatedPrice, { includePolicy: false });
+            itemFd.set('id', targetId);
+            return updateMenuItem(null, itemFd);
+          },
+          reconcileSavedItemFn: (updateRes) => {
+            const resolvedImageUrl = updateRes?.imageUrl || previewUrl || editingItem?.imageUrl || '';
+            setItems((prev) =>
+              prev.map((i) =>
+                String(i._id) === String(editingId)
+                  ? buildReconciledMenuItemSnapshot(i, {
+                      form,
+                      priceNum: validatedPrice,
+                      categories,
+                      activeTab,
+                      resolvedImageUrl,
+                    })
+                  : i
+              )
+            );
+            setImageFile(null);
+            if (resolvedImageUrl) setPreviewUrl(resolvedImageUrl);
+            if (fileRef.current) fileRef.current.value = '';
+          },
+          refreshFn: () => router.refresh(),
+          beginTrackedSetupFn: async (targetId) => {
+            const policyFd = new FormData();
+            policyFd.set('id', targetId);
+            appendTabCredential(policyFd);
+            return beginMenuItemTrackedRecipeSetup(null, policyFd);
+          },
+          onTrackedPersistedFn: (res) => {
+            setSavedPolicy(res.inventoryPolicy);
+            setClassificationDraft(res.inventoryPolicy);
+            setForm((f) => ({ ...f, inventoryPolicy: res.inventoryPolicy }));
+            setItems((prev) =>
+              prev.map((i) =>
+                String(i._id) === String(res.itemId)
+                  ? { ...i, inventoryPolicy: res.inventoryPolicy, inventoryPolicyResolved: true }
+                  : i
+              )
+            );
+            setFormSuccess(res.message);
+          },
+          navigateFn: (targetId) => {
+            router.push(`/manager/inventory?tab=recipes&createMenuId=${targetId}&returnTo=${encodeURIComponent('/manager/menu-crud')}`);
+          },
+          onErrorFn: (msg) => setFormError(msg),
+        });
+      } catch (err) {
+        setFormError(err?.message || 'Failed to begin tracked recipe setup');
       } finally {
         classificationInFlight.current = false;
       }
@@ -817,23 +948,66 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                     ? t('inventoryPolicyExternalHistorical')
                     : t('inventoryPolicyUnknown')}
                 </p>
-                <select
-                  value={classificationDraft}
-                  onChange={e => setClassificationDraft(e.target.value)}
-                  className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-3 text-sm text-[#1E293B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40"
-                >
-                  <option value="">{t('inventoryPolicySelect')}</option>
-                  <option value="TRACKED">{t('inventoryPolicyTracked')}</option>
-                  <option value="UNTRACKED">{t('inventoryPolicyUntracked')}</option>
-                </select>
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={handleSaveClassification}
-                  className="mt-2 w-full rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-[#1E293B] dark:text-white disabled:opacity-50"
-                >
-                  {t('inventoryPolicySaveClassification')}
-                </button>
+                <div role="radiogroup" aria-label={t('inventoryPolicyLabel')} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={classificationDraft === 'TRACKED'}
+                    onClick={() => setClassificationDraft('TRACKED')}
+                    className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
+                      classificationDraft === 'TRACKED'
+                        ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                        : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                    }`}
+                  >
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'TRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                    {t('inventoryPolicyTrackStock') || 'TRACK STOCK'}
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={classificationDraft === 'UNTRACKED'}
+                    onClick={() => setClassificationDraft('UNTRACKED')}
+                    className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
+                      classificationDraft === 'UNTRACKED'
+                        ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                        : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                    }`}
+                  >
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'UNTRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                    {t('inventoryPolicyUntracked') || 'DO NOT TRACK STOCK'}
+                  </button>
+                </div>
+                {(() => {
+                  const { showSaveClassification, showConfigureRecipe } = resolveEditClassificationActions({
+                    savedPolicy,
+                    classificationDraft,
+                  });
+                  return (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {showSaveClassification && (
+                        <button
+                          type="button"
+                          disabled={isPending || !classificationDraft}
+                          onClick={handleSaveClassification}
+                          className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-[#1E293B] dark:text-white disabled:opacity-50"
+                        >
+                          {t('inventoryPolicySaveApplication') || 'Save Application'}
+                        </button>
+                      )}
+                      {classificationDraft === 'TRACKED' && showConfigureRecipe && (
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={handleConfigureRecipe}
+                          className="flex-1 inline-flex items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50"
+                        >
+                          {t('inventoryPolicyConfigureRecipe') || 'Configure Recipe'}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
                 <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
                   {t('inventoryPolicyReviewHint')}
                 </p>
@@ -842,15 +1016,36 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                 </p>
               </div>
             ) : (
-              <select
-                value={form.inventoryPolicy}
-                onChange={e => setForm(f => ({ ...f, inventoryPolicy: e.target.value }))}
-                className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-3 text-sm text-[#1E293B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40"
-              >
-                <option value="">{t('inventoryPolicySelect')}</option>
-                <option value="TRACKED">{t('inventoryPolicyTracked')}</option>
-                <option value="UNTRACKED">{t('inventoryPolicyUntracked')}</option>
-              </select>
+              <div role="radiogroup" aria-label={t('inventoryPolicyLabel')} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={form.inventoryPolicy === 'TRACKED'}
+                  onClick={() => setForm(f => ({ ...f, inventoryPolicy: 'TRACKED' }))}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
+                    form.inventoryPolicy === 'TRACKED'
+                      ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                      : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                  }`}
+                >
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'TRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                  {t('inventoryPolicyTrackStock') || 'TRACK STOCK'}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={form.inventoryPolicy === 'UNTRACKED'}
+                  onClick={() => setForm(f => ({ ...f, inventoryPolicy: 'UNTRACKED' }))}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
+                    form.inventoryPolicy === 'UNTRACKED'
+                      ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                      : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                  }`}
+                >
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'UNTRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                  {t('inventoryPolicyUntracked') || 'DO NOT TRACK STOCK'}
+                </button>
+              </div>
             )}
           </div>
 
@@ -870,16 +1065,29 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
           {formSuccess && <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{formSuccess}</div>}
 
           <div className="flex gap-3">
-            <button type="submit" disabled={isPending} className={BTN_PRIMARY + ' flex-1 justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'}>
-              {isPending ? (
-                <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1E293B]/30 dark:border-white/30 border-t-[#1E293B] dark:border-t-white" />
-                  {editingId ? t('updating') : t('creating')}
-                </>
-              ) : (
-                <>{editingId ? t('updateMenuBtn') : t('createMenuBtn')}</>
-              )}
-            </button>
+            {!editingId ? (
+              <button type="submit" disabled={isPending} className={BTN_PRIMARY + ' flex-1 justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'}>
+                {isPending ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1E293B]/30 dark:border-white/30 border-t-[#1E293B] dark:border-t-white" />
+                    {t('creating')}
+                  </>
+                ) : (
+                  <>{t(resolveCreateClassificationAction(form.inventoryPolicy).labelKey) || (form.inventoryPolicy === 'TRACKED' ? 'Configure Recipe' : form.inventoryPolicy === 'UNTRACKED' ? 'Save Application' : 'Create Menu Item')}</>
+                )}
+              </button>
+            ) : (
+              <button type="submit" disabled={isPending} className={BTN_PRIMARY + ' flex-1 justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'}>
+                {isPending ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1E293B]/30 dark:border-white/30 border-t-[#1E293B] dark:border-t-white" />
+                    {t('updating')}
+                  </>
+                ) : (
+                  <>{t('updateMenuBtn')}</>
+                )}
+              </button>
+            )}
             {editingId && (
               <button type="button" onClick={cancelEdit} className={BTN_SECONDARY}>{t('cancel')}</button>
             )}

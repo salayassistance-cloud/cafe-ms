@@ -289,14 +289,22 @@ describe("Hotel index deployment argument and environment guards", () => {
 });
 
 describe("Hotel index plan and verification", () => {
-  test("the real schemas define 33 indexes across 9 Hotel collections", () => {
+  test("the real schemas define 38 indexes across 10 Hotel collections", () => {
     const { connection } = createFakeConnection();
     const plan = buildIndexPlan(connection);
 
-    assert.equal(plan.length, 9);
+    assert.equal(plan.length, 10);
+    assert.equal(
+      new Set(HOTEL_INDEX_MODELS.map((entry) => entry.label)).size,
+      HOTEL_INDEX_MODELS.length
+    );
+    assert.equal(
+      new Set(plan.map((entry) => entry.collection)).size,
+      plan.length
+    );
     assert.equal(
       plan.reduce((sum, entry) => sum + entry.indexes.length, 0),
-      33
+      38
     );
 
     const byCollection = Object.fromEntries(
@@ -338,6 +346,32 @@ describe("Hotel index plan and verification", () => {
       ).options.unique,
       true
     );
+    assert.ok(byCollection.hotel_folio_charges);
+    assert.equal(byCollection.hotel_folio_charges.length, 5);
+    assert.equal(
+      byCollection.hotel_folio_charges.find(
+        (index) => index.name === "chargeNumber_1"
+      ).options.unique,
+      true
+    );
+    assert.equal(
+      byCollection.hotel_folio_charges.find(
+        (index) => index.name === "stayId_1_idempotencyKey_1"
+      ).options.unique,
+      true
+    );
+    for (const nonUniqueName of [
+      "stayId_1_postedAt_1",
+      "status_1_postedAt_1",
+      "roomId_1_postedAt_-1",
+    ]) {
+      assert.ok(
+        byCollection.hotel_folio_charges.find(
+          (index) => index.name === nonUniqueName
+        ),
+        `missing index ${nonUniqueName}`
+      );
+    }
   });
 
   test("a clean fake deployment creates and verifies every schema index", async () => {
@@ -357,10 +391,10 @@ describe("Hotel index plan and verification", () => {
     const created = [...state.values()]
       .flat()
       .filter((index) => index.name !== "_id_");
-    assert.equal(created.length, 33);
+    assert.equal(created.length, 38);
     assert.ok(
       output.logs.some((line) =>
-        line.includes("Verified 33 schema indexes")
+        line.includes("Verified 38 schema indexes")
       )
     );
     assert.ok(output.logs.some((line) => line.includes("roomtypes")));

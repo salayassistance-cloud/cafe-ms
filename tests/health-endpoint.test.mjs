@@ -1,4 +1,4 @@
-// Phase 2.2 — health endpoint and runtime env contract (DB-free).
+// Phase 2.2 - health endpoint and runtime env contract (DB-free).
 // Pure helpers are exercised directly; the route is checked by source assertion
 // so no database connection or Next.js runtime is required.
 import assert from 'node:assert/strict';
@@ -84,6 +84,14 @@ describe('Phase 2.2 health route disclosure and behavior', () => {
     assert.ok(s.includes('status: "alive"'), 'liveness payload never touches the DB');
     assert.ok(s.includes('connectToDatabase()'), 'readiness probes the DB');
     assert.ok(s.includes('conn?.readyState === 1'), 'readiness uses the connection state');
+    assert.ok(!s.includes('inspectHotelTransactionTopology'), 'POS readiness must not inspect Hotel DB topology through the POS connection');
+  });
+
+  test('health helper: unsupported transaction capability reports not-ready', () => {
+    const payload = buildHealthPayload({ dbReady: true, txSupported: false, uptimeSeconds: 10 });
+    assert.equal(payload.status, 'not_ready');
+    assert.equal(payload.checks.database, 'down');
+    assert.equal(healthStatusCode(payload), 503);
   });
 
   test('never exposes driver errors, stack traces, or configuration', () => {

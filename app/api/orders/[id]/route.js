@@ -17,6 +17,7 @@ import {
   toKdsShape,
 } from "@/lib/orderService";
 import { publish } from "@/lib/eventHub";
+import { buildOrderChangedEventMeta } from "@/lib/orderLifecycleSync";
 import { withApi } from "@/lib/withApi";
 import { ok, fail, isDbError } from "@/lib/apiResponse";
 import { cookies } from "next/headers";
@@ -82,7 +83,7 @@ async function getHandler(request, { params }) {
     if (auth.payload.role === "WAITER" && String(order.waiterId || "") !== String(auth.payload.staffId || "")) {
       return fail("Forbidden: not your order", 403);
     }
-    return ok({ order: toKdsShape(order) }, 200);
+    return ok({ order: toKdsShape(order, { role: auth.payload.role }) }, 200);
   } catch (err) {
     return mapServiceError(err);
   }
@@ -183,15 +184,24 @@ async function patchHandler(request, { params }) {
         orderNumber: doc.orderNumber,
         status: doc.status,
         lineId: String(lineId),
+        ...buildOrderChangedEventMeta(doc, {
+          actorRole: auth.payload.role,
+          reason: "item-cancelled",
+          lineId,
+        }),
       });
-      return ok({ order: toKdsShape(doc) }, 200);
+      return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
     }
 
     // --- Pre-preparation item editing (waiter own orders / manager, PENDING only) ---
     if (isEditItems) {
+      let preEditOrder = null;
       const doc = await editOrderItems(conn, sanitizedId, validated.data.changes, {
         staffId: auth.payload.staffId,
         staffRole: auth.payload.role,
+        onPreEditOrder: (existing) => {
+          preEditOrder = existing;
+        },
       });
       publish({
         type: "orders-changed",
@@ -199,8 +209,13 @@ async function patchHandler(request, { params }) {
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
         status: doc.status,
+        ...buildOrderChangedEventMeta(doc, {
+          actorRole: auth.payload.role,
+          reason: "items-edited",
+          preEditOrder,
+        }),
       });
-      return ok({ order: toKdsShape(doc) }, 200);
+      return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
     }
 
     // --- Waiter cancels own PENDING whole order (never station lines) ---
@@ -215,8 +230,12 @@ async function patchHandler(request, { params }) {
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
         status: doc.status,
+        ...buildOrderChangedEventMeta(doc, {
+          actorRole: auth.payload.role,
+          reason: "waiter-cancelled",
+        }),
       });
-      return ok({ order: toKdsShape(doc) }, 200);
+      return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
     }
 
     // --- Reject pending payment (cashier) ---
@@ -229,14 +248,19 @@ async function patchHandler(request, { params }) {
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
         status: doc.status,
+        ...buildOrderChangedEventMeta(doc, {
+          actorRole: auth.payload.role,
+          reason: "payment-rejected",
+        }),
       });
-      return ok({ order: toKdsShape(doc) }, 200);
+      return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
     }
 
     // --- CANCEL the whole order -------------------------------------------
     if (isCancel) {
       const doc = await cancelOrder(conn, sanitizedId, {
         staffId: auth.payload.staffId,
+        staffRole: auth.payload.role,
         reason: validated.data.reason || "MANAGER_CANCELLED",
       });
 
@@ -246,9 +270,13 @@ async function patchHandler(request, { params }) {
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
         status: "CANCELLED",
+        ...buildOrderChangedEventMeta(doc, {
+          actorRole: auth.payload.role,
+          reason: "CANCELLED",
+        }),
       });
 
-      return ok({ order: toKdsShape(doc) }, 200);
+      return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
     }
 
     // --- Soft delete / archive -------------------------
@@ -337,12 +365,18 @@ async function patchHandler(request, { params }) {
 
     // Non-blocking push: every status/payment transition is broadcast so the
     // KDS board and Waiter lifecycle panel update instantly.
+    const eventReason = status ? "status" : paymentMethod ? "payment" : "update";
+    const eventMeta = buildOrderChangedEventMeta(doc, {
+      actorRole: auth.payload.role,
+      reason: eventReason,
+    });
     publish({
       type: "orders-changed",
-      reason: status ? "status" : paymentMethod ? "payment" : "update",
+      reason: eventReason,
       orderId: String(doc._id),
       orderNumber: doc.orderNumber,
       status: doc.status,
+      ...eventMeta,
     });
 
     // Targeted ping so ONLY the owning waiter gets "ORDER_READY" alert.
@@ -354,10 +388,11 @@ async function patchHandler(request, { params }) {
         type: "ORDER_READY",
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
+        ...(eventMeta.stations ? { stations: eventMeta.stations } : {}),
       });
     }
 
-    return ok({ order: toKdsShape(doc) }, 200);
+    return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
   } catch (err) {
     return mapServiceError(err);
   }
@@ -390,7 +425,7 @@ async function deleteHandler(request, { params }) {
       status: "ARCHIVED",
     });
 
-    return ok({ order: toKdsShape(doc) }, 200);
+    return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
   } catch (err) {
     return mapServiceError(err);
   }

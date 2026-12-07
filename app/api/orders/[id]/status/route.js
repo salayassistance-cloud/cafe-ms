@@ -2,6 +2,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { updateOrderStatus, serveOrder, payOrder, confirmPayment } from "@/lib/orderService";
 import { getOrderModel } from "@/lib/models/Order";
 import { publish } from "@/lib/eventHub";
+import { buildOrderChangedEventMeta } from "@/lib/orderLifecycleSync";
 import { withApi } from "@/lib/withApi";
 import { ok, fail, isDbError } from "@/lib/apiResponse";
 import { requireAuth } from "@/lib/security";
@@ -136,12 +137,17 @@ async function patchHandler(request, { params }) {
 
     if (!doc) return fail("Update failed", 500);
 
+    const eventMeta = buildOrderChangedEventMeta(doc, {
+      actorRole: auth.payload.role,
+      reason: "status",
+    });
     publish({
       type: "orders-changed",
       reason: "status",
       orderId: String(doc._id),
       orderNumber: doc.orderNumber,
       status: doc.status,
+      ...eventMeta,
     });
 
     if (doc.status === "READY") {
@@ -152,11 +158,12 @@ async function patchHandler(request, { params }) {
         type: "ORDER_READY",
         orderId: String(doc._id),
         orderNumber: doc.orderNumber,
+        ...(eventMeta.stations ? { stations: eventMeta.stations } : {}),
       });
     }
 
     const { toKdsShape } = await import("@/lib/orderService");
-    return ok({ order: toKdsShape(doc) }, 200);
+    return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 200);
   } catch (err) {
     return mapServiceError(err);
   }
@@ -187,7 +194,7 @@ async function getHandler(request, { params }) {
       return fail("Forbidden: not your order", 403);
     }
     const { toKdsShape } = await import("@/lib/orderService");
-    return ok({ order: toKdsShape(order) }, 200);
+    return ok({ order: toKdsShape(order, { role: auth.payload.role }) }, 200);
   } catch (err) {
     if (isDbError(err)) return fail("Database connection error", 503);
     return fail("Internal Server Error", 500);

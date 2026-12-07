@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { safeFetchJson, sendOrder, updateOrderStatusClient, getSessionErrorKind, tabLogout } from '@/lib/clientFetch';
+import { safeFetchJson, sendOrder, updateOrderStatusClient, getSessionErrorKind, tabLogout, getTabCredential } from '@/lib/clientFetch';
+import { reconcileWaiterSubmittedOrder, shouldWaiterRefreshForEvent } from '@/lib/orderLifecycleSync';
 import { playChime, notifyBrowser, ensureBrowserNotifyPermission } from '@/lib/notify';
 import { getLocalizedSingleString } from '@/lib/displayName';
 import {
@@ -10,6 +11,16 @@ import {
   isMenuItemBlockedForReview,
 } from '@/lib/menuOrderability';
 import { useOrderEvents } from '@/lib/orderEvents';
+import {
+  buildExtraCatalogUrl,
+  validateWaiterExtraQuantity,
+  validateWaiterExtraPrice,
+  upsertExtraCartComponent,
+  setExtraCartComponentQuantity,
+  buildOrderExtraComponentPayload,
+  createPendingOrderSubmission,
+  resolveOrderSubmitErrorOutcome,
+} from '@/lib/waiterExtraHelpers';
 import MenuItemImage from '@/app/components/MenuItemImage';
 import ThemeToggleHome from '@/app/components/ThemeToggleHome';
 
@@ -162,16 +173,21 @@ export default function WaiterUI() {
   const [submitting, setSubmitting] = useState(false);
   const [orderDone, setOrderDone] = useState(null);
   const [orderError, setOrderError] = useState('');
+  const [pendingOrderSubmission, setPendingOrderSubmission] = useState(null);
+  const [pendingOrderConflict, setPendingOrderConflict] = useState(false);
+  const pendingOrderRef = useRef(null);
   // Extra Item picker — server-authoritative, always bound to ONE parent cart
   // line. The waiter selects an extra and quantity only; name/price/unit/stock
   // are resolved server-side.
   const [extraOpen, setExtraOpen] = useState(false);
   const [extraTarget, setExtraTarget] = useState(null); // parent cartKey
   const [extraQty, setExtraQty] = useState('1');
+  const [extraPrice, setExtraPrice] = useState('');
   const [extraCatalog, setExtraCatalog] = useState([]);
   const [extraLoading, setExtraLoading] = useState(false);
   const [extraError, setExtraError] = useState('');
   const [extraQuery, setExtraQuery] = useState('');
+  const extraRequestRef = useRef(0);
 
   // NOTE editor per cart line. Priced add-ons are Extra Items only and are
   // added through the per-line Extra picker, never free text.
@@ -739,7 +755,14 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
         pollMenu({ noStore: true });
         return;
       }
-      scheduleOrdersRefresh();
+      if (
+        shouldWaiterRefreshForEvent(event, {
+          ownWaiterId: waiterIdRef.current,
+          knownOrderIds: prevActiveRef.current,
+        })
+      ) {
+        scheduleOrdersRefresh();
+      }
       if (event && event.type === "ORDER_READY") {
         const ownId = waiterIdRef.current;
         // Server sets waiterId = Staff._id of order owner; only toast if matches own session
@@ -813,7 +836,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
     const base = entry.qty * (entry.item.price || 0);
     const comps = (entry.components || [])
       .filter((c) => c.kind === "PRICED_COMPONENT")
-      .reduce((s, c) => s + (Number(c.quantity) || 0) * (Number(c.unitPrice) || 0), 0);
+      .reduce((s, c) => s + (Number(c.lineSum ?? c.unitPrice) || 0), 0);
     return sum + base + comps;
   }, 0);
   const extraQueryNorm = extraQuery.trim().toLowerCase();
@@ -825,6 +848,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   });
 
   function addToCart(item) {
+    if (pendingOrderSubmission) return;
     // D9: the shared predicate is the single presentation gate (availability +
     // neutral server orderability flag). Server validation stays authoritative.
     if (!isMenuItemOrderable(item)) return;
@@ -846,89 +870,102 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   }
 
   async function openExtraPicker(cartKey) {
+    if (pendingOrderSubmission) return;
     if (!cartKey || !cart[cartKey]) return;
+    const catalogUrl = buildExtraCatalogUrl();
+    const reqId = ++extraRequestRef.current;
     setExtraTarget(cartKey);
     setExtraOpen(true);
     setExtraError('');
     setExtraQuery('');
     setExtraQty('1');
+    setExtraPrice('');
+    setExtraCatalog([]);
     setExtraLoading(true);
     try {
-      const data = await safeFetchJson('/api/extra-items/catalog', { cache: 'no-store' });
+      const data = await safeFetchJson(catalogUrl, { cache: 'no-store' });
+      if (reqId !== extraRequestRef.current) return;
       const list = data?.data?.items || data?.items || [];
       setExtraCatalog(Array.isArray(list) ? list : []);
     } catch (err) {
+      if (reqId !== extraRequestRef.current) return;
       if (err?.status === 401 || err?.status === 403) enterSessionEnded('expired');
       setExtraError(err?.message || t('extraItemError'));
       setExtraCatalog([]);
     } finally {
-      setExtraLoading(false);
+      if (reqId === extraRequestRef.current) {
+        setExtraLoading(false);
+      }
     }
   }
 
   function closeExtraPicker() {
+    extraRequestRef.current += 1;
     setExtraOpen(false);
     setExtraTarget(null);
+    setExtraCatalog([]);
+    setExtraError('');
     setExtraQty('1');
+    setExtraPrice('');
   }
 
-  // Attach the selected Extra Item to the parent cart line as a
-  // PRICED_COMPONENT. Only extraItemId + quantity are submitted later; the
-  // display values below are a local estimate until the server responds.
+  // Attach the selected Extra to the order line as a PRICED_COMPONENT.
+  // Only extraItemId + waiter quantity + waiter selling price are submitted;
+  // stock unit conversion, cost snapshot, and deduction are server-owned.
   function addExtraItem(cat) {
+    if (pendingOrderSubmission) return;
     const extraItemId = String(cat?.extraItemId || '');
-    const qty = Number(extraQty);
     const target = extraTarget;
     if (!extraItemId || !target) return;
-    if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
-      setExtraError('Quantity must be 1-99');
+    if (cat?.isAvailable === false) {
+      setExtraError('Selected Extra Item is currently unavailable');
       return;
     }
-    const price = Math.round((Number(cat.price) || 0) * 100) / 100;
+    const waiterUnit = String(cat?.waiterUnit || cat?.unit || '').trim();
+    if (!waiterUnit) {
+      setExtraError('Malformed Extra catalog entry: missing unit');
+      return;
+    }
+    const qtyCheck = validateWaiterExtraQuantity(extraQty, waiterUnit, cat?.stockUnit);
+    if (!qtyCheck.ok) {
+      setExtraError(qtyCheck.error);
+      return;
+    }
+    const priceCheck = validateWaiterExtraPrice(extraPrice);
+    if (!priceCheck.ok) {
+      setExtraError(priceCheck.error);
+      return;
+    }
     setCart((prev) => {
       const entry = prev[target];
       if (!entry) return prev;
-      const list = Array.isArray(entry.components) ? entry.components : [];
-      if (list.length >= 20) return prev;
-      const existingIdx = list.findIndex(
-        (c) => c.kind === 'PRICED_COMPONENT' && String(c.extraItemId) === extraItemId
+      const components = upsertExtraCartComponent(
+        entry.components,
+        cat,
+        qtyCheck.quantity,
+        priceCheck.price,
       );
-      let components;
-      if (existingIdx >= 0) {
-        components = list.map((c, i) => {
-          if (i !== existingIdx) return c;
-          const nextQty = Math.min(99, (Number(c.quantity) || 0) + qty);
-          return {
-            ...c,
-            quantity: nextQty,
-            lineSum: Math.round(nextQty * price * 100) / 100,
-          };
-        });
-      } else {
-        components = [
-          ...list,
-          {
-            kind: 'PRICED_COMPONENT',
-            extraItemId,
-            name: cat.nameText || cat.name || '',
-            quantity: qty,
-            unitPrice: price,
-            unit: cat.unit || null,
-            lineSum: Math.round(qty * price * 100) / 100,
-          },
-        ];
-      }
       return { ...prev, [target]: { ...entry, components } };
     });
     setCartBump((n) => n + 1);
     setOrderDone(null);
-    setExtraOpen(false);
-    setExtraTarget(null);
-    setExtraQty('1');
+    closeExtraPicker();
     setCartOpen(true);
   }
 
+  function updateExtraComponentQty(cartKey, extraItemId, nextQty) {
+    if (pendingOrderSubmission) return;
+    setCart((prev) => {
+      const entry = prev[cartKey];
+      if (!entry) return prev;
+      const components = setExtraCartComponentQuantity(entry.components, extraItemId, nextQty);
+      return { ...prev, [cartKey]: { ...entry, components } };
+    });
+    setOrderDone(null);
+  }
+
   function changeQty(itemId, delta) {
+    if (pendingOrderSubmission) return;
     setCart((prev) => {
       const current = prev[itemId];
       if (!current) return prev;
@@ -941,6 +978,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   }
 
   function removeFromCart(itemId) {
+    if (pendingOrderSubmission) return;
     setCart((prev) => {
       const next = { ...prev };
       delete next[itemId];
@@ -949,6 +987,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   }
 
   function addComponentToCart(cartKey, comp) {
+    if (pendingOrderSubmission) return;
     setCart((prev) => {
       const entry = prev[cartKey];
       if (!entry) return prev;
@@ -958,6 +997,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
     });
   }
   function removeComponentFromCart(cartKey, compIdx) {
+    if (pendingOrderSubmission) return;
     setCart((prev) => {
       const entry = prev[cartKey];
       if (!entry || !Array.isArray(entry.components)) return prev;
@@ -1006,6 +1046,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   // context changed, which ends the session like any other session end.
   // Never delays success and never adopts another identity.
   const verifySubmitIdentity = useCallback((gen) => {
+    if (getTabCredential()) return;
     safeFetchJson('/api/auth/me', { cache: 'no-store' }).then((data) => {
       if (gen !== authGenRef.current || sessionEndedRef.current) return;
       const meId = data?.data?.staffId || null;
@@ -1021,40 +1062,54 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   }, [enterSessionEnded]);
 
   async function submitOrder() {
-    if (cartEntries.length === 0 || submitting) return;
+    if ((cartEntries.length === 0 && !pendingOrderRef.current) || submitting || pendingOrderConflict) return;
     // Revoked session: never auto-submit — explicit re-login first.
     if (sessionEndedRef.current) return;
     const gen = authGenRef.current;
     setSubmitting(true);
     setOrderError('');
     try {
-      // Components are attached to parent menu item, not standalone orders.
-      // Extras are identified by extraItemId only: name, selling price, unit,
-      // stock link and deduction quantity are resolved by the server.
-      const payload = {
-        tableNumber: selectedTable,
-        items: cartEntries.map(({ item, qty, components }) => ({
-          itemId: item._id,
-          name: item.title,
-          price: item.price,
-          quantity: qty,
-          type: item.type || item.categoryType || (item.targetStation === "HOT_DRINK" || item.hotDrink ? "HOT_DRINK" : item.targetStation === "BARISTA" || item.barista ? "DRINK" : "FOOD"),
-          components: Array.isArray(components)
-            ? components.map((c) => {
-                if (c.kind === "NOTE") return { kind: "NOTE", note: c.note };
-                return {
-                  kind: "PRICED_COMPONENT",
-                  extraItemId: c.extraItemId,
-                  quantity: c.quantity,
-                };
-              })
-            : [],
-        })),
-      };
-      const data = await sendOrder(payload);
+      // Reuse the exact frozen payload and requestId when retrying an uncertain
+      // submission; only mint a new requestId for a genuinely new order.
+      let submission = pendingOrderRef.current;
+      if (!submission) {
+        // Components are attached to parent menu item, not standalone orders.
+        // Extras are identified by extraItemId only: name, selling price, unit,
+        // stock link and deduction quantity are resolved by the server.
+        const basePayload = {
+          tableNumber: selectedTable,
+          items: cartEntries.map(({ item, qty, components }) => ({
+            itemId: item._id,
+            name: item.title,
+            price: item.price,
+            quantity: qty,
+            type: item.type || item.categoryType || (item.targetStation === "HOT_DRINK" || item.hotDrink ? "HOT_DRINK" : item.targetStation === "BARISTA" || item.barista ? "DRINK" : "FOOD"),
+            components: Array.isArray(components)
+              ? components.map((c) => {
+                  if (c.kind === "NOTE") return { kind: "NOTE", note: c.note };
+                  return buildOrderExtraComponentPayload(c);
+                })
+              : [],
+          })),
+        };
+        submission = createPendingOrderSubmission(basePayload);
+        pendingOrderRef.current = submission;
+        setPendingOrderSubmission(submission);
+      }
+      const data = await sendOrder(submission.payload);
       // Session ended mid-flight: do not present another identity's result.
       if (gen !== authGenRef.current) return;
-      const total = data.data?.order?.totalAmount ?? 0;
+      const createdOrder = data?.data?.order || null;
+      const total = createdOrder?.totalAmount ?? 0;
+      if (createdOrder && createdOrder._id) {
+        prevActiveRef.current.set(String(createdOrder._id), createdOrder);
+        setActiveOrders((prev) =>
+          reconcileWaiterSubmittedOrder(prev, createdOrder, waiterIdRef.current)
+        );
+      }
+      pendingOrderRef.current = null;
+      setPendingOrderSubmission(null);
+      setPendingOrderConflict(false);
       setOrderDone({ total });
       setCart({});
       setCartOpen(false);
@@ -1064,7 +1119,17 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       if (gen !== authGenRef.current) return;
       const kind = getSessionErrorKind(err);
       const s = err && err.status;
+      const outcome = resolveOrderSubmitErrorOutcome(err);
+      if (outcome.action === 'BLOCK_CONFLICT') {
+        setPendingOrderConflict(true);
+        setOrderError('Order request conflict: this request ID is already associated with a different order. Refresh Active Orders to verify before placing a new order.');
+      } else if (!outcome.preservePending) {
+        pendingOrderRef.current = null;
+        setPendingOrderSubmission(null);
+        setPendingOrderConflict(false);
+      }
       if (kind) enterSessionEnded(kind);
+      else if (outcome.action === 'BLOCK_CONFLICT') { /* message already set above */ }
       else if (s === 403) setOrderError("Your account does not have permission to perform this action.");
       else if (s === 503 || /service.*unavailable|database/i.test(err?.message || "")) setOrderError("Service temporarily unavailable. Please try again.");
       else setOrderError(t('orderError'));
@@ -1108,11 +1173,25 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       // therefore excluded by the fully-cancelled filter on next fetch;
       // remove it from view immediately. No dismissal storage needed.
       setActiveOrders((prev) => prev.filter((o) => String(o._id) !== String(orderId)));
-      scheduleOrdersRefresh();
+      if (
+        shouldWaiterRefreshForEvent(event, {
+          ownWaiterId: waiterIdRef.current,
+          knownOrderIds: prevActiveRef.current,
+        })
+      ) {
+        scheduleOrdersRefresh();
+      }
     } catch (err) {
       if (err && (err.status === 409 || err.status === 400)) setOrderError(t('orderLocked'));
       else setOrderError(t('cancelFailed'));
-      scheduleOrdersRefresh();
+      if (
+        shouldWaiterRefreshForEvent(event, {
+          ownWaiterId: waiterIdRef.current,
+          knownOrderIds: prevActiveRef.current,
+        })
+      ) {
+        scheduleOrdersRefresh();
+      }
     } finally {
       setCancelOrderBusy(false);
     }
@@ -1190,12 +1269,26 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       setEditSavedMsg(t('editSaved'));
       setTimeout(() => setEditSavedMsg(''), 2500);
       closeOrderEdit();
-      scheduleOrdersRefresh();
+      if (
+        shouldWaiterRefreshForEvent(event, {
+          ownWaiterId: waiterIdRef.current,
+          knownOrderIds: prevActiveRef.current,
+        })
+      ) {
+        scheduleOrdersRefresh();
+      }
     } catch (err) {
       // Locked orders (409/400 lifecycle conflict) refresh to canonical state; no technical text shown.
       if (err && (err.status === 409 || err.status === 400)) setEditError(t('orderLocked'));
       else setEditError(t('editFailed'));
-      scheduleOrdersRefresh();
+      if (
+        shouldWaiterRefreshForEvent(event, {
+          ownWaiterId: waiterIdRef.current,
+          knownOrderIds: prevActiveRef.current,
+        })
+      ) {
+        scheduleOrdersRefresh();
+      }
     } finally {
       setEditBusy(false);
     }
@@ -1279,6 +1372,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
             <div className="relative w-full">
               <select
                 value={selectedTable}
+                disabled={Boolean(pendingOrderSubmission)}
                 onChange={(e) => setSelectedTable(Number(e.target.value))}
                 aria-label={t('table')}
                 className="h-11 w-full appearance-none rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2 text-center text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40"
@@ -2315,7 +2409,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   const comps = Array.isArray(components) ? components : [];
                   const noteCount = comps.filter((c) => c.kind === "NOTE").length;
                   const priced = comps.filter((c) => c.kind === "PRICED_COMPONENT");
-                  const pricedSum = priced.reduce((s, c) => s + (Number(c.quantity) || 0) * (Number(c.unitPrice) || 0), 0);
+                  const pricedSum = priced.reduce((s, c) => s + (Number(c.lineSum ?? c.unitPrice) || 0), 0);
                   return (
                     <div
                       key={`cart-${cartKey}`}
@@ -2339,13 +2433,38 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                       {comps.length > 0 && (
                         <ul className="mt-2 space-y-1">
                           {comps.map((c, idx) => (
-                            <li key={`${cartKey}-comp-${idx}`} className={`flex items-center justify-between gap-2 rounded-xl px-2 py-1 text-xs ${c.kind === "NOTE" ? "bg-[#FEF3C7] dark:bg-[#7C2D12] text-[#92400E] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]" : "bg-[#F4F5F9] dark:bg-[#12131A] border border-[#E2E8F0]/60 dark:border-[#2A2B36] text-[#1E293B] dark:text-white"}`}>
-                              <span className="min-w-0 flex-1 truncate">
-                                {c.kind === "NOTE" ? `• ${c.note}` : `• ${c.name} ×${c.quantity} @ ${c.unitPrice} ETB = ${Math.round(c.quantity * c.unitPrice * 100) / 100} ETB${c.inventoryItemId ? " linked" : ""}`}
-                              </span>
-                              <button type="button" onClick={() => removeComponentFromCart(cartKey, idx)} className="shrink-0 rounded-lg bg-white dark:bg-[#1C1D24] px-1.5 py-0.5 text-xs font-bold text-[#DC2626] border border-[#FECACA]">✕</button>
-                            </li>
-                          ))}
+                              <li key={`${cartKey}-comp-${idx}`} className={`flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs ${c.kind === "NOTE" ? "bg-[#FEF3C7] dark:bg-[#7C2D12] text-[#92400E] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]" : "bg-[#F4F5F9] dark:bg-[#12131A] border border-[#E2E8F0]/60 dark:border-[#2A2B36] text-[#1E293B] dark:text-white"}`}>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate font-medium">
+                                    {c.kind === "NOTE"
+                                      ? `• ${c.note}`
+                                      : `• ${c.name} (${c.quantity} ${c.waiterUnit || c.unit || ''}) — ${c.unitPrice} ETB`}
+                                  </p>
+                                </div>
+                                {c.kind === "PRICED_COMPONENT" && (
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    <button
+                                      type="button"
+                                      aria-label={`decrease ${c.name} quantity`}
+                                      onClick={() => updateExtraComponentQty(cartKey, c.extraItemId, (Number(c.quantity) || 0) > 1 ? Math.round(((Number(c.quantity) || 0) - 1) * 1000) / 1000 : Number(c.quantity))}
+                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#1E293B] dark:text-white"
+                                    >
+                                      −
+                                    </button>
+                                    <span className="min-w-4 text-center font-bold">{c.quantity}</span>
+                                    <button
+                                      type="button"
+                                      aria-label={`increase ${c.name} quantity`}
+                                      onClick={() => updateExtraComponentQty(cartKey, c.extraItemId, Math.min(100000, (Number(c.quantity) || 1) + 1))}
+                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#1E293B] dark:text-white"
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+                                )}
+                                <button type="button" aria-label={`remove ${c.kind === "NOTE" ? "note" : c.name}`} onClick={() => removeComponentFromCart(cartKey, idx)} className="shrink-0 rounded-lg bg-white dark:bg-[#1C1D24] px-1.5 py-0.5 text-xs font-bold text-[#DC2626] border border-[#FECACA]">✕</button>
+                              </li>
+                            ))}
                         </ul>
                       )}
                       {/* Add component buttons — extras are per-parent, never standalone */}
@@ -2393,7 +2512,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
             )}
             {orderError && (
               <div className="mx-4 mb-2 rounded-2xl border border-[#FECACA] dark:border-[#FF5E00]/20 bg-[#FEF2F2] dark:bg-[rgba(255,94,0,0.12)] px-4 py-3 text-center text-xs font-semibold text-[#DC2626] dark:text-[#FF8A3D]">
-                {orderError}
+                <p>{orderError}</p>
               </div>
             )}
 
@@ -2404,11 +2523,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               </div>
               <button
                 type="button"
-                disabled={submitting || cartEntries.length === 0}
+                disabled={submitting || pendingOrderConflict || (cartEntries.length === 0 && !pendingOrderSubmission)}
                 onClick={submitOrder}
                 className="w-full rounded-2xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-sm font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:opacity-50"
               >
-                {submitting ? '...' : t('send')}
+                {submitting ? '...' : pendingOrderSubmission ? 'Retry Pending Order' : t('send')}
               </button>
             </div>
           </aside>
@@ -2446,19 +2565,52 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 maxLength={60}
                 className="h-10 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-sm font-medium text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
               />
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Quantity</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="99"
-                  step="1"
-                  value={extraQty}
-                  onChange={(e) => setExtraQty(e.target.value)}
-                  aria-label="Extra Item quantity"
-                  className="h-9 w-24 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
-                />
-              </div>
+              {(() => {
+                const priceCheck = validateWaiterExtraPrice(extraPrice);
+                const qtyBasicCheck = validateWaiterExtraQuantity(extraQty, 'g', null);
+                return (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Quantity (in item unit) *</span>
+                        <input
+                          type="number"
+                          min="0.001"
+                          max="100000"
+                          step="any"
+                          value={extraQty}
+                          onChange={(e) => setExtraQty(e.target.value)}
+                          aria-label="Extra Item quantity"
+                          className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Selling Price (ETB) *</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100000"
+                          step="0.01"
+                          value={extraPrice}
+                          onChange={(e) => setExtraPrice(e.target.value)}
+                          placeholder="0.00"
+                          aria-label="Extra Item selling price"
+                          className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                      Enter the total selling price (ETB) for this Extra entry (not a per-gram/per-ml rate).
+                    </p>
+                    {!qtyBasicCheck.ok && (
+                      <p role="alert" className="text-xs font-semibold text-[#DC2626]">{qtyBasicCheck.error}</p>
+                    )}
+                    {extraPrice !== '' && !priceCheck.ok && (
+                      <p role="alert" className="text-xs font-semibold text-[#DC2626]">{priceCheck.error}</p>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
@@ -2469,27 +2621,61 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   ))}
                 </div>
               ) : extraError ? (
-                <div role="alert" className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm font-semibold text-[#DC2626]">
-                  {extraError}
+                <div role="alert" className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm font-semibold text-[#DC2626] flex items-center justify-between gap-3">
+                  <span>{extraError}</span>
+                  {extraTarget && (
+                    <button type="button" onClick={() => openExtraPicker(extraTarget)} className="shrink-0 rounded-xl border border-[#FECACA] bg-white px-3 py-1 text-xs font-bold text-[#DC2626]">
+                      Retry
+                    </button>
+                  )}
                 </div>
               ) : extraFiltered.length === 0 ? (
                 <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{t('extraItemEmpty')}</p>
               ) : (
-                extraFiltered.map((cat) => (
-                  <div key={cat.extraItemId} className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-white">{localizedName(cat, lang) || cat.nameText}</p>
-                      <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">{`${cat.price} ETB / ${cat.unit}`}</p>
+                extraFiltered.map((cat) => {
+                  const waiterUnit = String(cat.waiterUnit || cat.unit || '').trim();
+                  const rowQtyCheck = validateWaiterExtraQuantity(extraQty, waiterUnit, cat.stockUnit);
+                  const priceCheck = validateWaiterExtraPrice(extraPrice);
+                  const isUnavailable = cat.isAvailable === false;
+                  const hasValidUnit = Boolean(waiterUnit);
+                  return (
+                    <div key={cat.extraItemId} className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-white">{localizedName(cat, lang) || cat.nameText}</p>
+                          {cat.consumingStation && (
+                            <span className="shrink-0 rounded-full bg-[#F4F5F9] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+                              {cat.consumingStation}
+                            </span>
+                          )}
+                          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${isUnavailable ? 'bg-[#FEF2F2] text-[#DC2626]' : 'bg-[#F0FDF4] text-[#15803D]'}`}>
+                            {isUnavailable ? 'Unavailable' : 'Available'}
+                          </span>
+                        </div>
+                        {hasValidUnit ? (
+                          <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                            {`Unit: ${waiterUnit}${rowQtyCheck.ok && priceCheck.ok ? ` · ${rowQtyCheck.quantity} ${waiterUnit} for ${priceCheck.price} ETB` : ''}`}
+                          </p>
+                        ) : (
+                          <p role="alert" className="mt-0.5 text-xs font-semibold text-[#DC2626]">
+                            Malformed catalog entry: missing unit
+                          </p>
+                        )}
+                        {hasValidUnit && !rowQtyCheck.ok && (
+                          <p role="alert" className="mt-0.5 text-[11px] font-semibold text-[#DC2626]">{rowQtyCheck.error}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isUnavailable || !hasValidUnit || !rowQtyCheck.ok || !priceCheck.ok}
+                        onClick={() => addExtraItem(cat)}
+                        className="shrink-0 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white disabled:opacity-40"
+                      >
+                        {t('extraItemAdd')}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => addExtraItem(cat)}
-                      className="shrink-0 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white"
-                    >
-                      {t('extraItemAdd')}
-                    </button>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

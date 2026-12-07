@@ -15,6 +15,9 @@ import { useHotelRequest } from "./useHotelRequest";
 import RoomsPanel from "./RoomsPanel";
 import { Banner } from "./ui";
 
+const SKIP_CLASS =
+  "sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#FFD600] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-[#1E293B] dark:focus:bg-[#FF5E00] dark:focus:text-white";
+
 export default function RoomsUI() {
   const { lang, t } = useHotelI18n();
   const request = useHotelRequest();
@@ -34,6 +37,9 @@ export default function RoomsUI() {
 
   return (
     <div lang={lang} className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] flex flex-col lg:flex-row">
+      <a href="#rooms-main" className={SKIP_CLASS}>
+        {t("rooms.skip")}
+      </a>
       <ManagerSidebar />
       <div className="flex-1 min-w-0 p-4 text-[#1E293B] dark:text-white sm:p-6 overflow-x-hidden">
         <header className="relative rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:shadow-inner mb-4 sm:px-6">

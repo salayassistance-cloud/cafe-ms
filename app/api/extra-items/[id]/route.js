@@ -1,7 +1,12 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import { getExtraItemModel } from "@/lib/models/ExtraItem";
 import { getInventoryItemModel } from "@/lib/models/InventoryItem";
-import { serializeExtraItem, validateExtraItemPayload } from "@/lib/extraItemService";
+import {
+  assertExtraItemSourceEligible,
+  ExtraItemError,
+  serializeExtraItem,
+  validateExtraItemPayload,
+} from "@/lib/extraItemService";
 import { requireAuth } from "@/lib/security";
 import { can } from "@/lib/policy";
 import { withApi } from "@/lib/withApi";
@@ -49,16 +54,40 @@ async function patchHandler(request, { params }) {
     const InventoryItem = getInventoryItemModel(conn);
 
     let inventoryItem = null;
+    const extraUpdate = { ...validated.data, updatedAt: new Date() };
     if (validated.data.inventoryItemId !== undefined) {
       inventoryItem = await InventoryItem.findById(validated.data.inventoryItemId)
-        .select("_id name unit stockGroup")
+        .select("_id name unit stockGroup isDeleted isActive")
         .lean();
-      if (!inventoryItem) return fail("Linked inventory item not found", 404);
+      assertExtraItemSourceEligible(inventoryItem);
+      const duplicate = await ExtraItem.findOne({
+        inventoryItemId: inventoryItem._id,
+        _id: { $ne: sanitizedId },
+      })
+        .select("_id")
+        .lean();
+      if (duplicate) {
+        return fail(
+          "An Extra designation already exists for this InventoryItem",
+          409,
+          "EXTRA_ITEM_DUPLICATE_INVENTORY"
+        );
+      }
+      extraUpdate.name = String(inventoryItem.name || "").trim() || "Extra Item";
+    } else if (validated.data.isAvailable === true) {
+      const existingExtra = await ExtraItem.findById(sanitizedId)
+        .select("_id inventoryItemId")
+        .lean();
+      if (!existingExtra) return fail("Extra Item not found", 404);
+      inventoryItem = await InventoryItem.findById(existingExtra.inventoryItemId)
+        .select("_id name unit stockGroup isDeleted isActive")
+        .lean();
+      assertExtraItemSourceEligible(inventoryItem);
     }
 
     const doc = await ExtraItem.findByIdAndUpdate(
       sanitizedId,
-      { $set: { ...validated.data, updatedAt: new Date() } },
+      { $set: extraUpdate },
       { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!doc) return fail("Extra Item not found", 404);
@@ -70,6 +99,7 @@ async function patchHandler(request, { params }) {
     }
     return ok({ item: serializeExtraItem(doc, inventoryItem) }, 200);
   } catch (err) {
+    if (err instanceof ExtraItemError) return fail(err.message, err.status, err.code);
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] extra items PATCH error:", err);
     return fail(err?.message || "Failed to update Extra Item", 500);

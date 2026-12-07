@@ -63,9 +63,9 @@ describe("Hotel copy cleanup", () => {
   });
 
   test("keeps only the short, user-facing replacements", () => {
-    assert.equal(en["assign.info"], "Operational status is shown for context.");
+    assert.equal(en["assign.info"], "Current room status is shown to help you choose.");
     assert.equal(en["newres.rateNote"], "Base nightly rate {rate} · capacity {capacity}.");
-    assert.equal(en["newres.selectedStatus"], "Selected room status is shown for context.");
+    assert.equal(en["newres.selectedStatus"], "Current room status is shown for reference.");
     assert.equal(
       en["roomForm.editDescription"],
       "Status is not changed here — use Change status."

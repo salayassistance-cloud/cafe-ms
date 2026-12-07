@@ -133,7 +133,7 @@ describe('Order Item Components - DB-free', () => {
     assert.ok(r.error.includes('invalid characters'));
   });
 
-  test('Type B PRICED_COMPONENT: validation accepts only extraItemId + quantity', () => {
+  test('Type B PRICED_COMPONENT: validation accepts extraItemId + quantity + unitPrice and strips stock/cost fields', () => {
     const payload = {
       tableNumber: 2,
       items: [
@@ -148,10 +148,12 @@ describe('Order Item Components - DB-free', () => {
               kind: 'PRICED_COMPONENT',
               extraItemId: EXTRA_ID,
               quantity: 2,
-              // Forged client money/unit values must be dropped by validation.
+              // Forged client name/stock/lineSum values must be dropped by validation.
               name: 'FREE TEXT',
               unitPrice: 9999,
+              lineSum: 8888,
               inventoryItemId: INVENTORY_ID,
+              stockQuantity: 100,
               stockUnit: 'kg',
             },
           ],
@@ -162,13 +164,15 @@ describe('Order Item Components - DB-free', () => {
     assert.equal(res.ok, true);
     const comps = res.data.items[0].components;
     assert.equal(comps.length, 1);
-    assert.deepEqual(Object.keys(comps[0]).sort(), ['extraItemId', 'kind', 'quantity']);
+    assert.deepEqual(Object.keys(comps[0]).sort(), ['extraItemId', 'kind', 'quantity', 'unitPrice']);
     assert.equal(comps[0].kind, 'PRICED_COMPONENT');
     assert.equal(comps[0].extraItemId, EXTRA_ID);
     assert.equal(comps[0].quantity, 2);
+    assert.equal(comps[0].unitPrice, 9999);
     assert.equal('name' in comps[0], false);
-    assert.equal('unitPrice' in comps[0], false);
+    assert.equal('lineSum' in comps[0], false);
     assert.equal('inventoryItemId' in comps[0], false);
+    assert.equal('stockQuantity' in comps[0], false);
     assert.equal('stockUnit' in comps[0], false);
   });
 
@@ -204,19 +208,24 @@ describe('Order Item Components - DB-free', () => {
     assert.equal(base, 400);
   });
 
-  test('Type B validation rejects missing id, bad quantity and malformed kinds', () => {
-    const base = { tableNumber: 1, items: [{ name: 'Burger', price: 100, quantity: 1, type: 'FOOD' }] };
+  test('Type B validation rejects missing id, bad quantity, bad price and malformed kinds', () => {
+    const base = {
+      tableNumber: 1,
+      items: [{ name: 'Burger', price: 100, quantity: 1, type: 'FOOD', itemId: new mongoose.Types.ObjectId().toString() }],
+    };
     let r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', name: 'Extra Cheese', quantity: 1, unitPrice: 10 }] }] });
     assert.ok(r.error.includes('extraItemId must be valid ObjectId'));
-    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: 'not-an-id', quantity: 1 }] }] });
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: 'not-an-id', quantity: 1, unitPrice: 10 }] }] });
     assert.ok(r.error.includes('extraItemId must be valid ObjectId'));
-    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 0 }] }] });
-    assert.ok(r.error.includes('quantity must be integer 1-99'));
-    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1.5 }] }] });
-    assert.ok(r.error.includes('quantity must be integer 1-99'));
-    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 100 }] }] });
-    assert.ok(r.error.includes('quantity must be integer 1-99'));
-    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'UNKNOWN', extraItemId: EXTRA_ID, quantity: 1 }] }] });
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 0, unitPrice: 10 }] }] });
+    assert.ok(r.error.includes('Extra Item quantity'));
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1.1234, unitPrice: 10 }] }] });
+    assert.ok(r.error.includes('3 decimal places'));
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 100001, unitPrice: 10 }] }] });
+    assert.ok(r.error.includes('Extra Item quantity'));
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1 }] }] });
+    assert.ok(r.error.includes('selling price'));
+    r = validateCreateOrderPayload({ ...base, items: [{ ...base.items[0], components: [{ kind: 'UNKNOWN', extraItemId: EXTRA_ID, quantity: 1, unitPrice: 10 }] }] });
     assert.ok(r.error.includes('kind must be NOTE or PRICED_COMPONENT'));
   });
 
@@ -245,7 +254,7 @@ describe('Order Item Components - DB-free', () => {
       price: 100,
       quantity: 1,
       type: 'FOOD',
-      components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1 }],
+      components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1, unitPrice: 25 }],
     };
     // Free-text parent + Extra would be charged with no reservation/deduction.
     const rejected = validateCreateOrderPayload({ tableNumber: 1, items: [freeTextParent] });
@@ -405,7 +414,7 @@ describe('Order Item Components - DB-free', () => {
           quantity: 2,
           type: 'FOOD',
           itemId: new mongoose.Types.ObjectId().toString(),
-          components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1 }],
+          components: [{ kind: 'PRICED_COMPONENT', extraItemId: EXTRA_ID, quantity: 1, unitPrice: 50 }],
         },
       ],
     };

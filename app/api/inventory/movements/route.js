@@ -1,21 +1,24 @@
 import { connectToDatabase } from "@/lib/mongodb";
-import { getStockMovementModel } from "@/lib/models/StockMovement";
 import { requireAuth } from "@/lib/security";
 import { can } from "@/lib/policy";
 import { withApi } from "@/lib/withApi";
 import { ok, fail, isDbError } from "@/lib/apiResponse";
 import { serializeMovement } from "@/lib/inventoryService";
+import {
+  listScopedMovements,
+  parseDashboardStockGroupParam,
+} from "@/lib/inventoryDashboardService";
 import { validateObjectId, sanitizeString, validateDateString } from "@/lib/validate";
 import {
   addisYMDToUTCStart,
   addisYMDToUTCNextStart,
 } from "@/lib/ethiopianCalendar";
+import { INVENTORY_STORE_VALUES, normalizeInventoryStore } from "@/lib/inventoryStores";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/inventory/movements?item=&from=&to=
-// Read only — MANAGER only, supports item filter + date range
-// No creation endpoint in Phase D, no automatic currentStock change, no order connection.
+// GET /api/inventory/movements?item=&storeId=&from=&to=&type=&stockGroup=&limit=
+// Read only — MANAGER only, supports item/storeId/type/stockGroup filters + date range
 async function getHandler(request) {
   const auth = await requireAuth(request, ["MANAGER"]);
   if (!auth.ok) return fail(auth.error, auth.status, auth.code);
@@ -27,6 +30,9 @@ async function getHandler(request) {
   const rawTo = searchParams.get("to");
   const rawItemId = searchParams.get("itemId"); // alias
   const rawType = searchParams.get("type");
+  const rawStoreId = searchParams.get("storeId");
+  const scopeCheck = parseDashboardStockGroupParam(searchParams.get("stockGroup"));
+  if (!scopeCheck.ok) return fail(scopeCheck.error, 400);
 
   const query = {};
 
@@ -35,6 +41,18 @@ async function getHandler(request) {
     const sid = sanitizeString(itemId, { maxLen: 50 });
     if (!sid || !validateObjectId(sid)) return fail("Invalid item filter: must be ObjectId", 400);
     query.item = sid;
+  }
+
+  if (rawStoreId != null && String(rawStoreId).trim() !== "") {
+    const normStore = normalizeInventoryStore(rawStoreId);
+    if (!normStore) {
+      return fail(`Invalid storeId filter: must be one of ${INVENTORY_STORE_VALUES.join(", ")}`, 400, "INVALID_STORE");
+    }
+    query.$or = [
+      { storeId: normStore },
+      { fromStore: normStore },
+      { toStore: normStore },
+    ];
   }
 
   if (rawType && rawType !== "ALL") {
@@ -70,12 +88,11 @@ async function getHandler(request) {
 
   try {
     const conn = await connectToDatabase();
-    const StockMovement = getStockMovementModel(conn);
-    const docs = await StockMovement.find(query)
-      .select("item type quantity unit unitCost totalCost reason createdBy refOrderId voidedAt voidReason notes createdAt updatedAt")
-      .sort({ createdAt: -1 })
-      .limit(200)
-      .lean();
+    const docs = await listScopedMovements(conn, {
+      query,
+      stockGroup: scopeCheck.scope,
+      limit: 200,
+    });
     const movements = docs.map(serializeMovement);
     return ok({ count: movements.length, movements }, 200);
   } catch (err) {

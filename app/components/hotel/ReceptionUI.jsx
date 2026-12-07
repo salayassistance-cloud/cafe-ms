@@ -12,16 +12,17 @@
 // refunds, reports, or room management are fabricated here.
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import {
   IconBedFilled,
-  IconCalendarEvent,
   IconClipboardListFilled,
-  IconDoorEnter,
   IconRefresh,
   IconUsers,
 } from "@tabler/icons-react";
 import { getAddisYMD } from "@/lib/ethiopianCalendar";
+import {
+  getReceptionDefaultFilter,
+  mergeReceptionFilter,
+} from "@/lib/hotel/receptionDatePresets";
 import { hotelUrl } from "./hotelApi";
 import HotelTopBar from "./HotelTopBar";
 import { useHotelI18n } from "./HotelI18n";
@@ -56,7 +57,6 @@ const EMPTY_SUMMARY = {
 export default function ReceptionUI() {
   const { lang, t } = useHotelI18n();
   const request = useHotelRequest();
-  const role = "MANAGER";
 
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [summaryBusy, setSummaryBusy] = useState(false);
@@ -67,6 +67,27 @@ export default function ReceptionUI() {
   const [notice, setNotice] = useState(null);
   const [guestFilter, setGuestFilter] = useState(null);
   const [newReservationGuest, setNewReservationGuest] = useState(null);
+  // Authoritative date-filter state per Reception section: the selected preset
+  // and its bounds live together and survive tab switches/re-renders.
+  //
+  // The initial state is today's Addis civil day with preset `null`: the query
+  // is date-restricted but no preset is highlighted until the user picks one.
+  const [reservationDates, setReservationDates] = useState(
+    getReceptionDefaultFilter
+  );
+  const [inHouseDates, setInHouseDates] = useState(getReceptionDefaultFilter);
+
+  const updateReservationDates = useCallback((from, to, preset) => {
+    setReservationDates((previous) =>
+      mergeReceptionFilter(previous, { preset, from, to })
+    );
+  }, []);
+
+  const updateInHouseDates = useCallback((from, to, preset) => {
+    setInHouseDates((previous) =>
+      mergeReceptionFilter(previous, { preset, from, to })
+    );
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,46 +179,43 @@ export default function ReceptionUI() {
         skipLabelKey="reception.skip"
         actions={
           <>
-            {role === "MANAGER" ? (
-              <Link href="/hotel/rooms" className={BTN_SECONDARY}>
-                <IconBedFilled className="h-3.5 w-3.5" aria-hidden="true" />
-                {t("top.roomManagement")}
-              </Link>
-            ) : null}
+            <nav
+              aria-label={t("reception.sections")}
+              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-[#2A2B36] dark:bg-[#12131A]"
+            >
+              {TABS.map(({ key, labelKey, Icon }) => {
+                const active = tab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTab(key)}
+                    className={`tactile inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-extrabold transition-colors ${
+                      active
+                        ? "bg-[#FFD600] text-[#1E293B] shadow-sm dark:bg-[#FF5E00] dark:text-white"
+                        : "text-[#64748B] hover:bg-white hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:bg-[#1C1D24] dark:hover:text-white"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t(labelKey)}
+                  </button>
+                );
+              })}
+            </nav>
             <button
               type="button"
-              className={BTN_SECONDARY}
+              className={`${BTN_SECONDARY} !px-2.5`}
               onClick={() => setSummaryNonce((value) => value + 1)}
               disabled={summaryBusy}
+              aria-label={t("common.refresh")}
+              title={t("common.refresh")}
             >
-              <IconRefresh className={`h-3.5 w-3.5 ${summaryBusy ? "animate-spin" : ""}`} aria-hidden="true" />
-              {t("common.refresh")}
+              <IconRefresh className={`h-4 w-4 ${summaryBusy ? "animate-spin" : ""}`} aria-hidden="true" />
             </button>
           </>
         }
-      >
-        <nav aria-label={t("reception.sections")} className="flex flex-wrap gap-2">
-          {TABS.map(({ key, labelKey, Icon }) => {
-            const active = tab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTab(key)}
-                className={`tactile inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-extrabold transition-colors ${
-                  active
-                    ? "border-[#FFD600] bg-[#FFD600] text-[#1E293B] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.3)] dark:border-[#FF5E00] dark:bg-[#FF5E00] dark:text-white"
-                    : "border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]"
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {t(labelKey)}
-              </button>
-            );
-          })}
-        </nav>
-      </HotelTopBar>
+      />
 
       <div className="mx-auto w-full max-w-7xl px-4 pb-4 sm:px-6 sm:pb-6">
         <section aria-labelledby="reception-summary-heading" className="mt-4">
@@ -222,28 +240,24 @@ export default function ReceptionUI() {
               value={summary.arrivals}
               busy={summaryBusy && summary.arrivals === null}
               hint={t("reception.arrivalsTodayHint")}
-              Icon={IconCalendarEvent}
             />
             <SummaryCard
               label={t("reception.inHouseStays")}
               value={summary.inHouse}
               busy={summaryBusy && summary.inHouse === null}
               hint={t("reception.inHouseHint")}
-              Icon={IconDoorEnter}
             />
             <SummaryCard
               label={t("reception.availableRooms")}
               value={summary.availableRooms}
               busy={summaryBusy && summary.availableRooms === null}
               hint={t("reception.availableHint")}
-              Icon={IconBedFilled}
             />
             <SummaryCard
               label={t("reception.occupiedRooms")}
               value={summary.occupiedRooms}
               busy={summaryBusy && summary.occupiedRooms === null}
               hint={t("reception.occupiedHint")}
-              Icon={IconUsers}
             />
           </div>
         </section>
@@ -269,6 +283,10 @@ export default function ReceptionUI() {
               onClearGuestFilter={() => setGuestFilter(null)}
               newReservationGuest={newReservationGuest}
               onConsumeNewReservationGuest={() => setNewReservationGuest(null)}
+              arrivalFrom={reservationDates.from}
+              arrivalTo={reservationDates.to}
+              arrivalPreset={reservationDates.preset}
+              onDatesChange={updateReservationDates}
             />
           ) : tab === "in-house" ? (
             <InHousePanel
@@ -276,6 +294,10 @@ export default function ReceptionUI() {
               refreshToken={dataVersion}
               onChanged={handleChanged}
               notify={notify}
+              from={inHouseDates.from}
+              to={inHouseDates.to}
+              preset={inHouseDates.preset}
+              onDatesChange={updateInHouseDates}
             />
           ) : (
             <GuestsPanel
@@ -293,28 +315,23 @@ export default function ReceptionUI() {
   );
 }
 
-function SummaryCard({ label, value, hint, busy, Icon }) {
+function SummaryCard({ label, value, hint, busy }) {
   return (
     <Card className="p-3.5 sm:p-4">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
-            {label}
+      <div className="min-w-0">
+        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          {label}
+        </p>
+        {busy ? (
+          <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+        ) : (
+          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
+            {value === null || value === undefined ? "—" : value}
           </p>
-          {busy ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
-          ) : (
-            <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
-              {value === null || value === undefined ? "—" : value}
-            </p>
-          )}
-          <p className="mt-0.5 text-[10px] font-medium leading-tight text-[#94A3B8] dark:text-[#64748B]">
-            {hint}
-          </p>
-        </div>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#A16207] dark:bg-[#2A2110] dark:text-[#FCD34D]">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
+        )}
+        <p className="mt-0.5 text-[10px] font-medium leading-tight text-[#94A3B8] dark:text-[#64748B]">
+          {hint}
+        </p>
       </div>
     </Card>
   );

@@ -9,16 +9,17 @@ import {
   addisYMDToUTCNextStart,
 } from "@/lib/ethiopianCalendar";
 import {
-  getInventoryOverview,
+  getInventoryOverviewByScope,
   getConsumptionSummary,
   getWasteSummary,
   getFoodCostSummary,
   getTopConsumedIngredients,
+  parseDashboardStockGroupParam,
 } from "@/lib/inventoryDashboardService";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/manager/inventory-dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD
+// GET /api/manager/inventory-dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD&stockGroup=
 async function getHandler(request) {
   const auth = await requireAuth(request, ["MANAGER"]);
   if (!auth.ok) return fail(auth.error, auth.status, auth.code);
@@ -27,6 +28,8 @@ async function getHandler(request) {
   const { searchParams } = new URL(request.url);
   const rawFrom = searchParams.get("from");
   const rawTo = searchParams.get("to");
+  const scopeCheck = parseDashboardStockGroupParam(searchParams.get("stockGroup"));
+  if (!scopeCheck.ok) return fail(scopeCheck.error, 400);
 
   let from = null;
   let to = null;
@@ -50,15 +53,17 @@ async function getHandler(request) {
 
   try {
     const conn = await connectToDatabase();
-    const [overview, consumption, waste, foodCost, topIngredients] = await Promise.all([
-      getInventoryOverview(conn),
-      getConsumptionSummary(conn, { from, to }),
-      getWasteSummary(conn, { from, to }),
-      getFoodCostSummary(conn, { from, to }),
-      getTopConsumedIngredients(conn, { from, to }),
+    const scope = scopeCheck.scope;
+    const [overviewByScope, consumption, waste, foodCost, topIngredients] = await Promise.all([
+      getInventoryOverviewByScope(conn),
+      getConsumptionSummary(conn, { from, to, stockGroup: scope }),
+      getWasteSummary(conn, { from, to, stockGroup: scope }),
+      getFoodCostSummary(conn, { from, to, stockGroup: scope }),
+      getTopConsumedIngredients(conn, { from, to, stockGroup: scope }),
     ]);
+    const overview = overviewByScope[scope];
 
-    return ok({ overview, consumption, waste, foodCost, topIngredients }, 200);
+    return ok({ overview, overviewByScope, scope, consumption, waste, foodCost, topIngredients }, 200);
   } catch (err) {
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] inventory-dashboard error:", err);

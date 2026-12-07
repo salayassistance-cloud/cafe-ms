@@ -1395,11 +1395,27 @@ describe("Hotel check-in service", () => {
   });
 });
 
+function seedSettledPayment(connection, stayId, amount = 240, overrides = {}) {
+  const row = {
+    _id: new mongoose.Types.ObjectId(),
+    stayId: new mongoose.Types.ObjectId(stayId),
+    amount,
+    amountMinor: Math.round(amount * 100),
+    status: "RECORDED",
+    method: "CASH",
+    recordedAt: new Date(CHECK_OUT_NOW),
+    ...overrides,
+  };
+  connection.state.payments.push(row);
+  return row;
+}
+
 describe("Hotel check-out service", () => {
   test("checks out an in-house stay, charges actual nights, and moves the room to CLEANING", async () => {
     const { connection, room, reservation, checkedIn } =
-      await checkedInFixture();
+      await checkedInFixture({ connection: { withPayments: true } });
     const actor = toSafeHotelUser(connection.state.user);
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
 
     const result = await checkOutStay({
       connection,
@@ -1434,12 +1450,12 @@ describe("Hotel check-out service", () => {
     assert.notEqual(room.operationalStatus, "AVAILABLE");
     assert.equal(connection.state.locks.length, 0);
 
-    assert.equal(result.paymentSummary.available, false);
-    assert.equal(result.paymentSummary.totalPaid, null);
-    assert.equal(result.paymentSummary.outstandingBalance, null);
+    assert.equal(result.paymentSummary.available, true);
+    assert.equal(result.paymentSummary.totalPaid, 240);
+    assert.equal(result.paymentSummary.outstandingBalance, 0);
     assert.equal(
       result.paymentSummary.source,
-      HOTEL_PAYMENT_SUMMARY_SOURCES.PAYMENTS_NOT_IMPLEMENTED
+      HOTEL_PAYMENT_SUMMARY_SOURCES.HOTEL_PAYMENT_RECORDS
     );
 
     assert.equal(
@@ -1458,8 +1474,11 @@ describe("Hotel check-out service", () => {
   });
 
   test("duplicate check-out is idempotent and preserves the original checkout time", async () => {
-    const { connection, checkedIn } = await checkedInFixture();
+    const { connection, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
     const actor = toSafeHotelUser(connection.state.user);
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
 
     const first = await checkOutStay({
       connection,
@@ -1485,7 +1504,10 @@ describe("Hotel check-out service", () => {
   });
 
   test("a duplicate checkout after housekeeping does not re-clean the room", async () => {
-    const { connection, room, checkedIn } = await checkedInFixture();
+    const { connection, room, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
     await checkOutStay({
       connection,
       id: checkedIn.stay.id,
@@ -1615,7 +1637,10 @@ describe("Hotel check-out service", () => {
   });
 
   test("never makes an out-of-service room available on checkout", async () => {
-    const { connection, room, checkedIn } = await checkedInFixture();
+    const { connection, room, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
     room.operationalStatus = "OUT_OF_SERVICE";
 
     const result = await checkOutStay({
@@ -1632,9 +1657,12 @@ describe("Hotel check-out service", () => {
   });
 
   test("preserves historical reservation pricing while charging actual stay nights", async () => {
-    const { connection, reservation, checkedIn } = await checkedInFixture();
+    const { connection, reservation, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
     const originalRate = reservation.nightlyRate;
     const originalTotal = reservation.totalAmount;
+    seedSettledPayment(connection, checkedIn.stay.id, 360);
 
     const result = await checkOutStay({
       connection,
@@ -1650,8 +1678,8 @@ describe("Hotel check-out service", () => {
     assert.equal(reservation.totalAmount, originalTotal);
   });
 
-  test("returns a real payment balance when Hotel payment records exist", async () => {
-    const { connection, checkedIn } = await checkedInFixture({
+  test("rejects unsettled checkout with STAY_NOT_SETTLED and leaves Stay, Reservation, and Room unchanged", async () => {
+    const { connection, room, reservation, checkedIn } = await checkedInFixture({
       connection: { withPayments: true },
     });
     connection.state.payments.push(
@@ -1675,22 +1703,67 @@ describe("Hotel check-out service", () => {
       }
     );
 
-    const result = await checkOutStay({
-      connection,
-      id: checkedIn.stay.id,
-      now: CHECK_OUT_NOW,
-    });
+    await assert.rejects(
+      () =>
+        checkOutStay({
+          connection,
+          id: checkedIn.stay.id,
+          now: CHECK_OUT_NOW,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.code === HOTEL_ERROR_CODES.STAY_NOT_SETTLED &&
+        error.details.outstandingBalanceMinor === 9000
+    );
+    assert.equal(connection.state.stays[0].status, "IN_HOUSE");
+    assert.equal(connection.state.stays[0].roomCharges ?? null, null);
+    assert.equal(connection.state.stays[0].totalCharges ?? null, null);
+    assert.equal(connection.state.stays[0].checkedOutAt ?? null, null);
+    assert.equal(reservation.status, "CHECKED_IN");
+    assert.equal(room.operationalStatus, "OCCUPIED");
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.STAY_CHECKOUT_REJECTED).some(
+        (entry) => entry.metadata.reason === HOTEL_ERROR_CODES.STAY_NOT_SETTLED
+      )
+    );
+  });
 
-    assert.equal(result.paymentSummary.available, true);
-    assert.equal(result.paymentSummary.totalCharges, 240);
-    assert.equal(result.paymentSummary.totalPaid, 150);
-    assert.equal(result.paymentSummary.outstandingBalance, 90);
-    assert.equal(result.paymentSummary.paymentCount, 2);
-    assert.equal(result.paymentSummary.currency, HOTEL_PAYMENT_CURRENCY);
+  test("rejects overpaid checkout with STAY_OVERPAID and leaves Stay, Reservation, and Room unchanged", async () => {
+    const { connection, room, reservation, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
+    seedSettledPayment(connection, checkedIn.stay.id, 300);
+
+    await assert.rejects(
+      () =>
+        checkOutStay({
+          connection,
+          id: checkedIn.stay.id,
+          now: CHECK_OUT_NOW,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.code === HOTEL_ERROR_CODES.STAY_OVERPAID &&
+        error.details.overpaymentMinor === 6000
+    );
+    assert.equal(connection.state.stays[0].status, "IN_HOUSE");
+    assert.equal(connection.state.stays[0].totalCharges ?? null, null);
+    assert.equal(reservation.status, "CHECKED_IN");
+    assert.equal(room.operationalStatus, "OCCUPIED");
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.STAY_CHECKOUT_REJECTED).some(
+        (entry) => entry.metadata.reason === HOTEL_ERROR_CODES.STAY_OVERPAID
+      )
+    );
   });
 
   test("a held room lock blocks check-out without changing the stay", async () => {
-    const { connection, room, checkedIn } = await checkedInFixture();
+    const { connection, room, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
 
     let release;
     const gate = new Promise((resolve) => {
@@ -1736,7 +1809,10 @@ describe("Hotel check-out service", () => {
   });
 
   test("audit failures never break check-out", async () => {
-    const { connection, room, checkedIn } = await checkedInFixture();
+    const { connection, room, checkedIn } = await checkedInFixture({
+      connection: { withPayments: true },
+    });
+    seedSettledPayment(connection, checkedIn.stay.id, 240);
     connection.state.audits.length = 0;
     connection.state.auditFails = true;
 
@@ -1882,7 +1958,7 @@ describe("Hotel stay HTTP routes", () => {
   });
 
   test("runs the complete check-in, history, and check-out workflow", async () => {
-    const connection = createFakeConnection();
+    const connection = createFakeConnection({ withPayments: true });
     const roomType = seedRoomType(connection);
     const guest = seedGuest(connection);
     const room = seedRoom(connection, roomType);
@@ -1963,6 +2039,7 @@ describe("Hotel stay HTTP routes", () => {
     assert.equal(guestHistory.status, 200);
     assert.equal((await guestHistory.json()).data.total, 1);
 
+    seedSettledPayment(connection, stayId, 240);
     const checkedOut = await runHandler(
       handleCheckOutStay,
       buildRequest({
@@ -1981,7 +2058,7 @@ describe("Hotel stay HTTP routes", () => {
     assert.equal(checkedOutBody.data.stay.totalCharges, 240);
     assert.equal(checkedOutBody.data.reservation.status, "CHECKED_OUT");
     assert.equal(checkedOutBody.data.roomStatus, "CLEANING");
-    assert.equal(checkedOutBody.data.paymentSummary.available, false);
+    assert.equal(checkedOutBody.data.paymentSummary.available, true);
     assert.equal(room.operationalStatus, "CLEANING");
 
     const duplicateCheckout = await runHandler(

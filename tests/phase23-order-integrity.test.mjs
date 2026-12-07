@@ -101,18 +101,11 @@ describe("Phase 2.3 — consumption transaction and identity", () => {
         'status: { $in: ["RESERVED", "APPROVED", "NO_INVENTORY"] }'
       )
     );
-    assert.ok(reservationService.includes('{ $set: { status: "CONSUMING" } }'));
-    assert.ok(reservationService.includes("currentStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes("reservedStock: { $gte: consumeQty }"));
-    assert.ok(
-      reservationService.includes(
-        "{ $inc: { currentStock: -consumeQty, reservedStock: -consumeQty } }"
-      )
-    );
-    assert.ok(
-      reservationService.includes('throw new InventoryReservationError(\n              "Physical stock changed during consumption.'),
-      "a lost conditional race must abort the transaction, not go negative"
-    );
+    assert.ok(reservationService.includes('$set: { status: "CONSUMING" }'));
+    const balanceWriter = src("lib/inventoryBalanceWriter.js");
+    assert.ok(balanceWriter.includes("currentStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("reservedStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("CONSUMPTION_CONFLICT"));
     assert.equal(
       /currentStock: \{ \$inc: -/.test(reservationService),
       false,
@@ -121,7 +114,7 @@ describe("Phase 2.3 — consumption transaction and identity", () => {
   });
 
   test("one stable server-authoritative idempotency key per order and item", () => {
-    assert.ok(reservationService.includes("idempotencyKey: `sale:${String(orderId)}:${invId}`"));
+    assert.ok(reservationService.includes("buildSaleDeductionIdempotencyKey({"));
     const saleKeySources = reservationService.match(/idempotencyKey:[^\n]*/g) || [];
     for (const line of saleKeySources) {
       assert.equal(
@@ -143,7 +136,8 @@ describe("Phase 2.3 — consumption transaction and identity", () => {
     assert.ok(consume.includes("return await runInTransaction(conn, async (session) => {"));
     assert.ok(consume.includes('{ _id: claimed._id, status: "CONSUMING" }'));
     assert.ok(consume.includes('status: "CONSUMED"'));
-    assert.ok(consume.includes("await StockMovement.insertMany(movements, { session })"));
+    assert.ok(consume.includes("await consumeReservedStock(conn,"));
+    assert.ok(src("lib/inventoryBalanceWriter.js").includes("await StockMovement.create("));
     assert.match(
       consume,
       /catch \(err\) \{\s*return \{\s*success: false,/,
@@ -282,7 +276,7 @@ describe("Phase 2.3 — transaction helper and error classification", () => {
 });
 
 describe("Phase 2.3 — Mongoose 9 array-pipeline compatibility", () => {
-  test("every array-form reservedStock pipeline passes updatePipeline: true", () => {
+  test("array-form reservedStock pipelines were replaced by atomic balance-writer guards", () => {
     const marker = "reservedStock: {";
     let cursor = 0;
     let checked = 0;
@@ -297,7 +291,7 @@ describe("Phase 2.3 — Mongoose 9 array-pipeline compatibility", () => {
       }
       cursor += marker.length;
     }
-    assert.equal(checked, 3, "reconcile, release, and consumption releaseQty");
+    assert.equal(checked, 0, "reservedStock mutations now flow through inventoryBalanceWriter");
   });
 });
 

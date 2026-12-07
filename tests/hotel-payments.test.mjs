@@ -39,7 +39,7 @@ import {
   handleGetHotelPayment,
   handleGetStayFolio,
   handleRecordStayPayment,
-  handleVoidHotelPayment,
+  handleRefundHotelPayment,
 } from "../lib/hotel/http/paymentHandlers.js";
 import {
   buildHotelFolio,
@@ -50,6 +50,7 @@ import {
 import {
   getHotelPayment,
   recordStayPayment,
+  reverseHotelPayment,
   voidHotelPayment,
 } from "../lib/hotel/services/payments.js";
 import {
@@ -63,6 +64,7 @@ import {
 } from "../lib/hotel/money.js";
 import {
   validateHotelPaymentPayload,
+  validateHotelPaymentReversalPayload,
   validateHotelPaymentVoidPayload,
 } from "../lib/hotel/validation.js";
 
@@ -306,6 +308,8 @@ function createFakeConnection({
     audits: [],
     stays: [],
     payments: [],
+    reversals: [],
+    charges: [],
     locks: [],
     lockAcquireOrder: [],
     auditFails,
@@ -379,30 +383,55 @@ function createFakeConnection({
         ["stayId", "idempotencyKey"],
       ],
     });
+    models.HotelPaymentReversal = makeCollectionModel(state, "reversals", {
+      uniqueFields: [
+        ["reversalNumber"],
+        ["paymentId"],
+        ["stayId", "idempotencyKey"],
+      ],
+    });
+    models.HotelFolioCharge = makeCollectionModel(state, "charges", {
+      uniqueFields: [
+        ["chargeNumber"],
+        ["stayId", "idempotencyKey"],
+      ],
+    });
   }
 
   return { state, models };
 }
 
 // Emulates Mongoose's lazy `connection.model(name, schema, collection)` API on
-// a connection whose HotelPayment model has not been compiled yet.
+// a connection whose Hotel models have not been compiled yet.
 function attachLazyPaymentModel(connection) {
-  let calls = 0;
+  let paymentCalls = 0;
   connection.model = (name, schema, collection) => {
-    calls += 1;
-    assert.equal(name, "HotelPayment");
-    assert.equal(collection, "hotel_payments");
-    assert.equal(connection.models.HotelPayment, undefined);
-    const model = makeCollectionModel(connection.state, "payments", {
+    assert.ok(["HotelPayment", "HotelPaymentReversal"].includes(name), name);
+    assert.equal(connection.models[name], undefined);
+    if (name === "HotelPayment") {
+      paymentCalls += 1;
+      assert.equal(collection, "hotel_payments");
+      const model = makeCollectionModel(connection.state, "payments", {
+        uniqueFields: [
+          ["paymentNumber"],
+          ["stayId", "idempotencyKey"],
+        ],
+      });
+      connection.models[name] = model;
+      return model;
+    }
+    assert.equal(collection, "hotel_payment_reversals");
+    const model = makeCollectionModel(connection.state, "reversals", {
       uniqueFields: [
-        ["paymentNumber"],
+        ["reversalNumber"],
+        ["paymentId"],
         ["stayId", "idempotencyKey"],
       ],
     });
     connection.models[name] = model;
     return model;
   };
-  return () => calls;
+  return () => paymentCalls;
 }
 
 function seedStay(connection, overrides = {}) {
@@ -536,6 +565,18 @@ function paymentInput(overrides = {}) {
   };
 }
 
+function refundInput(payment, overrides = {}) {
+  return {
+    refundConfirmed: true,
+    paymentReference: payment.paymentNumber || payment.id,
+    reason: "Guest requested a refund",
+    refundReference: "REFUND-REF-1",
+    refundDetails: "Cash returned at the front desk",
+    idempotencyKey: "refund-key-1",
+    ...overrides,
+  };
+}
+
 describe("Hotel money representation", () => {
   test("parses decimal major units exactly into integer minor units", () => {
     assert.deepEqual(parseHotelPaymentAmount(100), {
@@ -648,20 +689,50 @@ describe("Hotel payment validation", () => {
     }
   });
 
-  test("void payloads allow only a reason and reject financial edits", () => {
-    assert.deepEqual(validateHotelPaymentVoidPayload({}), { reason: "" });
+  test("legacy void payload keeps the reason-only compatibility contract", () => {
     assert.deepEqual(
       validateHotelPaymentVoidPayload({ reason: "Duplicate tender" }),
       { reason: "Duplicate tender" }
     );
 
     for (const body of [
-      { amount: 10 },
-      { method: "CARD" },
-      { status: "RECORDED" },
+      {},
+      { reason: "   " },
+      { amount: 10, reason: "ok" },
+      { method: "CARD", reason: "ok" },
+      { status: "RECORDED", reason: "ok" },
       { reason: "4111111111111111" },
     ]) {
       const error = capture(() => validateHotelPaymentVoidPayload(body));
+      assert.ok(error instanceof HotelValidationError);
+      assert.ok(Object.keys(error.fieldErrors).length > 0);
+    }
+  });
+
+  test("reversal payload requires explicit confirmation, references, reason, and idempotency", () => {
+    const valid = validateHotelPaymentReversalPayload({
+      refundConfirmed: true,
+      paymentReference: "PAY-20300117-A1B2C3",
+      reason: "Guest received a duplicate transfer",
+      refundReference: "BANK-REF-9988",
+      refundDetails: "Returned to the original account",
+      idempotencyKey: "refund-key-1",
+    });
+    assert.equal(valid.refundConfirmed, true);
+    assert.equal(valid.paymentReference, "PAY-20300117-A1B2C3");
+    assert.equal(valid.refundReference, "BANK-REF-9988");
+
+    for (const body of [
+      {},
+      { refundConfirmed: false, reason: "x", paymentReference: "p", refundReference: "r", idempotencyKey: "k" },
+      { refundConfirmed: true, reason: "x", paymentReference: "p", refundReference: "r" },
+      { refundConfirmed: true, reason: "", paymentReference: "p", refundReference: "r", idempotencyKey: "k" },
+      { refundConfirmed: true, reason: "x", paymentReference: "p", refundReference: "", idempotencyKey: "k" },
+      { refundConfirmed: true, reason: "4111111111111111", paymentReference: "p", refundReference: "r", idempotencyKey: "k" },
+      { refundConfirmed: true, reason: "x", paymentReference: "p", refundReference: "r", idempotencyKey: "bad key" },
+      { refundConfirmed: true, reason: "x", paymentReference: "p", refundReference: "r", idempotencyKey: "k", amount: 1 },
+    ]) {
+      const error = capture(() => validateHotelPaymentReversalPayload(body));
       assert.ok(error instanceof HotelValidationError);
       assert.ok(Object.keys(error.fieldErrors).length > 0);
     }
@@ -1140,10 +1211,10 @@ describe("Hotel payment service", () => {
     assert.equal(connection.state.payments.length, 1);
   });
 
-  test("rejects payments before check-out and for unfinalized charges", async () => {
-    const inHouse = checkedOutFixture({
+  test("rejects payments for non-payable stays and for unfinalized checked-out charges", async () => {
+    const nonPayable = checkedOutFixture({
       stay: {
-        status: "IN_HOUSE",
+        status: "CANCELLED",
         totalCharges: null,
         roomCharges: null,
         billableNights: null,
@@ -1154,10 +1225,10 @@ describe("Hotel payment service", () => {
     await assert.rejects(
       () =>
         recordStayPayment({
-          connection: inHouse.connection,
-          stayId: inHouse.stay._id,
+          connection: nonPayable.connection,
+          stayId: nonPayable.stay._id,
           input: paymentInput(),
-          actor: inHouse.actor,
+          actor: nonPayable.actor,
           now: PAY_NOW,
         }),
       (error) =>
@@ -1165,10 +1236,10 @@ describe("Hotel payment service", () => {
         error.status === 409 &&
         error.details.field === "stayId"
     );
-    assert.equal(inHouse.connection.state.payments.length, 0);
+    assert.equal(nonPayable.connection.state.payments.length, 0);
     assert.ok(
-      auditsFor(inHouse.connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
-        (entry) => entry.metadata.reason === "STAY_NOT_CHECKED_OUT"
+      auditsFor(nonPayable.connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (entry) => entry.metadata.reason === "STAY_NOT_PAYABLE"
       )
     );
 
@@ -1453,114 +1524,203 @@ describe("Hotel payment service", () => {
   });
 });
 
-describe("Hotel payment void service", () => {
-  test("voiding is non-destructive and recalculates the folio", async () => {
+describe("Hotel payment refund service (HOT-01)", () => {
+  test("records an append-only reversal and never mutates the original payment", async () => {
     const { connection, stay, actor } = checkedOutFixture();
     const first = await recordStayPayment({
       connection,
       stayId: stay._id,
-      input: paymentInput({ amount: 100, idempotencyKey: "void-key-1" }),
+      input: paymentInput({ amount: 100, idempotencyKey: "refund-key-1" }),
       actor,
       now: PAY_NOW,
     });
     await recordStayPayment({
       connection,
       stayId: stay._id,
-      input: paymentInput({ amount: 140, idempotencyKey: "void-key-2" }),
+      input: paymentInput({ amount: 140, idempotencyKey: "refund-key-2" }),
       actor,
       now: PAY_NOW,
     });
 
-    const voided = await voidHotelPayment({
+    const managerActor = makeUser({ role: "MANAGER" });
+    const result = await reverseHotelPayment({
       connection,
       paymentId: first.payment.id,
-      input: { reason: "Duplicate tender" },
-      actor,
+      input: refundInput(first.payment),
+      actor: managerActor,
       now: VOID_NOW,
     });
 
-    assert.equal(voided.changed, true);
-    assert.equal(voided.replayed, false);
-    assert.equal(voided.payment.status, "VOIDED");
-    assert.equal(voided.payment.voidReason, "Duplicate tender");
-    assert.equal(voided.payment.voidedBy, actor.id);
-    assert.equal(voided.payment.voidedAt, new Date(VOID_NOW).toISOString());
-    assert.equal(voided.folio.totalPaid, 140);
-    assert.equal(voided.folio.outstandingBalance, 100);
+    assert.equal(result.changed, true);
+    assert.equal(result.replayed, false);
+    assert.equal(result.refunded, true);
+    assert.equal(result.payment.id, first.payment.id);
+    assert.equal(result.payment.status, "RECORDED");
+    assert.equal(result.payment.voidReason, "");
+    assert.equal(result.payment.voidedAt, null);
+
+    // The original payment row is byte-for-byte unchanged.
+    const originalRow = connection.state.payments.find(
+      (row) => String(row._id) === first.payment.id
+    );
+    assert.equal(originalRow.status, "RECORDED");
+    assert.equal(originalRow.voidReason ?? "", "");
+    assert.equal(originalRow.voidedAt ?? null, null);
+    assert.equal(originalRow.voidedBy ?? null, null);
+
+    assert.equal(connection.state.payments.length, 2);
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(result.reversal.paymentId, first.payment.id);
+    assert.equal(result.reversal.paymentNumber, first.payment.paymentNumber);
+    assert.equal(result.reversal.amount, 100);
+    assert.equal(result.reversal.amountMinor, 10_000);
+    assert.equal(result.reversal.currency, HOTEL_PAYMENT_CURRENCY);
+    assert.equal(result.reversal.reason, "Guest requested a refund");
+    assert.equal(result.reversal.refundReference, "REFUND-REF-1");
+    assert.equal(result.reversal.refundDetails, "Cash returned at the front desk");
+    assert.equal(result.reversal.actorUserId, String(managerActor._id));
+    assert.equal(result.reversal.status, "RECORDED");
+
+    // The folio shows gross paid, the confirmed reversal, and the net total.
+    assert.equal(result.folio.grossPaid, 240);
+    assert.equal(result.folio.totalReversed, 100);
+    assert.equal(result.folio.totalPaid, 140);
+    assert.equal(result.folio.outstandingBalance, 100);
+    assert.equal(result.folio.reversalCount, 1);
     assert.equal(
-      voided.folio.settlementStatus,
+      result.folio.settlementStatus,
       HOTEL_FOLIO_SETTLEMENT_STATUSES.PARTIALLY_PAID
     );
-    assert.equal(voided.folio.settled, false);
-    assert.equal(connection.state.payments.length, 2);
+    assert.equal(result.folio.settled, false);
 
-    const audits = auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_VOIDED);
+    const reversedPayment = result.folio.payments.find(
+      (row) => row.id === first.payment.id
+    );
+    assert.equal(reversedPayment.status, "RECORDED");
+    assert.equal(reversedPayment.reversed, true);
+    assert.equal(reversedPayment.reversedAmount, 100);
+    assert.equal(reversedPayment.netAmount, 0);
+    assert.equal(reversedPayment.reversal.id, result.reversal.id);
+    const untouchedPayment = result.folio.payments.find(
+      (row) => row.id !== first.payment.id
+    );
+    assert.equal(untouchedPayment.reversed, false);
+    assert.equal(untouchedPayment.netAmount, 140);
+
+    const audits = auditsFor(
+      connection,
+      HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_RECORDED
+    );
     assert.equal(audits.length, 1);
-    assert.equal(audits[0].metadata.previousStatus, "RECORDED");
-    assert.equal(audits[0].metadata.status, "VOIDED");
-    assert.equal(audits[0].metadata.reason, "Duplicate tender");
+    assert.equal(audits[0].metadata.paymentId, first.payment.id);
+    assert.equal(audits[0].metadata.reversalId, result.reversal.id);
+    assert.equal(audits[0].metadata.paymentNumber, first.payment.paymentNumber);
+    assert.equal(audits[0].metadata.reason, "Guest requested a refund");
+    assert.equal(audits[0].metadata.refundReference, "REFUND-REF-1");
+    assert.equal(audits[0].actorRole, "MANAGER");
+    assert.equal(audits[0].actorUserId, String(managerActor._id));
+    assert.equal(audits[0].metadata.originalPaymentStatus, "RECORDED");
+    assert.equal(audits[0].metadata.originalPaymentImmutable, true);
+    assert.equal(audits[0].metadata.totalReversedMinor, 10_000);
+    assert.equal(audits[0].metadata.totalPaidMinor, 14_000);
+    assert.equal(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_VOIDED).length,
+      0
+    );
   });
 
-  test("repeated void requests are idempotent and audited", async () => {
+  test("repeated refund requests replay without creating a second reversal", async () => {
     const { connection, stay, actor } = checkedOutFixture();
     const created = await recordStayPayment({
       connection,
       stayId: stay._id,
-      input: paymentInput({ idempotencyKey: "repeat-void-key" }),
+      input: paymentInput({ idempotencyKey: "repeat-refund-key" }),
       actor,
       now: PAY_NOW,
     });
 
-    const first = await voidHotelPayment({
+    const managerActor = makeUser({ role: "MANAGER" });
+    const input = refundInput(created.payment, { idempotencyKey: "repeat-refund" });
+    const first = await reverseHotelPayment({
       connection,
       paymentId: created.payment.id,
-      input: { reason: "First reason" },
-      actor,
+      input,
+      actor: managerActor,
       now: VOID_NOW,
     });
-    const second = await voidHotelPayment({
+    const second = await reverseHotelPayment({
       connection,
       paymentId: created.payment.id,
-      input: { reason: "Different reason" },
-      actor,
+      input,
+      actor: managerActor,
       now: VOID_NOW + 1_000,
     });
 
     assert.equal(first.changed, true);
     assert.equal(second.changed, false);
     assert.equal(second.replayed, true);
-    assert.equal(second.payment.status, "VOIDED");
-    assert.equal(second.payment.voidReason, "First reason");
+    assert.equal(second.refunded, true);
+    assert.equal(second.payment.status, "RECORDED");
+    assert.equal(second.reversal.id, first.reversal.id);
+    assert.equal(connection.state.reversals.length, 1);
     assert.equal(
-      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_VOID_REPLAYED).length,
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_REPLAYED)
+        .length,
       1
     );
-    assert.equal(connection.state.payments.length, 1);
+
+    // Same key with different details is never treated as a replay.
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: { ...input, reason: "A different reason" },
+          actor: managerActor,
+          now: VOID_NOW + 2_000,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.details.field === "idempotencyKey"
+    );
+    assert.equal(connection.state.reversals.length, 1);
   });
 
-  test("void payloads cannot edit amount or method", async () => {
+  test("refund payloads cannot edit financial fields or skip confirmation", async () => {
     const { connection, stay, actor } = checkedOutFixture();
     const created = await recordStayPayment({
       connection,
       stayId: stay._id,
-      input: paymentInput({ idempotencyKey: "void-edit-key" }),
+      input: paymentInput({ idempotencyKey: "refund-edit-key" }),
       actor,
       now: PAY_NOW,
     });
+    const managerActor = makeUser({ role: "MANAGER" });
+    const base = refundInput(created.payment);
 
-    for (const input of [
-      { amount: 10 },
-      { method: "CARD" },
-      { status: "RECORDED" },
-      { reason: "4111111111111111" },
-    ]) {
+    const invalidInputs = [
+      { ...base, refundConfirmed: undefined },
+      { ...base, refundConfirmed: false },
+      { ...base, amount: 10 },
+      { ...base, amountMinor: 1_000 },
+      { ...base, method: "CARD" },
+      { ...base, status: "VOIDED" },
+      { ...base, reason: "   " },
+      { ...base, reason: "4111111111111111" },
+      { ...base, paymentReference: "   " },
+      { ...base, refundReference: "   " },
+      { ...base, idempotencyKey: "   " },
+    ];
+
+    for (const input of invalidInputs) {
       await assert.rejects(
         () =>
-          voidHotelPayment({
+          reverseHotelPayment({
             connection,
             paymentId: created.payment.id,
             input,
-            actor,
+            actor: managerActor,
             now: VOID_NOW,
           }),
         (error) => error instanceof HotelValidationError
@@ -1568,25 +1728,27 @@ describe("Hotel payment void service", () => {
     }
 
     assert.equal(connection.state.payments[0].status, "RECORDED");
-    assert.equal(connection.state.payments.length, 1);
+    assert.equal(connection.state.reversals.length, 0);
   });
 
-  test("voiding a missing payment is a 404 and audit failure does not block", async () => {
+  test("a missing payment is a 404 and audit failure does not block the reversal", async () => {
     const { connection, stay, actor } = checkedOutFixture();
     const created = await recordStayPayment({
       connection,
       stayId: stay._id,
-      input: paymentInput({ idempotencyKey: "void-audit-key" }),
+      input: paymentInput({ idempotencyKey: "refund-audit-key" }),
       actor,
       now: PAY_NOW,
     });
 
+    const managerActor = makeUser({ role: "MANAGER" });
     await assert.rejects(
       () =>
-        voidHotelPayment({
+        reverseHotelPayment({
           connection,
           paymentId: new mongoose.Types.ObjectId(),
-          actor,
+          input: refundInput({ paymentNumber: "PAY-MISSING" }),
+          actor: managerActor,
           now: VOID_NOW,
         }),
       (error) =>
@@ -1596,29 +1758,36 @@ describe("Hotel payment void service", () => {
     );
 
     connection.state.auditFails = true;
-    const voided = await voidHotelPayment({
+    const auditCountBefore = connection.state.audits.length;
+    const result = await reverseHotelPayment({
       connection,
       paymentId: created.payment.id,
-      actor,
+      input: refundInput(created.payment),
+      actor: managerActor,
       now: VOID_NOW,
     });
-    assert.equal(voided.changed, true);
-    assert.equal(voided.payment.status, "VOIDED");
+    assert.equal(result.changed, true);
+    assert.equal(result.payment.status, "RECORDED");
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(connection.state.audits.length, auditCountBefore);
   });
 
-  test("a non-recorded payment cannot be voided", async () => {
-    const { connection, stay, actor } = checkedOutFixture();
+  test("a non-recorded payment cannot be reversed", async () => {
+    const { connection, stay } = checkedOutFixture();
+    const managerActor = makeUser({ role: "MANAGER" });
     const seeded = seedPayment(connection, stay, {
       status: "PAID",
+      paymentNumber: "PAY-LEGACY-000001",
       amountMinor: 10_000,
     });
 
     await assert.rejects(
       () =>
-        voidHotelPayment({
+        reverseHotelPayment({
           connection,
           paymentId: seeded._id,
-          actor,
+          input: refundInput(seeded),
+          actor: managerActor,
           now: VOID_NOW,
         }),
       (error) =>
@@ -1627,6 +1796,292 @@ describe("Hotel payment void service", () => {
         error.details.field === "status"
     );
     assert.equal(seeded.status, "PAID");
+    assert.equal(connection.state.reversals.length, 0);
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (entry) => entry.metadata.reason === "PAYMENT_NOT_REVERSIBLE"
+      )
+    );
+  });
+
+  test("a mismatched paymentReference is rejected without a reversal", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "refund-ref-mismatch" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const managerActor = makeUser({ role: "MANAGER" });
+
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundInput(created.payment, {
+            paymentReference: "PAY-SOMEONE-ELSE",
+          }),
+          actor: managerActor,
+          now: VOID_NOW,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.details.field === "paymentReference"
+    );
+
+    assert.equal(connection.state.payments[0].status, "RECORDED");
+    assert.equal(connection.state.reversals.length, 0);
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (entry) => entry.metadata.reason === "PAYMENT_REFERENCE_MISMATCH"
+      )
+    );
+  });
+
+  test("a linked folio charge must be voided and reference-matched before its payment is refunded", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "refund-linked-charge" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const charge = {
+      _id: new mongoose.Types.ObjectId(),
+      stayId: stay._id,
+      roomId: stay.roomId,
+      paymentId: created.payment.id,
+      chargeNumber: "CHG-LINKED-0001",
+      category: "ROOM_SERVICE",
+      description: "Linked room service",
+      quantity: 1,
+      unit: "item",
+      unitAmountMinor: 10_000,
+      amountMinor: 10_000,
+      currency: HOTEL_PAYMENT_CURRENCY,
+      status: "POSTED",
+      postedAt: new Date(PAY_NOW),
+    };
+    connection.state.charges.push(charge);
+    const managerActor = makeUser({ role: "MANAGER" });
+
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundInput(created.payment, {
+            chargeReference: charge.chargeNumber,
+          }),
+          actor: managerActor,
+          now: VOID_NOW,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.details.field === "chargeId"
+    );
+    assert.equal(connection.state.reversals.length, 0);
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (entry) => entry.metadata.reason === "LINKED_CHARGE_NOT_VOIDED"
+      )
+    );
+
+    charge.status = "VOIDED";
+
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundInput(created.payment, {
+            chargeReference: "CHG-WRONG",
+            idempotencyKey: "refund-wrong-charge",
+          }),
+          actor: managerActor,
+          now: VOID_NOW,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.details.field === "chargeReference"
+    );
+
+    const result = await reverseHotelPayment({
+      connection,
+      paymentId: created.payment.id,
+      input: refundInput(created.payment, {
+        chargeReference: charge.chargeNumber,
+      }),
+      actor: managerActor,
+      now: VOID_NOW,
+    });
+    assert.equal(result.changed, true);
+    assert.equal(result.payment.status, "RECORDED");
+    assert.equal(result.reversal.chargeId, String(charge._id));
+    assert.equal(result.reversal.chargeNumber, charge.chargeNumber);
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(charge.status, "VOIDED");
+  });
+
+  test("a second reversal for the same payment is rejected even with a new idempotency key", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "refund-duplicate" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const managerActor = makeUser({ role: "MANAGER" });
+
+    const first = await reverseHotelPayment({
+      connection,
+      paymentId: created.payment.id,
+      input: refundInput(created.payment),
+      actor: managerActor,
+      now: VOID_NOW,
+    });
+
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundInput(created.payment, {
+            idempotencyKey: "refund-second-key",
+            refundReference: "REFUND-REF-2",
+          }),
+          actor: managerActor,
+          now: VOID_NOW + 1_000,
+        }),
+      (error) =>
+        error instanceof HotelApiError &&
+        error.status === 409 &&
+        error.details.field === "paymentId"
+    );
+
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(connection.state.reversals[0]._id.toString(), first.reversal.id);
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (entry) => entry.metadata.reason === "PAYMENT_ALREADY_REVERSED"
+      )
+    );
+  });
+
+  test("concurrent refund attempts produce at most one reversal", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "refund-concurrent" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const managerActor = makeUser({ role: "MANAGER" });
+
+    const settled = await Promise.allSettled([
+      reverseHotelPayment({
+        connection,
+        paymentId: created.payment.id,
+        input: refundInput(created.payment, {
+          idempotencyKey: "refund-concurrent-a",
+        }),
+        actor: managerActor,
+        now: VOID_NOW,
+      }),
+      reverseHotelPayment({
+        connection,
+        paymentId: created.payment.id,
+        input: refundInput(created.payment, {
+          idempotencyKey: "refund-concurrent-b",
+        }),
+        actor: managerActor,
+        now: VOID_NOW,
+      }),
+    ]);
+
+    const fulfilled = settled.filter((entry) => entry.status === "fulfilled");
+    const rejected = settled.filter((entry) => entry.status === "rejected");
+    assert.ok(fulfilled.length >= 1);
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(connection.state.payments[0].status, "RECORDED");
+    for (const entry of rejected) {
+      assert.equal(entry.reason.status, 409);
+    }
+    for (const entry of fulfilled) {
+      assert.equal(
+        entry.value.reversal.id,
+        String(connection.state.reversals[0]._id)
+      );
+    }
+  });
+
+  test("a reversal write failure leaves the payment and ledger unchanged", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "refund-write-failure" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const managerActor = makeUser({ role: "MANAGER" });
+    connection.models.HotelPaymentReversal.create = async () => {
+      throw new Error("reversal store unavailable");
+    };
+
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundInput(created.payment),
+          actor: managerActor,
+          now: VOID_NOW,
+        }),
+      /reversal store unavailable/
+    );
+
+    assert.equal(connection.state.reversals.length, 0);
+    assert.equal(connection.state.payments[0].status, "RECORDED");
+    assert.equal(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_RECORDED)
+        .length,
+      0
+    );
+  });
+
+  test("the voidHotelPayment compatibility alias is append-only too", async () => {
+    const { connection, stay, actor } = checkedOutFixture();
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ idempotencyKey: "void-alias" }),
+      actor,
+      now: PAY_NOW,
+    });
+    const managerActor = makeUser({ role: "MANAGER" });
+
+    const result = await voidHotelPayment({
+      connection,
+      paymentId: created.payment.id,
+      input: refundInput(created.payment),
+      actor: managerActor,
+      now: VOID_NOW,
+    });
+
+    assert.equal(result.changed, true);
+    assert.equal(result.payment.status, "RECORDED");
+    assert.equal(connection.state.payments[0].status, "RECORDED");
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(result.reversal.paymentId, created.payment.id);
   });
 });
 
@@ -1665,7 +2120,7 @@ describe("Hotel payment HTTP routes", () => {
     assert.equal(connection.state.payments.length, 0);
   });
 
-  test("Phase 1 MANAGER can record, read, and void a payment", async () => {
+  test("Phase 1 MANAGER can record, read, and refund a payment", async () => {
     const { connection, stay } = checkedOutFixture();
 
     const recorded = await runHandler(
@@ -1684,6 +2139,7 @@ describe("Hotel payment HTTP routes", () => {
     assert.equal(recordedBody.data.payment.amount, 100.5);
     assert.equal(recordedBody.data.payment.amountMinor, 10_050);
     const paymentId = recordedBody.data.payment.id;
+    const paymentNumber = recordedBody.data.payment.paymentNumber;
 
     const replayed = await runHandler(
       handleRecordStayPayment,
@@ -1727,34 +2183,43 @@ describe("Hotel payment HTTP routes", () => {
     assert.equal(detailBody.data.folio.totalPaid, 100.5);
     assert.equal(detailBody.data.folio.payments, undefined);
 
-    const voided = await runHandler(
-      handleVoidHotelPayment,
+    const refundBody = refundInput({ id: paymentId, paymentNumber });
+    const refunded = await runHandler(
+      handleRefundHotelPayment,
       buildRequest({
         method: "POST",
-        path: `/api/hotel/payments/${paymentId}/void`,
-        body: { reason: "Duplicate tender" },
+        path: `/api/hotel/payments/${paymentId}/refund`,
+        body: refundBody,
       }),
       paramsFor(paymentId),
       { connect: connection, now: VOID_NOW, authenticate: testManagerAuth }
     );
-    assert.equal(voided.status, 200);
-    const voidedBody = await voided.json();
-    assert.equal(voidedBody.data.changed, true);
-    assert.equal(voidedBody.data.payment.status, "VOIDED");
-    assert.equal(voidedBody.data.folio.totalPaid, 0);
-    assert.equal(voidedBody.data.folio.outstandingBalance, 240);
+    assert.equal(refunded.status, 200);
+    const refundedBody = await refunded.json();
+    assert.equal(refundedBody.data.changed, true);
+    assert.equal(refundedBody.data.refunded, true);
+    assert.equal(refundedBody.data.payment.status, "RECORDED");
+    assert.equal(refundedBody.data.reversal.paymentId, paymentId);
+    assert.equal(refundedBody.data.reversal.amount, 100.5);
+    assert.equal(refundedBody.data.folio.totalPaid, 0);
+    assert.equal(refundedBody.data.folio.totalReversed, 100.5);
+    assert.equal(refundedBody.data.folio.outstandingBalance, 240);
 
     const repeated = await runHandler(
-      handleVoidHotelPayment,
+      handleRefundHotelPayment,
       buildRequest({
         method: "POST",
-        path: `/api/hotel/payments/${paymentId}/void`,
+        path: `/api/hotel/payments/${paymentId}/refund`,
+        body: refundBody,
       }),
       paramsFor(paymentId),
       { connect: connection, now: VOID_NOW + 1_000, authenticate: testManagerAuth }
     );
     assert.equal(repeated.status, 200);
-    assert.equal((await repeated.json()).data.changed, false);
+    const repeatedBody = await repeated.json();
+    assert.equal(repeatedBody.data.changed, false);
+    assert.equal(repeatedBody.data.replayed, true);
+    assert.equal(connection.state.reversals.length, 1);
   });
 
   test("manager can record a payment", async () => {
@@ -1775,7 +2240,7 @@ describe("Hotel payment HTTP routes", () => {
     assert.equal(recorded.status, 201);
   });
 
-  test("void mutations require exact origin", async () => {
+  test("refund mutations require exact origin", async () => {
     const { connection, stay } = checkedOutFixture();
     const created = await recordStayPayment({
       connection,
@@ -1786,10 +2251,10 @@ describe("Hotel payment HTTP routes", () => {
     });
 
     const badOrigin = await runHandler(
-      handleVoidHotelPayment,
+      handleRefundHotelPayment,
       buildRequest({
         method: "POST",
-        path: `/api/hotel/payments/${created.payment.id}/void`,
+        path: `/api/hotel/payments/${created.payment.id}/refund`,
         origin: "https://evil.example",
       }),
       paramsFor(created.payment.id),
@@ -1797,6 +2262,7 @@ describe("Hotel payment HTTP routes", () => {
     );
     assert.equal(badOrigin.status, 403);
     assert.equal(connection.state.payments[0].status, "RECORDED");
+    assert.equal(connection.state.reversals.length, 0);
   });
 
   test("overpayment responses are safe and contain no database details", async () => {
@@ -1867,6 +2333,7 @@ describe("Hotel payment HTTP routes", () => {
       "app/api/hotel/stays/[id]/payments/route.js",
       "app/api/hotel/stays/[id]/folio/route.js",
       "app/api/hotel/payments/[id]/route.js",
+      "app/api/hotel/payments/[id]/refund/route.js",
       "app/api/hotel/payments/[id]/void/route.js",
     ];
 
@@ -1886,7 +2353,8 @@ describe("Hotel payment HTTP routes", () => {
       handlers,
       /handleRecordStayPayment[\s\S]*BILLING_MANAGE/
     );
-    assert.match(handlers, /handleVoidHotelPayment[\s\S]*BILLING_MANAGE/);
+    assert.match(handlers, /handleRefundHotelPayment[\s\S]*BILLING_MANAGE/);
+    assert.match(handlers, /handleVoidHotelPayment\s*=\s*handleRefundHotelPayment/);
     assert.match(handlers, /handleGetStayFolio[\s\S]*BILLING_READ/);
     assert.match(handlers, /handleGetHotelPayment[\s\S]*BILLING_READ/);
   });
@@ -1936,5 +2404,277 @@ describe("Hotel payment authorization matrix", () => {
     assert.equal(canHotel("UNKNOWN", HOTEL_PERMISSIONS.BILLING_MANAGE), false);
     assert.ok(HOTEL_PAYMENT_STATUSES.includes("RECORDED"));
     assert.ok(HOTEL_PAYMENT_STATUSES.includes("VOIDED"));
+  });
+});
+
+describe("WP-HOTEL-2B — IN_HOUSE Folio & Payment Unlock", () => {
+  const CHECKIN_DAY_1 = new Date("2030-01-15T14:00:00.000+03:00");
+  const SAME_DAY_NOW = Date.parse("2030-01-15T20:00:00.000+03:00");
+  const TWO_NIGHTS_NOW = Date.parse("2030-01-17T10:00:00.000+03:00");
+
+  test("1 & 2. IN_HOUSE folio uses min 1 night on check-in day and crossed nights for multi-night", async () => {
+    const connection = createFakeConnection();
+    const stay = seedStay(connection, {
+      status: "IN_HOUSE",
+      checkedInAt: CHECKIN_DAY_1,
+      nightlyRate: 120,
+      totalCharges: null,
+      roomCharges: null,
+      billableNights: null,
+      chargeRule: null,
+    });
+
+    const sameDayFolio = await buildHotelFolio({
+      connection,
+      stay,
+      now: SAME_DAY_NOW,
+    });
+    assert.equal(sameDayFolio.finalized, false);
+    assert.equal(sameDayFolio.totalCharges, null);
+    assert.equal(sameDayFolio.provisionalBillableNights, 1);
+    assert.equal(sameDayFolio.provisionalRoomCharges, 120);
+    assert.equal(sameDayFolio.payableCap, 120);
+    assert.equal(sameDayFolio.outstandingBalance, 120);
+    assert.equal(sameDayFolio.canRecordPayment, true);
+
+    const multiNightFolio = await buildHotelFolio({
+      connection,
+      stay,
+      now: TWO_NIGHTS_NOW,
+    });
+    assert.equal(multiNightFolio.provisionalBillableNights, 2);
+    assert.equal(multiNightFolio.provisionalRoomCharges, 240);
+    assert.equal(multiNightFolio.payableCap, 240);
+    assert.equal(multiNightFolio.outstandingBalance, 240);
+  });
+
+  test("3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17 & 18. IN_HOUSE payments, services, cap, idempotency, concurrency, and Stay immutability", async () => {
+    const connection = createFakeConnection();
+    const stay = seedStay(connection, {
+      status: "IN_HOUSE",
+      checkedInAt: CHECKIN_DAY_1,
+      nightlyRate: 120,
+      totalCharges: null,
+      roomCharges: null,
+      billableNights: null,
+      chargeRule: null,
+    });
+    connection.state.charges = [
+      {
+        _id: new mongoose.Types.ObjectId(),
+        stayId: stay._id,
+        roomId: stay.roomId,
+        chargeNumber: "CHG-1",
+        category: "ROOM_SERVICE",
+        description: "Dinner",
+        quantity: 1,
+        unit: "meal",
+        unitAmountMinor: 6_000,
+        amountMinor: 6_000,
+        currency: HOTEL_PAYMENT_CURRENCY,
+        status: "POSTED",
+        postedAt: new Date(SAME_DAY_NOW),
+      },
+      {
+        _id: new mongoose.Types.ObjectId(),
+        stayId: stay._id,
+        roomId: stay.roomId,
+        chargeNumber: "CHG-2",
+        category: "MINIBAR",
+        description: "Voided soda",
+        quantity: 1,
+        unit: "can",
+        unitAmountMinor: 5_000,
+        amountMinor: 5_000,
+        currency: HOTEL_PAYMENT_CURRENCY,
+        status: "VOIDED",
+        postedAt: new Date(SAME_DAY_NOW),
+      },
+    ];
+    connection.models.HotelFolioCharge = {
+      find(filter = {}) {
+        const list = connection.state.charges.filter(
+          (c) => !filter.stayId || String(c.stayId) === String(filter.stayId)
+        );
+        return {
+          sort() {
+            return this;
+          },
+          lean() {
+            return Promise.resolve(list.map((c) => ({ ...c })));
+          },
+        };
+      },
+    };
+
+    const receptionist = makeUser({ role: "RECEPTIONIST" });
+    const manager = makeUser({ role: "MANAGER" });
+
+    // Check-in day payable cap = 120 (1 night) + 60 (POSTED service) = 180 (VOIDED excluded)
+    const p1 = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ amount: 100, idempotencyKey: "ih-rec-1" }),
+      actor: receptionist,
+      now: SAME_DAY_NOW,
+    });
+    assert.equal(p1.created, true);
+    assert.equal(p1.folio.payableCap, 180);
+    assert.equal(p1.folio.totalPaid, 100);
+    assert.equal(p1.folio.outstandingBalance, 80);
+
+    // Replay same key + payload
+    const replay = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ amount: 100, idempotencyKey: "ih-rec-1" }),
+      actor: receptionist,
+      now: SAME_DAY_NOW + 1000,
+    });
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.payment.id, p1.payment.id);
+
+    // Different payload with same key -> 409
+    await assert.rejects(
+      () =>
+        recordStayPayment({
+          connection,
+          stayId: stay._id,
+          input: paymentInput({ amount: 50, idempotencyKey: "ih-rec-1" }),
+          actor: receptionist,
+          now: SAME_DAY_NOW + 2000,
+        }),
+      (err) => err instanceof HotelApiError && err.status === 409
+    );
+
+    // Over cap rejected (> 80 remaining)
+    await assert.rejects(
+      () =>
+        recordStayPayment({
+          connection,
+          stayId: stay._id,
+          input: paymentInput({ amount: 81, idempotencyKey: "ih-over-1" }),
+          actor: manager,
+          now: SAME_DAY_NOW + 3000,
+        }),
+      (err) => err instanceof HotelApiError && err.status === 409
+    );
+
+    // Concurrent IN_HOUSE payments cannot exceed remaining 80 cap
+    const concurrent = await Promise.allSettled([
+      recordStayPayment({
+        connection,
+        stayId: stay._id,
+        input: paymentInput({ amount: 80, idempotencyKey: "ih-conc-1" }),
+        actor: manager,
+        now: SAME_DAY_NOW + 4000,
+      }),
+      recordStayPayment({
+        connection,
+        stayId: stay._id,
+        input: paymentInput({ amount: 80, idempotencyKey: "ih-conc-2" }),
+        actor: receptionist,
+        now: SAME_DAY_NOW + 4000,
+      }),
+    ]);
+    assert.equal(
+      concurrent.filter((r) => r.status === "fulfilled").length,
+      1
+    );
+    assert.equal(
+      concurrent.filter((r) => r.status === "rejected").length,
+      1
+    );
+
+    // Stay.roomCharges and Stay.totalCharges remain untouched (null) while IN_HOUSE
+    assert.equal(connection.state.stays[0].roomCharges, null);
+    assert.equal(connection.state.stays[0].totalCharges, null);
+  });
+
+  test("14, 15 & 16. Post-checkout payment refund is MANAGER-only, requires confirmation and reason, and audits", async () => {
+    const { connection, stay } = checkedOutFixture();
+    const receptionist = makeUser({ role: "RECEPTIONIST" });
+    const manager = makeUser({ role: "MANAGER" });
+
+    const created = await recordStayPayment({
+      connection,
+      stayId: stay._id,
+      input: paymentInput({ amount: 100, idempotencyKey: "post-co-refund-1" }),
+      actor: receptionist,
+      now: PAY_NOW,
+    });
+    const refundFor = (overrides = {}) =>
+      refundInput(created.payment, {
+        idempotencyKey: "post-co-refund-key",
+        ...overrides,
+      });
+
+    // RECEPTIONIST denied post-checkout refund (403)
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundFor({ reason: "Attempt by receptionist" }),
+          actor: receptionist,
+          now: VOID_NOW,
+        }),
+      (err) => err instanceof HotelApiError && err.status === 403
+    );
+    assert.ok(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REJECTED).some(
+        (e) => e.metadata.reason === "POST_CHECKOUT_REVERSAL_FORBIDDEN"
+      )
+    );
+    assert.equal(connection.state.reversals.length, 0);
+
+    // MANAGER without explicit refund confirmation rejected
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundFor({ refundConfirmed: undefined }),
+          actor: manager,
+          now: VOID_NOW,
+        }),
+      (err) => err instanceof HotelValidationError
+    );
+
+    // MANAGER with blank reason rejected
+    await assert.rejects(
+      () =>
+        reverseHotelPayment({
+          connection,
+          paymentId: created.payment.id,
+          input: refundFor({ reason: "   " }),
+          actor: manager,
+          now: VOID_NOW,
+        }),
+      (err) => err instanceof HotelValidationError
+    );
+
+    // MANAGER with explicit confirmation, reason, and references records an
+    // append-only reversal; the original payment stays RECORDED and the folio
+    // returns to the full outstanding balance.
+    const refunded = await reverseHotelPayment({
+      connection,
+      paymentId: created.payment.id,
+      input: refundFor({ reason: "Cashier error" }),
+      actor: manager,
+      now: VOID_NOW,
+    });
+    assert.equal(refunded.payment.status, "RECORDED");
+    assert.equal(refunded.reversal.paymentId, created.payment.id);
+    assert.equal(refunded.folio.totalPaid, 0);
+    assert.equal(refunded.folio.totalReversed, 100);
+    assert.equal(refunded.folio.outstandingBalance, 240);
+    assert.equal(connection.state.payments[0].status, "RECORDED");
+    assert.equal(connection.state.reversals.length, 1);
+    assert.equal(
+      auditsFor(connection, HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_RECORDED)
+        .length,
+      1
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import { getOrderModel } from "@/lib/models/Order";
 import { createOrder, toKdsShape } from "@/lib/orderService";
+import { buildOrderChangedEventMeta } from "@/lib/orderLifecycleSync";
 import { ExtraItemError } from "@/lib/extraItemService";
 import { publish } from "@/lib/eventHub";
 import { withApi } from "@/lib/withApi";
@@ -115,9 +116,10 @@ async function postHandler(request) {
     type: "orders-changed",
     reason: "created",
     orderId: String(doc._id),
+    ...buildOrderChangedEventMeta(doc, { reason: "created" }),
   });
 
-  return ok({ order: toKdsShape(doc) }, 201);
+  return ok({ order: toKdsShape(doc, { role: auth.payload.role }) }, 201);
 }
 
 // GET /api/orders?status=PENDING&table=3&date=YYYY-MM-DD&paymentMethod=CASH&waiterName=Abel
@@ -244,7 +246,9 @@ async function getHandler(request) {
     .sort({ createdAt: -1 })
     .limit(200) // safety cap - prevents huge payload DoS
     .lean();
-  const shaped = orders.map(toKdsShape);
+  const shaped = orders.map((order) =>
+    toKdsShape(order, { role: auth.payload.role })
+  );
   return ok({ count: shaped.length, orders: shaped }, 200);
 }
 

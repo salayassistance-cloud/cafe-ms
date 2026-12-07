@@ -299,6 +299,18 @@ describe('station report UI contract', () => {
     assert.ok(board.includes("updateOrder(order._id, 'PREPARING')"));
     assert.ok(board.includes("updateOrder(order._id, 'READY', order.waiterInfo)"));
   });
+
+  test('WP-KDS-STATION-PERFORMANCE-HEADER-CLEANUP-1: displays only Menu Item Performance without station prefix or subtitle', () => {
+    assert.ok(panel.includes("title: 'Menu Item Performance'"));
+    assert.ok(panel.includes("title: 'የምናሌ እቃ አፈጻጸም'"));
+    assert.ok(panel.includes('const heading = copy.title;'));
+    assert.equal(panel.includes('${stationName}'), false);
+    assert.equal(panel.includes('copy.subtitle'), false);
+    assert.equal(
+      panel.includes('Completed item lines and paid revenue in the selected business range.'),
+      false
+    );
+  });
 });
 
 describe('Cashier report remains unchanged', () => {

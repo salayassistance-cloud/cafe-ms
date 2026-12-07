@@ -105,11 +105,16 @@ describe("schema-defined inventory indexes (exact definitions)", () => {
     const plan = buildIndexPlan(getStockMovementModel(offlineConn));
     const byName = Object.fromEntries(plan.map((i) => [i.name, i]));
 
-    // One sale deduction per (order, reason, item) — partial on objectId refOrderId.
-    assert.deepEqual(byName.refOrderId_1_reason_1_item_1.key, { refOrderId: 1, reason: 1, item: 1 });
-    assert.equal(byName.refOrderId_1_reason_1_item_1.options.unique, true);
+    // One sale deduction per (order, reason, item, consumingStation) — partial on objectId refOrderId.
+    assert.deepEqual(byName.refOrderId_1_reason_1_item_1_consumingStation_1.key, {
+      refOrderId: 1,
+      reason: 1,
+      item: 1,
+      consumingStation: 1,
+    });
+    assert.equal(byName.refOrderId_1_reason_1_item_1_consumingStation_1.options.unique, true);
     assert.deepEqual(
-      JSON.parse(JSON.stringify(byName.refOrderId_1_reason_1_item_1.options.partialFilterExpression)),
+      JSON.parse(JSON.stringify(byName.refOrderId_1_reason_1_item_1_consumingStation_1.options.partialFilterExpression)),
       { refOrderId: { $type: "objectId" } }
     );
 
@@ -323,7 +328,7 @@ describe("--dry-run reports the plan offline", () => {
     assert.match(out, /inventoryreservations:/);
     assert.match(out, /stockmovements:/);
     assert.match(out, /paymentinfos: no schema indexes defined/);
-    assert.match(out, /refOrderId_1_reason_1_item_1.*\[unique, partial/);
+    assert.match(out, /refOrderId_1_reason_1_item_1_consumingStation_1.*\[unique, partial/);
     assert.match(out, /idempotencyKey_1.*\[unique, partial/);
     assert.match(out, /orderId_1 key \{"orderId":1\} \[unique\]/);
   });

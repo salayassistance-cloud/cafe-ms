@@ -37,6 +37,13 @@ function transportToEthiopian(ymd) {
   return toEthiopian(start);
 }
 
+// Empty-safe variant for filters that allow "no date restriction".
+function transportToEthiopianOrNull(ymd) {
+  const value = String(ymd || "").trim();
+  if (!value) return null;
+  return transportToEthiopian(value);
+}
+
 // Language-aware EC-object label reusing the canonical month-name helper and
 // the same suffix rule as formatEthiopianDate (E.C. for en/om, ዓ.ም. for am).
 // Same presentation convention as Cashier/Staff: "Meskerem 12, 2019 E.C."
@@ -67,19 +74,59 @@ function CalendarIcon() {
   );
 }
 
-export default function EthiopianDateRangePicker({ from, to, onChange }) {
+export default function EthiopianDateRangePicker({
+  from,
+  to,
+  onChange,
+  showPresets = true,
+  // When allowEmpty is set, empty bounds mean "no date restriction" instead of
+  // silently falling back to today. The Reception filter uses this so clearing
+  // dates cannot contradict the range displayed by the picker.
+  allowEmpty = false,
+  emptyLabel = "—",
+  // Optional incrementing signal used by an external "Custom range" control to
+  // open the calendar without duplicating the picker's open state.
+  openSignal = null,
+  // Optional presentation hooks used by compact filter rows. They never change
+  // the picker's date semantics.
+  compact = false,
+  className = "",
+  buttonClassName = "",
+}) {
   const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [fromEC, setFromEC] = useState(() => transportToEthiopian(from));
-  const [toEC, setToEC] = useState(() => transportToEthiopian(to));
-  const [view, setView] = useState({ year: fromEC.year, month: fromEC.month });
+  const [fromEC, setFromEC] = useState(() =>
+    allowEmpty ? transportToEthiopianOrNull(from) : transportToEthiopian(from)
+  );
+  const [toEC, setToEC] = useState(() =>
+    allowEmpty ? transportToEthiopianOrNull(to) : transportToEthiopian(to)
+  );
+  const [view, setView] = useState(() => {
+    const anchor = fromEC || toEC || toEthiopian(new Date());
+    return { year: anchor.year, month: anchor.month };
+  });
   const ref = useRef(null);
+  const lastOpenSignalRef = useRef(openSignal);
 
   useEffect(() => {
+    const nextFrom = allowEmpty ? transportToEthiopianOrNull(from) : transportToEthiopian(from);
+    const nextTo = allowEmpty ? transportToEthiopianOrNull(to) : transportToEthiopian(to);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFromEC(transportToEthiopian(from));
-    setToEC(transportToEthiopian(to));
-  }, [from, to]);
+    setFromEC(nextFrom);
+    setToEC(nextTo);
+    const anchor = nextFrom || nextTo;
+    if (anchor) {
+      // Keep the visible month aligned with the authoritative filter range.
+      setView({ year: anchor.year, month: anchor.month });
+    }
+  }, [from, to, allowEmpty]);
+
+  useEffect(() => {
+    if (openSignal === null || openSignal === undefined) return;
+    if (lastOpenSignalRef.current === openSignal) return;
+    lastOpenSignalRef.current = openSignal;
+    setOpen(true);
+  }, [openSignal]);
 
   useEffect(() => {
     function onDoc(e) {
@@ -130,6 +177,7 @@ export default function EthiopianDateRangePicker({ from, to, onChange }) {
   }
 
   function apply() {
+    if (!fromEC) return;
     const end = toEC || fromEC;
     const f = gregYMD(fromEthiopian(fromEC.year, fromEC.month, fromEC.day));
     const t = gregYMD(fromEthiopian(end.year, end.month, end.day));
@@ -218,25 +266,27 @@ export default function EthiopianDateRangePicker({ from, to, onChange }) {
     );
   }
 
-  const labelFrom = formatECLabel(fromEC, lang);
-  const labelTo = formatECLabel(toEC || fromEC, lang);
+  const hasSelection = Boolean(fromEC || toEC);
+  const labelFrom = hasSelection ? formatECLabel(fromEC || toEC, lang) : emptyLabel;
+  const labelTo = hasSelection ? formatECLabel(toEC || fromEC, lang) : emptyLabel;
+  const buttonLabel = hasSelection ? `${labelFrom} – ${labelTo}` : emptyLabel;
 
   return (
-    <div className="relative" ref={ref}>
+    <div className={`relative ${className}`} ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+        aria-label={buttonLabel}
+        className={`flex ${compact ? "h-9" : "h-10"} items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:bg-[#F8FAFC] dark:hover:bg-[#252631] ${buttonClassName}`}
       >
         <CalendarIcon />
-        <span className="normal-case tracking-normal">
-          {labelFrom} – {labelTo}
-        </span>
+        <span className="min-w-0 truncate normal-case tracking-normal">{buttonLabel}</span>
       </button>
 
       {open && (
         <div className="fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] w-auto overflow-y-auto rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:mt-2 md:max-h-none md:w-[min(92vw,_34rem)]">
           {/* Presets */}
+          {showPresets && (
           <div className="mb-3 flex flex-wrap gap-1.5">
             {Object.keys(ET_PRESET_LABELS_AM).map((key) => (
               <button
@@ -250,6 +300,8 @@ export default function EthiopianDateRangePicker({ from, to, onChange }) {
             ))}
           </div>
 
+          )}
+
           {/* Two month grids */}
           <div className="flex flex-wrap justify-center gap-4">
             {renderGrid(view)}
@@ -259,7 +311,8 @@ export default function EthiopianDateRangePicker({ from, to, onChange }) {
           {/* Selected range + actions */}
           <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] dark:border-[#2A2B36] pt-3">
             <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
-               {labelFrom} – {labelTo} <span className="opacity-60">({t('ecLabel')})</span>
+               {hasSelection ? `${labelFrom} – ${labelTo}` : emptyLabel}{" "}
+               {hasSelection ? <span className="opacity-60">({t('ecLabel')})</span> : null}
             </span>
             <div className="flex gap-2">
               <button
@@ -272,7 +325,8 @@ export default function EthiopianDateRangePicker({ from, to, onChange }) {
               <button
                 type="button"
                 onClick={apply}
-                className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-4 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#FFD600] dark:hover:bg-[#FF5E00]"
+                disabled={!fromEC}
+                className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-4 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t('apply')}
               </button>

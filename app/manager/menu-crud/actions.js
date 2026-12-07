@@ -8,11 +8,25 @@ import { NEW_SESSION_COOKIE } from "@/lib/serverSessionCookies";
 import {
   resolveInventoryPolicy,
   validateExplicitInventoryPolicy,
+  isTrackedRecipeUsable,
 } from "@/lib/inventoryPolicy";
 import {
   classifyMenuItemInventoryPolicy,
+  beginTrackedRecipeSetup,
   isMenuPolicyChangeError,
+  MENU_POLICY_ERROR_CODES,
+  applyMenuItemUpdateWithStationGuard,
 } from "@/lib/menuInventoryPolicyService";
+import { resolveMenuItemStation, normalizeStation } from "@/lib/menuStation";
+import { validateRecipeStockArea, validateRecipeIngredientUnits } from "@/lib/recipeStockArea";
+import {
+  runPolicyVersionedTransaction,
+  bumpMenuItemPolicyVersions,
+  normalizePolicyVersion,
+  PolicyVersionError,
+  POLICY_VERSION_CONFLICT,
+} from "@/lib/inventoryPolicyVersionService";
+import { createInventoryAudit } from "@/lib/inventoryAuditService";
 
 // Centralized guard for menu CRUD — canonical policy is MANAGER only (lib/policy.js)
 // AUTH-ARCH-4/8F: canonical resolver (lib/serverAuth). Manager means LIVE
@@ -440,8 +454,9 @@ export async function createMenuItem(prevState, formData) {
 }
 
 export async function updateMenuItem(prevState, formData) {
-  const authErr = await assertManager(formData);
-  if (authErr) return authErr;
+  const { payload: sessionPayload, error: sessionError } = await getManagerSession(formData);
+  if (sessionError) return { success: false, error: sessionError };
+  const actor = { staffId: sessionPayload?.staffId, role: "MANAGER" };
   try {
     const id = formData.get("id")?.toString().trim() || formData.get("_id")?.toString().trim();
     if (!id) return { success: false, error: "Item id required" };
@@ -473,7 +488,7 @@ export async function updateMenuItem(prevState, formData) {
       if (!Number.isFinite(price) || price < 0) return { success: false, error: "Price must be non-negative" };
       update.price = Math.round(price * 100) / 100;
     }
-    const { MenuItem, Category } = await getDbModels();
+    const { conn, MenuItem, Category } = await getDbModels();
     let existing = null;
     try {
       existing = await MenuItem.findById(id).lean();
@@ -577,14 +592,42 @@ export async function updateMenuItem(prevState, formData) {
     }
     if (hasFasting) update.isFasting = parseBool(formData.get("isFasting"));
     if (hasNonFasting) update.isNonFasting = parseBool(formData.get("isNonFasting"));
-    const res = await MenuItem.findByIdAndUpdate(id, { $set: update }, { returnDocument: 'after', runValidators: false });
+
+    // WP-2F: detect an effective canonical station change (category and/or
+    // explicit targetStation resolve through `resolveMenuItemStation`).
+    const currentStation = resolveMenuItemStation(existing);
+    const proposedStation = resolveMenuItemStation({ ...existing, ...update });
+    const stationChanged = proposedStation !== currentStation;
+
+    let res;
+    if (stationChanged) {
+      const { res: updated, stationChanged: didStation } = await applyMenuItemUpdateWithStationGuard(
+        conn,
+        MenuItem,
+        id,
+        update,
+        actor
+      );
+      res = updated;
+      void didStation;
+    } else {
+      res = await MenuItem.findByIdAndUpdate(id, { $set: update }, { returnDocument: 'after', runValidators: false });
+    }
     if (!res) return { success: false, error: "Failed to update � not found" };
     revalidateAll();
-    return { success: true, message: "Menu item updated", itemId: String(res._id) };
+    return {
+      success: true,
+      message: "Menu item updated",
+      itemId: String(res._id),
+      imageUrl: res.imageUrl || "",
+    };
   } catch (e) {
-    return { success: false, error: e.message || "Failed to update menu item" };
+    return { success: false, error: e.message || "Failed to update menu item", code: e.code || null };
   }
 }
+
+// WP-2F: apply a MenuItem update where the effective canonical station changes.
+// Runs in one transaction; revalidates any active TRACKED Recipe against the
 
 // Dedicated, audited classification path. The ordinary updateMenuItem action
 // above still refuses policy changes, so this is the only way to reclassify an
@@ -620,6 +663,41 @@ export async function setMenuItemInventoryPolicy(prevState, formData) {
   } catch (e) {
     if (isMenuPolicyChangeError(e)) return { success: false, error: e.message };
     return { success: false, error: e?.message || "Failed to change inventory classification" };
+  }
+}
+
+// Narrowly scoped Server Action for beginning TRACKED recipe setup on an
+// existing MenuItem: persists `inventoryPolicy: "TRACKED"` under the same live
+// Manager session, open-order, policyVersion CAS, and durable audit guards
+// before navigating to Recipe setup.
+export async function beginMenuItemTrackedRecipeSetup(prevState, formData) {
+  const { payload, error } = await getManagerSession(formData);
+  if (error) return { success: false, error };
+  try {
+    const menuItemId =
+      formData?.get?.("id")?.toString().trim() ||
+      formData?.get?.("menuItemId")?.toString().trim();
+    const { conn } = await getDbModels();
+    const result = await beginTrackedRecipeSetup(conn, {
+      menuItemId,
+      actor: {
+        staffId: payload.staffId,
+        role: payload.role,
+      },
+    });
+    if (result.changed) revalidateAll();
+    return {
+      success: true,
+      changed: result.changed,
+      itemId: result.itemId,
+      inventoryPolicy: result.inventoryPolicy,
+      message: result.changed
+        ? "Inventory classification saved as TRACKED. Configure its recipe to make it orderable."
+        : "Inventory classification is already TRACKED.",
+    };
+  } catch (e) {
+    if (isMenuPolicyChangeError(e)) return { success: false, error: e.message };
+    return { success: false, error: e?.message || "Failed to begin tracked recipe setup" };
   }
 }
 

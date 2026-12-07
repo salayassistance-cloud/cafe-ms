@@ -29,6 +29,9 @@ import {
   Card,
 } from "./ui";
 
+const SKIP_CLASS =
+  "sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#FFD600] focus:px-4 focus:py-2 focus:text-xs focus:font-extrabold focus:text-[#1E293B] dark:focus:bg-[#FF5E00] dark:focus:text-white";
+
 export default function RoomReportsUI() {
   const { lang, t } = useHotelI18n();
   const request = useHotelRequest();
@@ -39,6 +42,9 @@ export default function RoomReportsUI() {
 
   return (
     <div lang={lang} className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] flex flex-col lg:flex-row">
+      <a href="#room-reports-main" className={SKIP_CLASS}>
+        {t("reports.skip")}
+      </a>
       <ManagerSidebar
         onExportCsv={exportHandlers?.ready ? exportHandlers.exportCsv : null}
         onExportPdf={exportHandlers?.ready ? exportHandlers.exportPdf : null}

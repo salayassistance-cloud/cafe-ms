@@ -196,7 +196,7 @@ describe("D9/D10: Waiter UI filters before selection", () => {
   });
 
   test("the EXTRA workflow keeps its own inventory-catalog source", () => {
-    assert.ok(waiter.includes("/api/extra-items/catalog"));
+    assert.ok(waiter.includes("buildExtraCatalogUrl()"));
     assert.ok(waiter.includes("openExtraPicker(cartKey)"));
     assert.equal(waiter.includes("isExtraItem: true"), false);
   });

@@ -15,9 +15,9 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import {
-  addisYMDToUTCStart,
-  formatEthiopianDate,
-} from "@/lib/ethiopianCalendar";
+  formatEthiopianDisplayDate,
+  formatEthiopianDisplayDateTime,
+} from "@/lib/hotel/reportDateDisplay";
 import { useHotelI18n } from "./HotelI18n";
 
 export const CARD =
@@ -395,29 +395,19 @@ export function formatMoney(value, currency = "ETB") {
 }
 
 export function formatEthiopianLocalDate(ymd, lang = "en") {
-  if (!ymd) return null;
-  const date = addisYMDToUTCStart(ymd);
-  if (!date) return null;
   try {
-    return formatEthiopianDate(date, lang);
+    return formatEthiopianDisplayDate(ymd, lang);
   } catch {
     return null;
   }
 }
 
-export function formatDateTime(iso) {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (!Number.isFinite(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Addis_Ababa",
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
+export function formatDateTime(iso, lang = "en") {
+  try {
+    return formatEthiopianDisplayDateTime(iso, lang) || "—";
+  } catch {
+    return "—";
+  }
 }
 
 export function FieldError({ children }) {

@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { safeFetchJson, updateOrderStatusClient, getSessionErrorKind, tabLogout } from '@/lib/clientFetch';
+import { reconcileStationPatchedOrder, shouldStationRefreshForEvent } from '@/lib/orderLifecycleSync';
 import { stationForView, stationStatusOf, stationActionOf, applyStationUpdate, filterOrdersByStationStatus } from '@/lib/stationStatus';
+import { workspaceHrefForKdsStation } from '@/lib/stationWorkspaceUi';
 import { getLocalizedSingleString } from '@/lib/displayName';
 import { useOrderEvents } from '@/lib/orderEvents';
 import LanguageToggle from '@/app/components/LanguageToggle';
@@ -342,6 +345,7 @@ export default function KitchenDisplay({
   }, [fetchOrders]);
 
   const refreshTimer = useRef(null);
+  const recentSelfPatchRef = useRef(new Map());
   const scheduleRefresh = useCallback(() => {
     clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(fetchOrders, 150);
@@ -352,9 +356,15 @@ export default function KitchenDisplay({
   // SSE suspended while the session is ended (no reconnect until re-login).
   useOrderEvents((event) => {
     if (sessionEndedRef.current) return;
-    if (event && (event.type === "orders-changed" || event.type === "ORDER_READY")) {
-      scheduleRefresh();
+    if (!shouldStationRefreshForEvent(event, view)) return;
+    if (event.type === "orders-changed" && event.reason === "status" && event.orderId) {
+      const self = recentSelfPatchRef.current.get(String(event.orderId));
+      if (self && Date.now() - self.ts < 1500 && (!event.status || event.status === self.status)) {
+        recentSelfPatchRef.current.delete(String(event.orderId));
+        return;
+      }
     }
+    scheduleRefresh();
   }, !sessionEnded);
 
   useEffect(() => {
@@ -439,11 +449,12 @@ export default function KitchenDisplay({
         return;
       }
       if (updated) {
-        setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, ...updated } : o)));
+        recentSelfPatchRef.current.set(pid, { ts: Date.now(), status: updated.status || status });
+        setOrders((prev) => reconcileStationPatchedOrder(prev, updated));
+      } else {
+        // Fallback reconcile only if PATCH response omitted the authoritative order
+        scheduleRefresh();
       }
-      // Promptly reconcile the board after a CONFIRMED station transition
-      // (single-flight + coalesced, so this never stacks on an in-flight poll).
-      scheduleRefresh();
     } catch (err) {
       // Revert optimistic on failure
       if (prevOrdersRef.current) setOrders(prevOrdersRef.current);
@@ -873,6 +884,12 @@ export default function KitchenDisplay({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href={workspaceHrefForKdsStation(station)}
+              className="rounded-xl border border-[#1E293B]/15 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
+            >
+              {lang === 'am' ? 'ክምችት እና ሪሲፒ' : lang === 'om' ? 'Kuusaa fi Riisiippii' : 'Stock & Recipes'}
+            </Link>
             <LanguageToggle />
             <button
               type="button"

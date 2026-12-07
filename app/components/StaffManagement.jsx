@@ -3,20 +3,20 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { safeFetchJson } from '@/lib/clientFetch';
+import {
+  DEFAULT_STAFF_ROLE_FILTER,
+  filterStaffAccounts,
+} from '@/lib/staffFilter';
 import { useLanguage } from '@/app/components/LanguageProvider';
 import ManagerTopControls from '@/app/components/ManagerTopControls';
 import {
   IconUsers,
   IconUserPlus,
-  IconUserCheck,
-  IconUserX,
-  IconShieldCheck,
   IconEdit,
   IconTrash,
   IconKey,
   IconSearch,
   IconRefresh,
-  IconCalendar,
   IconClock,
   IconChartBar,
   IconReceipt,
@@ -38,6 +38,12 @@ function fmtStaffDateTime(value, lang) {
   } catch {
     return '—';
   }
+}
+
+function fmtEtb(value) {
+  const num = Number(value ?? 0);
+  const safe = Number.isFinite(num) ? num : 0;
+  return `${safe.toLocaleString('en-US', { maximumFractionDigits: 2 })} ETB`;
 }
 
 
@@ -84,7 +90,7 @@ export default function StaffManagement() {
   const [success, setSuccess] = useState('');
 
   const [search, setSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('all');
+  const [roleFilter, setRoleFilter] = useState(DEFAULT_STAFF_ROLE_FILTER);
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [showAdd, setShowAdd] = useState(false);
@@ -238,15 +244,10 @@ export default function StaffManagement() {
     return () => clearTimeout(t);
   }, [selectedWaiter, fetchWaiterDetail]);
 
-  const filtered = useMemo(() => {
-    let list = staff;
-    if (roleFilter !== 'all') list = list.filter((s) => s.role === roleFilter);
-    if (statusFilter === 'active') list = list.filter((s) => s.isActive !== false);
-    else if (statusFilter === 'disabled') list = list.filter((s) => s.isActive === false);
-    const q = search.trim().toLowerCase();
-    if (q) list = list.filter((s) => String(s.name).toLowerCase().includes(q) || String(s.username).toLowerCase().includes(q));
-    return list;
-  }, [staff, roleFilter, statusFilter, search]);
+  const filtered = useMemo(
+    () => filterStaffAccounts(staff, { roleFilter, statusFilter, search }),
+    [staff, roleFilter, statusFilter, search]
+  );
 
   const summaryMap = useMemo(() => new Map(waiterSummaries.map((s) => [String(s.waiterId), s])), [waiterSummaries]);
 
@@ -448,59 +449,25 @@ export default function StaffManagement() {
         )}
 
         {/* Overview */}
-        <section aria-label="Staff overview" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffTotalStaff')}</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--c-accent)]/15 dark:bg-[rgba(255,94,0,0.12)] text-[var(--c-accent)]"><IconUsers size={16} className="h-4 w-4" /></span>
-            </div>
+        <section aria-label="Staff overview" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffTotalStaff')}</p>
             {loading ? <div className="h-7 w-12 animate-pulse rounded bg-[var(--c-bg)]" /> : <p className="text-2xl font-black text-[var(--c-text)]">{totalStaff}</p>}
-            <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffAllRoles')}</p>
           </div>
-          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffActive')}</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0FDF4] dark:bg-[rgba(16,185,129,0.12)] text-[#15803D]"><IconUserCheck size={16} className="h-4 w-4" /></span>
-            </div>
+          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffActive')}</p>
             {loading ? <div className="h-7 w-12 animate-pulse rounded bg-[var(--c-bg)]" /> : <p className="text-2xl font-black text-[#15803D] dark:text-[#6EE7B7]">{activeStaff}</p>}
-            <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffCanLogin')}</p>
           </div>
-          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffDisabled')}</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF2F2] dark:bg-[#2A2B36] text-[#DC2626]"><IconUserX size={16} className="h-4 w-4" /></span>
-            </div>
+          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffDisabled')}</p>
             {loading ? <div className="h-7 w-12 animate-pulse rounded bg-[var(--c-bg)]" /> : <p className="text-2xl font-black text-[#DC2626]">{disabledStaff}</p>}
-            <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffCannotLogin')}</p>
-          </div>
-          <div className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl p-4 bg-[var(--c-card)] flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffByRole')}</p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFD600]/15 dark:bg-[rgba(255,94,0,0.12)] text-[#8A6D00] dark:text-[#FF8A3D]"><IconShieldCheck size={16} className="h-4 w-4" /></span>
-            </div>
-            {loading ? (
-              <div className="h-7 w-24 animate-pulse rounded bg-[var(--c-bg)]" />
-            ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {ROLES.map((r) => (
-                  <span key={r} className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-black ${roleBadgeCls(r)}`}>
-                    {roleLabel(r)}: {counts.byRole?.[r] ?? 0}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </section>
 
         {/* Waiter Performance — Date Range (Africa/Addis_Ababa, half-open [from, to)) — shared for list & Details */}
         <section className="border border-[var(--c-border-soft)] shadow-[var(--shadow-card)] rounded-2xl bg-[var(--c-card)] p-4 sm:p-5 flex flex-col gap-3" aria-label="Waiter performance date range">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--c-accent)]/15 dark:bg-[rgba(255,94,0,0.12)] text-[var(--c-accent)]"><IconCalendar size={16} className="h-4 w-4" /></span>
-              <div>
-                <p className="text-xs font-black uppercase tracking-widest text-[var(--c-muted)]">{t('waiterPerf')}</p>
-              </div>
-            </div>
+            <p className="text-xs font-black uppercase tracking-widest text-[var(--c-muted)]">{t('waiterPerf')}</p>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => fetchWaiterSummaries()} disabled={analyticsLoading} className="inline-flex h-8 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)] shadow-sm disabled:opacity-50">
                 <IconRefresh size={14} className="mr-1 h-3.5 w-3.5" />{analyticsLoading ? t('staffLoading') : t('staffRefresh')}
@@ -614,7 +581,6 @@ export default function StaffManagement() {
 
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-[var(--c-muted)]">{loading ? t('staffLoading') : `${filtered.length} / ${staff.length} ${t('staffAccountsWord')}`}</p>
-            <span className="hidden sm:inline text-[11px] font-bold text-[var(--c-faint)]">{t('staffPinsNeverShown')}</span>
           </div>
         </section>
 
@@ -664,9 +630,10 @@ export default function StaffManagement() {
                                   if (analyticsError) return <p className="text-[11px] font-medium text-[#DC2626]">{t('staffPerfUnavailable')}</p>;
                                   if (!sum) return <p className="text-[11px] font-medium text-[var(--c-muted)]">{t('staffNoPerfData')}</p>;
                                   return (
-                                    <p className="text-[11px] font-medium text-[var(--c-muted)]">
-                                      {t('staffPaid')} <span className="font-bold text-[var(--c-text)]">{sum.paidOrdersByPayment}</span> <span className="font-bold text-[var(--c-text)]">{sum.paidRevenueByPayment} ETB</span> <span className="font-bold text-[var(--c-text)]">{t('staffLevel')}: {t('staffNotConfigured')}</span>
-                                    </p>
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--c-muted)]">
+                                      <span>{t('staffPaidOrders')}: <strong className="font-bold text-[var(--c-text)] tabular-nums">{sum.paidOrdersByPayment ?? 0}</strong></span>
+                                      <span>{t('staffRevenue')}: <strong className="font-bold text-[var(--c-text)] tabular-nums">{fmtEtb(sum.paidRevenueByPayment)}</strong></span>
+                                    </div>
                                   );
                                 })()
                               )}
@@ -715,7 +682,12 @@ export default function StaffManagement() {
                                   if (analyticsLoading) return <p className="text-[11px] font-medium text-[var(--c-muted)]">{t('staffLoadingPerf')}</p>;
                                   if (analyticsError) return <p className="text-[11px] font-medium text-[#DC2626]">{t('staffPerfUnavailable')}</p>;
                                   if (!sum) return null;
-                                  return <p className="text-[11px] font-medium text-[var(--c-muted)]">{t('staffPaid')} {sum.paidOrdersByPayment} {sum.paidRevenueByPayment} ETB <span className="font-bold text-[var(--c-text)]">{t('staffLevel')}: {t('staffNotConfigured')}</span></p>;
+                                  return (
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--c-muted)]">
+                                      <span>{t('staffPaidOrders')}: <strong className="font-bold text-[var(--c-text)] tabular-nums">{sum.paidOrdersByPayment ?? 0}</strong></span>
+                                      <span>{t('staffRevenue')}: <strong className="font-bold text-[var(--c-text)] tabular-nums">{fmtEtb(sum.paidRevenueByPayment)}</strong></span>
+                                    </div>
+                                  );
                                 })()
                               )}
                         </div>
@@ -753,8 +725,12 @@ export default function StaffManagement() {
             <div className="flex h-full w-[96%] max-w-3xl flex-col border-l border-[var(--c-border-soft)] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)] overflow-hidden">
               <div className="flex items-center justify-between border-b border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] px-4 py-4">
                 <div className="min-w-0">
-                  <h2 className="truncate text-base font-black text-[var(--c-text)]">{selectedWaiter.name} {t('staffDetails')}</h2>
-                  <p className="truncate text-xs font-medium text-[var(--c-muted)]">{selectedWaiter.username} {roleLabel(selectedWaiter.role)} {selectedWaiter.isActive ? t('staffActive') : t('staffDisabled')} {t('staffLevel')}: <span className="font-bold text-[var(--c-text)]">{t('staffNotConfigured')}</span></p>
+                  <h2 className="truncate text-base font-black text-[var(--c-text)]">{selectedWaiter.name}</h2>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-medium text-[var(--c-muted)]">@{selectedWaiter.username}</span>
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${roleBadgeCls(selectedWaiter.role)}`}>{roleLabel(selectedWaiter.role)}</span>
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${statusBadge(selectedWaiter.isActive)}`}>{selectedWaiter.isActive ? t('staffActive') : t('staffDisabled')}</span>
+                  </div>
                 </div>
                 <button type="button" onClick={() => setSelectedWaiter(null)} className="shrink-0 rounded-full border border-[var(--c-border-soft)] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[var(--c-muted)]">✕ {t('staffClose')}</button>
               </div>
@@ -784,23 +760,23 @@ export default function StaffManagement() {
                       </div>
                       <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-3">
                         <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffPaidOrders')}</p>
-                        <p className="mt-1 text-xl font-black text-[#15803D] dark:text-[#6EE7B7]">{detailData.kpis.paidOrdersByPayment}</p>
-                        <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffByPaymentDate')} {detailData.kpis.paidRevenueByPayment} ETB</p>
+                        <p className="mt-1 text-xl font-black text-[#15803D] dark:text-[#6EE7B7] tabular-nums">{detailData.kpis.paidOrdersByPayment ?? 0}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-[var(--c-text)] tabular-nums">{t('staffRevenue')}: {fmtEtb(detailData.kpis.paidRevenueByPayment)}</p>
                       </div>
                       <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-3">
                         <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffSoldQty')}</p>
-                        <p className="mt-1 text-xl font-black text-[var(--c-text)]">{detailData.kpis.soldQtyPaid}</p>
+                        <p className="mt-1 text-xl font-black text-[var(--c-text)] tabular-nums">{detailData.kpis.soldQtyPaid ?? 0}</p>
                         <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffExclCancelled')}</p>
                       </div>
                       <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-3">
                         <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffAvgPaidValue')}</p>
-                        <p className="mt-1 text-xl font-black text-[var(--c-text)]">{detailData.kpis.avgPaidValue} ETB</p>
+                        <p className="mt-1 text-xl font-black text-[var(--c-text)] tabular-nums">{fmtEtb(detailData.kpis.avgPaidValue)}</p>
                         <p className="text-xs font-medium text-[var(--c-muted)]">{t('staffPaidOnly')}</p>
                       </div>
                       <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-3">
                         <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffPendingServed')}</p>
-                        <p className="mt-1 text-sm font-black text-[var(--c-text)]">{t('staffPendingWord')} {detailData.kpis.pendingInProgress} {t('staffServedWord')} {detailData.kpis.servedUnpaid} {t('staffVerifyWord')} {detailData.kpis.pendingVerificationCount}</p>
-                        <p className="text-xs font-medium text-[var(--c-muted)]">PAYMENT_PENDING {detailData.kpis.pendingVerificationAmount} ETB</p>
+                        <p className="mt-1 text-sm font-black text-[var(--c-text)] tabular-nums">{t('staffPendingWord')} {detailData.kpis.pendingInProgress ?? 0} · {t('staffServedWord')} {detailData.kpis.servedUnpaid ?? 0}</p>
+                        <p className="mt-0.5 text-xs font-medium text-[var(--c-muted)] tabular-nums">{t('staffVerifyWord')}: {detailData.kpis.pendingVerificationCount ?? 0} ({fmtEtb(detailData.kpis.pendingVerificationAmount)})</p>
                       </div>
                       <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-3">
                         <p className="text-[11px] font-black uppercase tracking-widest text-[var(--c-muted)]">{t('staffCancelledRejected')}</p>
@@ -812,18 +788,38 @@ export default function StaffManagement() {
                     <div className="rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-4">
                       <h3 className="text-xs font-black uppercase tracking-widest text-[var(--c-muted)]">{t('paymentBreakdown')}</h3>
                       <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                        <div className="rounded-xl bg-[#F0FDF4] dark:bg-[rgba(16,185,129,0.12)] border border-[#BBF7D0] dark:border-[#10B981]/20 p-3">
-                          <p className="text-xs font-bold text-[#15803D] dark:text-[#6EE7B7]">{t('cash')}</p>
-                          <p className="mt-1 font-black text-[#15803D] dark:text-[#6EE7B7]">{detailData.paymentBreakdown.cash.count} {detailData.paymentBreakdown.cash.total} ETB</p>
+                        <div className="rounded-xl bg-[var(--c-bg)] dark:bg-[#12131A] border border-[var(--c-border-soft)] p-3.5 space-y-2">
+                          <p className="text-xs font-black uppercase tracking-wide text-[#15803D] dark:text-[#6EE7B7]">{t('cash')}</p>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-[var(--c-muted)]">{t('staffPaidOrders')}</span>
+                            <span className="font-bold text-[var(--c-text)] tabular-nums">{detailData.paymentBreakdown.cash.count ?? 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="text-xs text-[var(--c-muted)]">{t('staffRevenue')}</span>
+                            <span className="font-black text-[var(--c-text)] tabular-nums">{fmtEtb(detailData.paymentBreakdown.cash.total)}</span>
+                          </div>
                         </div>
-                        <div className="rounded-xl bg-[#FEF3C7]/50 dark:bg-[#7C2D12]/20 border border-[#FDE68A] dark:border-[#7C2D12] p-3">
-                          <p className="text-xs font-bold text-[#92400E] dark:text-[#FDBA74]">{t('bankTransfer')}</p>
-                          <p className="mt-1 font-black text-[#92400E] dark:text-[#FDBA74]">{detailData.paymentBreakdown.transfer.count} {detailData.paymentBreakdown.transfer.total} ETB</p>
+                        <div className="rounded-xl bg-[var(--c-bg)] dark:bg-[#12131A] border border-[var(--c-border-soft)] p-3.5 space-y-2">
+                          <p className="text-xs font-black uppercase tracking-wide text-[#92400E] dark:text-[#FDBA74]">{t('bankTransfer')}</p>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-[var(--c-muted)]">{t('staffPaidOrders')}</span>
+                            <span className="font-bold text-[var(--c-text)] tabular-nums">{detailData.paymentBreakdown.transfer.count ?? 0}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-sm">
+                            <span className="text-xs text-[var(--c-muted)]">{t('staffRevenue')}</span>
+                            <span className="font-black text-[var(--c-text)] tabular-nums">{fmtEtb(detailData.paymentBreakdown.transfer.total)}</span>
+                          </div>
                         </div>
-                        <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#12131A] border border-[var(--c-border-soft)] p-3">
-                          <p className="text-xs font-bold text-[var(--c-muted)]">{t('staffPendingRejected')}</p>
-                          <p className="mt-1 font-black text-[var(--c-text)]">Pending {detailData.paymentBreakdown.pending.count} {detailData.paymentBreakdown.pending.total} ETB</p>
-                          <p className="text-xs font-medium text-[var(--c-muted)]">Rejected {detailData.paymentBreakdown.rejected.count}</p>
+                        <div className="rounded-xl bg-[var(--c-bg)] dark:bg-[#12131A] border border-[var(--c-border-soft)] p-3.5 space-y-2">
+                          <p className="text-xs font-black uppercase tracking-wide text-[var(--c-muted)]">{t('staffPendingRejected')}</p>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-[var(--c-muted)]">{t('staffPendingWord')}</span>
+                            <span className="font-bold text-[var(--c-text)] tabular-nums">{detailData.paymentBreakdown.pending.count ?? 0} · {fmtEtb(detailData.paymentBreakdown.pending.total)}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-[var(--c-muted)]">{t('staffRejectedWord')}</span>
+                            <span className="font-bold text-[#DC2626] tabular-nums">{detailData.paymentBreakdown.rejected.count ?? 0}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -850,8 +846,8 @@ export default function StaffManagement() {
                                   <td className="px-3 py-2 font-bold text-[var(--c-text)]">{it.name}{it.isComponent ? ` ${t('staffComponent')}` : ''}</td>
                                   <td className="px-3 py-2"><span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-black ${it.type==='COMPONENT' ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]' : 'bg-[var(--c-bg)] text-[var(--c-muted)] border-[var(--c-border-soft)]'}`}>{it.type}</span></td>
                                   <td className="px-3 py-2 text-right font-bold text-[var(--c-text)]">{it.quantity}</td>
-                                  <td className="px-3 py-2 text-right font-medium text-[var(--c-muted)]">{it.unitPrice ? `${it.unitPrice} ETB` : '—'}</td>
-                                  <td className="px-3 py-2 text-right font-black text-[var(--c-text)]">{it.revenue} ETB</td>
+                                  <td className="px-3 py-2 text-right font-medium text-[var(--c-muted)] tabular-nums">{it.unitPrice ? fmtEtb(it.unitPrice) : '—'}</td>
+                                  <td className="px-3 py-2 text-right font-black text-[var(--c-text)] tabular-nums">{fmtEtb(it.revenue)}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -962,11 +958,6 @@ export default function StaffManagement() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setPinTarget(null); }}>
             <form onSubmit={handlePinReset} className="w-full max-w-md rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
               <h3 className="text-base font-black text-[var(--c-text)]">{t('staffResetPin')} {pinTarget.name}</h3>
-              <p className="mt-1 text-xs font-medium text-[var(--c-muted)]">
-                {['KITCHEN','BARISTA','HOT_DRINK'].includes(pinTarget.role)
-                  ? `${t('staffRolePinNoteA')} ${roleLabel(pinTarget.role)} ${t('staffRolePinNoteB')}`
-                  : `${t('staffIndividualPinNoteA')} ${pinTarget.username}. ${t('staffIndividualPinNoteB')}`}
-              </p>
               <label className="mt-4 block">
                 <span className="mb-1 block text-xs font-bold text-[var(--c-muted)]">{t('staffCurrentMgrPin')}</span>
                 <input type="password" inputMode="numeric" maxLength={4} value={pinForm.currentManagerPin} onChange={(e) => setPinForm({ ...pinForm, currentManagerPin: e.target.value })} placeholder="••••" className="h-9 w-full rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-sm font-medium text-[var(--c-text)] focus:outline-none focus:ring-2 focus:ring-[var(--c-accent)]/30" />
@@ -981,7 +972,6 @@ export default function StaffManagement() {
                   <input type="password" inputMode="numeric" maxLength={4} value={pinForm.confirmPin} onChange={(e) => setPinForm({ ...pinForm, confirmPin: e.target.value })} placeholder="••••" className="h-9 w-full rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-sm font-medium text-[var(--c-text)] focus:outline-none focus:ring-2 focus:ring-[var(--c-accent)]/30" />
                 </label>
               </div>
-              <p className="mt-2 text-[11px] font-medium text-[var(--c-muted)]">Choose a 4-digit numeric PIN.</p>
               {pinError && <p className="mt-3 text-xs font-semibold text-[#DC2626]">{pinError}</p>}
               <div className="mt-4 flex gap-2">
                 <button type="submit" disabled={pinBusy} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{pinBusy ? t('staffLoading') : t('staffResetPin')}</button>
@@ -991,7 +981,6 @@ export default function StaffManagement() {
           </div>
         )}
 
-        <p className="text-center text-[11px] font-medium text-[var(--c-faint)]">{t('staffPinFooterNote')}</p>
       </main>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   getFoodCostTrend,
   getTopCostIngredients,
 } from "@/lib/foodCostAnalyticsService";
+import { parseDashboardStockGroupParam } from "@/lib/inventoryDashboardService";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,8 @@ async function getHandler(request) {
   const { searchParams } = new URL(request.url);
   const rawFrom = searchParams.get("from");
   const rawTo = searchParams.get("to");
+  const scopeCheck = parseDashboardStockGroupParam(searchParams.get("stockGroup"));
+  if (!scopeCheck.ok) return fail(scopeCheck.error, 400);
 
   let from = null;
   let to = null;
@@ -48,13 +51,14 @@ async function getHandler(request) {
 
   try {
     const conn = await connectToDatabase();
+    const scope = scopeCheck.scope;
     const [summary, trend, topIngredients] = await Promise.all([
-      getFoodCostSummary(conn, { from, to }),
-      getFoodCostTrend(conn, { from, to }),
-      getTopCostIngredients(conn, { from, to }),
+      getFoodCostSummary(conn, { from, to, stockGroup: scope }),
+      getFoodCostTrend(conn, { from, to, stockGroup: scope }),
+      getTopCostIngredients(conn, { from, to, stockGroup: scope }),
     ]);
 
-    return ok({ summary, trend, topIngredients }, 200);
+    return ok({ scope, summary, trend, topIngredients }, 200);
   } catch (err) {
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] food-cost-analytics error:", err);

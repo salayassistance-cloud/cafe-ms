@@ -12,23 +12,29 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
+import { register } from "node:module";
 
-import {
+register(new URL("./helpers/pos-phase25-loader.mjs", import.meta.url));
+
+const {
   ExtraItemError,
   isExtraItemAvailable,
   assertSupportedStockUnit,
+  resolveWaiterDisplayUnit,
   assertExtraItemEligible,
   toCatalogEntry,
   buildExtraComponent,
   resolveExtraComponents,
   validateExtraItemPayload,
+  validateWaiterExtraSellingPrice,
   serializeExtraItem,
   collectExtraStockItemIds,
   hasExtraComponents,
-} from "../lib/extraItemService.js";
+} = await import("../lib/extraItemService.js");
 import {
   STOCK_GROUP,
   STOCK_GROUP_VALUES,
+  STOCK_GROUP_READ_VALUES,
   STOCK_GROUP_LABELS,
   EXTRA_ITEM_CATEGORY,
   normalizeStockGroup,
@@ -57,6 +63,7 @@ function extra(overrides = {}) {
     name: "Extra Injera",
     category: EXTRA_ITEM_CATEGORY,
     sellingPrice: 20,
+    stockQuantity: 1,
     inventoryItemId: INVENTORY_ID,
     isAvailable: true,
     ...overrides,
@@ -71,14 +78,15 @@ function inventoryItem(overrides = {}) {
     cost: 6.5,
     currentStock: 40,
     reservedStock: 0,
-    stockGroup: STOCK_GROUP.EXTRA,
+    stockGroup: STOCK_GROUP.KITCHEN,
     ...overrides,
   };
 }
 
 describe("Inventory stock areas", () => {
-  test("four canonical stock groups are defined with manager labels", () => {
-    assert.deepEqual([...STOCK_GROUP_VALUES], ["KITCHEN", "BARISTA", "JEBENA", "EXTRA"]);
+  test("three assignable canonical stock groups and legacy EXTRA read marker are defined with manager labels", () => {
+    assert.deepEqual([...STOCK_GROUP_VALUES], ["KITCHEN", "BARISTA", "JEBENA"]);
+    assert.deepEqual([...STOCK_GROUP_READ_VALUES], ["KITCHEN", "BARISTA", "JEBENA", "EXTRA"]);
     assert.equal(STOCK_GROUP_LABELS.KITCHEN, "Kitchen Stock");
     assert.equal(STOCK_GROUP_LABELS.BARISTA, "Barista Stock");
     assert.equal(STOCK_GROUP_LABELS.JEBENA, "Jebena Buna Stock");
@@ -86,9 +94,9 @@ describe("Inventory stock areas", () => {
     assert.equal(EXTRA_ITEM_CATEGORY, "Extra Items");
   });
 
-  test("normalization accepts known groups and never guesses an unknown one", () => {
+  test("normalization accepts assignable groups and rejects legacy EXTRA or unknown groups", () => {
     assert.equal(normalizeStockGroup("kitchen"), "KITCHEN");
-    assert.equal(normalizeStockGroup(" Extra "), "EXTRA");
+    assert.equal(normalizeStockGroup(" Extra "), null);
     assert.equal(normalizeStockGroup(""), null);
     assert.equal(normalizeStockGroup(null), null);
     assert.equal(normalizeStockGroup("PANTRY"), null);
@@ -118,11 +126,11 @@ describe("Extra Item catalog eligibility", () => {
     );
   });
 
-  test("invalid selling price is rejected", () => {
-    for (const sellingPrice of [-1, "NaN", Infinity]) {
+  test("invalid Waiter selling price is rejected", () => {
+    for (const sellingPrice of [-1, "NaN", Infinity, null, ""]) {
       assert.throws(
-        () => assertExtraItemEligible(extra({ sellingPrice }), inventoryItem()),
-        (err) => err.status === 422 && err.code === "EXTRA_ITEM_PRICE_INVALID"
+        () => validateWaiterExtraSellingPrice(sellingPrice),
+        (err) => err.status === 400 && err.code === "EXTRA_ITEM_PRICE_INVALID"
       );
     }
   });
@@ -138,12 +146,13 @@ describe("Extra Item catalog eligibility", () => {
     for (const unit of ["plate", "cup", "box", ""]) {
       assert.throws(
         () => assertExtraItemEligible(extra(), inventoryItem({ unit })),
-        (err) => err.status === 422 && err.code === "EXTRA_ITEM_UNIT_UNSUPPORTED"
+        (err) => err.status === 409 && err.code === "EXTRA_ITEM_UNIT_UNSUPPORTED"
       );
     }
-    assert.equal(assertSupportedStockUnit("kg").unit, "g");
-    assert.equal(assertSupportedStockUnit("L").unit, "ml");
-    assert.equal(assertSupportedStockUnit("pcs").unit, "pcs");
+    assert.equal(assertSupportedStockUnit("kg"), "kg");
+    assert.equal(resolveWaiterDisplayUnit("kg").waiterUnit, "g");
+    assert.equal(resolveWaiterDisplayUnit("L").waiterUnit, "ml");
+    assert.equal(resolveWaiterDisplayUnit("pcs").waiterUnit, "pcs");
   });
 });
 
@@ -152,78 +161,94 @@ describe("Extra Item catalog projection", () => {
     const entry = toCatalogEntry(extra(), inventoryItem());
     assert.deepEqual(Object.keys(entry).sort(), [
       "category",
+      "consumingStation",
       "extraItemId",
       "inventoryItemId",
+      "isAvailable",
       "name",
       "nameText",
-      "price",
+      "stockUnit",
       "unit",
+      "waiterUnit",
     ]);
     assert.equal(entry.extraItemId, String(EXTRA_ID));
     assert.equal(entry.inventoryItemId, String(INVENTORY_ID));
-    assert.equal(entry.nameText, "Extra Injera");
-    assert.equal(entry.price, 20);
+    assert.equal(entry.nameText, "Injera");
     assert.equal(entry.unit, "pcs");
+    assert.equal(entry.waiterUnit, "pcs");
+    assert.equal(entry.stockUnit, "pcs");
+    assert.equal(entry.consumingStation, "KITCHEN");
+    assert.equal(entry.isAvailable, true);
     assert.equal("cost" in entry, false, "inventory cost is never exposed to the waiter");
     assert.equal("currentStock" in entry, false);
     assert.equal("reservedStock" in entry, false);
+    assert.equal("price" in entry, false);
   });
 
-  test("display name handles plain strings and trims selling price to 2 decimals", () => {
-    const entry = toCatalogEntry(extra({ name: "Extra Cheese", sellingPrice: 12.345 }), inventoryItem({ unit: "kg" }));
-    assert.equal(entry.nameText, "Extra Cheese");
-    assert.equal(entry.name, "Extra Cheese");
-    assert.equal(entry.price, 12.35);
-    assert.equal(entry.unit, "kg");
+  test("display name handles plain strings and maps kg/L to canonical g/ml Waiter units", () => {
+    const entry = toCatalogEntry(extra(), inventoryItem({ name: "Cheese", unit: "kg", stockGroup: STOCK_GROUP.KITCHEN }));
+    assert.equal(entry.nameText, "Cheese");
+    assert.equal(entry.name, "Cheese");
+    assert.equal(entry.waiterUnit, "g");
+    assert.equal(entry.stockUnit, "kg");
   });
 });
 
 describe("Extra Item component building (server-authoritative)", () => {
-  test("client cannot supply name, price, unit or stock quantity", () => {
-    const comp = buildExtraComponent(extra(), inventoryItem(), 2, "client-forged-component");
+  test("client cannot supply name, unit, stock quantity, or cost", () => {
+    const comp = buildExtraComponent(extra(), inventoryItem(), 2, 20, "client-forged-component");
     assert.equal(comp.kind, "PRICED_COMPONENT");
     assert.equal(comp.componentId, "client-forged-component");
-    assert.equal(comp.name, "Extra Injera");
-    assert.equal(comp.quantity, 2);
+    assert.equal(comp.name, "Injera");
+    assert.equal(comp.quantity, 1);
+    assert.equal(comp.waiterQuantity, 2);
+    assert.equal(comp.waiterUnit, "pcs");
     assert.equal(comp.unitPrice, 20);
-    assert.equal(comp.lineSum, 40);
+    assert.equal(comp.lineSum, 20);
     assert.equal(String(comp.extraItemId), String(EXTRA_ID));
     assert.equal(String(comp.inventoryItemId), String(INVENTORY_ID));
-    assert.equal(comp.stockQuantity, 1, "one extra unit consumes one inventory unit");
+    assert.equal(comp.stockQuantity, 2);
     assert.equal(comp.stockUnit, "pcs");
     assert.equal(comp.costSnapshot, 6.5);
     assert.equal(comp.totalCost, 13);
     assert.equal(comp.note, null);
   });
 
-  test("deduction quantity is the selected quantity in the linked item's own unit", () => {
-    const comp = buildExtraComponent(extra({ sellingPrice: 15 }), inventoryItem({ unit: "kg", cost: 200 }), 3);
-    assert.equal(comp.quantity, 3);
-    assert.equal(comp.stockQuantity, 1);
+  test("deduction quantity converts Waiter g/ml input into the linked item's stored kg/L unit", () => {
+    const comp = buildExtraComponent(extra(), inventoryItem({ unit: "kg", cost: 200 }), 150, 45);
+    assert.equal(comp.quantity, 1);
+    assert.equal(comp.waiterQuantity, 150);
+    assert.equal(comp.waiterUnit, "g");
+    assert.equal(comp.stockQuantity, 0.15);
     assert.equal(comp.stockUnit, "kg");
     assert.equal(comp.lineSum, 45);
     assert.equal(comp.costSnapshot, 200);
-    assert.equal(comp.totalCost, 600);
-    // Total stock deducted = stockQuantity × quantity = 3 kg.
-    assert.equal(comp.stockQuantity * comp.quantity, 3);
+    assert.equal(comp.totalCost, 30);
+    assert.equal(comp.stockQuantity * comp.quantity, 0.15);
   });
 
-  test("quantity must be an integer 1-99", () => {
-    for (const qty of [0, -1, 1.5, 100, "NaN", null]) {
+  test("invalid quantities and invalid Waiter prices are rejected", () => {
+    for (const qty of [0, -1, 1.5, 100001, "NaN", null]) {
       assert.throws(
-        () => buildExtraComponent(extra(), inventoryItem(), qty),
+        () => buildExtraComponent(extra(), inventoryItem({ unit: "pcs" }), qty, 10),
         (err) => err.status === 400 && err.code === "EXTRA_ITEM_QUANTITY_INVALID"
+      );
+    }
+    for (const badPrice of [-1, "NaN", null, 100001]) {
+      assert.throws(
+        () => buildExtraComponent(extra(), inventoryItem({ unit: "pcs" }), 1, badPrice),
+        (err) => err.status === 400 && err.code === "EXTRA_ITEM_PRICE_INVALID"
       );
     }
   });
 
   test("build fails closed when the linked stock vanished or is unavailable", () => {
     assert.throws(
-      () => buildExtraComponent(extra(), null, 1),
+      () => buildExtraComponent(extra(), null, 1, 10),
       (err) => err.code === "EXTRA_ITEM_INVENTORY_NOT_FOUND"
     );
     assert.throws(
-      () => buildExtraComponent(extra({ isAvailable: false }), inventoryItem(), 1),
+      () => buildExtraComponent(extra({ isAvailable: false }), inventoryItem(), 1, 10),
       (err) => err.code === "EXTRA_ITEM_UNAVAILABLE"
     );
   });
@@ -236,29 +261,26 @@ describe("Extra Item component building (server-authoritative)", () => {
 });
 
 describe("Extra Item manager payload validation", () => {
-  test("create requires name, selling price and a valid stock association", () => {
+  test("create requires a valid inventoryItemId and ignores price/stockQuantity/menuItemIds", () => {
     const valid = validateExtraItemPayload(
-      { name: "Extra Bread", sellingPrice: 10, inventoryItemId: String(INVENTORY_ID) },
+      { inventoryItemId: String(INVENTORY_ID), sellingPrice: 99, stockQuantity: 5, menuItemIds: ["abc"] },
       { partial: false }
     );
     assert.equal(valid.ok, true);
     assert.equal(valid.data.category, EXTRA_ITEM_CATEGORY);
-    assert.equal(valid.data.name, "Extra Bread");
-    assert.equal(valid.data.sellingPrice, 10);
     assert.equal(valid.data.inventoryItemId, String(INVENTORY_ID));
+    assert.equal(valid.data.isAvailable, true);
+    assert.equal("sellingPrice" in valid.data, false);
+    assert.equal("stockQuantity" in valid.data, false);
+    assert.equal("menuItemIds" in valid.data, false);
 
-    assert.ok(validateExtraItemPayload({ sellingPrice: 10, inventoryItemId: String(INVENTORY_ID) }).error.includes("name"));
-    assert.ok(validateExtraItemPayload({ name: "X", inventoryItemId: String(INVENTORY_ID) }).error.includes("sellingPrice"));
-    assert.ok(validateExtraItemPayload({ name: "X", sellingPrice: 10 }).error.includes("inventoryItemId"));
-    assert.ok(validateExtraItemPayload({ name: "X", sellingPrice: -1, inventoryItemId: String(INVENTORY_ID) }).error.includes("sellingPrice"));
-    assert.ok(validateExtraItemPayload({ name: "X", sellingPrice: 10, inventoryItemId: "nope" }).error.includes("ObjectId"));
+    assert.ok(validateExtraItemPayload({}).error.includes("inventoryItemId"));
+    assert.ok(validateExtraItemPayload({ inventoryItemId: "nope" }).error.includes("ObjectId"));
   });
 
   test("no recipe fields are accepted into the persisted payload", () => {
     const res = validateExtraItemPayload(
       {
-        name: "Extra Bread",
-        sellingPrice: 10,
         inventoryItemId: String(INVENTORY_ID),
         recipe: { ingredients: [{ inventoryItemId: String(INVENTORY_ID), quantity: 1, unit: "pcs" }] },
         ingredients: [{ inventoryItemId: String(INVENTORY_ID), quantity: 1, unit: "pcs" }],
@@ -281,9 +303,10 @@ describe("Extra Item manager payload validation", () => {
 
   test("serialization exposes the stock snapshot but never inventory cost", () => {
     const out = serializeExtraItem(extra(), inventoryItem());
-    assert.equal(out.name, "Extra Injera");
-    assert.equal(out.sellingPrice, 20);
+    assert.equal(out.name, "Injera");
     assert.equal(out.isAvailable, true);
+    assert.equal(out.waiterUnit, "pcs");
+    assert.equal(out.stockUnit, "pcs");
     assert.equal(out.inventory.unit, "pcs");
     assert.equal(out.inventory.currentStock, 40);
     assert.equal("cost" in out.inventory, false);
@@ -305,8 +328,8 @@ describe("Extra stock collection helpers", () => {
       },
     ];
     const ids = collectExtraStockItemIds(items);
-    assert.equal(ids.size, 1);
-    assert.equal(ids.has(String(INVENTORY_ID)), true);
+    assert.equal(ids.length, 2);
+    assert.equal(ids.includes(String(INVENTORY_ID)), true);
     assert.equal(hasExtraComponents(items), true);
     assert.equal(hasExtraComponents([{ components: [{ kind: "NOTE", note: "x" }] }]), false);
   });
@@ -337,15 +360,9 @@ describe("Extra Item order trust boundary", () => {
     assert.ok(resolveIdx > 0, "extras are resolved through the service");
     assert.ok(saveIdx > resolveIdx, "resolution runs before the order write");
     assert.ok(create.includes("hasExtraComponents(items)"));
-    assert.ok(create.includes("await ensureOrderInventoryReservation(conn, doc);"));
-    assert.ok(create.includes("await assertExtraStockReserved(conn, doc);"));
-    assert.ok(create.includes('release extra reservation after failed create'));
-    assert.ok(create.includes('reason: "ORDER_CREATE_FAILED"'));
-    // The fail-closed extras reservation has its own guarded save; the
-    // transaction callback's save is defined earlier but executed later.
-    const reserveIdx = create.indexOf("await assertExtraStockReserved(conn, doc);");
-    const persistIdx = create.indexOf("runPolicyVersionTransactionOnce(conn, persistOrder)", reserveIdx);
-    assert.ok(persistIdx > reserveIdx, "extras reserve and assert before the shared guarded write");
+    assert.ok(create.includes("await persistOrder(session);"));
+    assert.ok(create.includes("await ensureOrderInventoryReservation(conn, doc, { session });"));
+    assert.ok(create.includes("await assertExtraStockReserved(conn, doc, { session });"));
   });
 
   test("ordinary menu items keep their existing non-blocking post-save hook", () => {
@@ -376,33 +393,25 @@ describe("Extra Item manager and picker endpoints", () => {
     assert.equal(managerItemRoute.includes("cost:"), false);
   });
 
-  test("waiter picker is per parent and submits only extraItemId + quantity", () => {
-    assert.ok(waiter.includes("/api/extra-items/catalog"));
+  test("waiter picker uses global catalog and submits extraItemId + quantity + unitPrice", () => {
+    assert.ok(waiter.includes("buildExtraCatalogUrl()"));
     assert.ok(waiter.includes("openExtraPicker(cartKey)"));
-    const payload = waiter.slice(
-      waiter.indexOf("items: cartEntries.map"),
-      waiter.indexOf("}))", waiter.indexOf("items: cartEntries.map"))
-    );
-    assert.ok(payload.includes('kind: "PRICED_COMPONENT"'));
-    assert.ok(payload.includes("extraItemId: c.extraItemId"));
-    assert.ok(payload.includes("quantity: c.quantity"));
-    assert.equal(payload.includes("unitPrice: c."), false);
-    assert.equal(payload.includes("name: c."), false);
-    assert.equal(payload.includes("stockQuantity: c."), false);
+    assert.ok(waiter.includes("buildOrderExtraComponentPayload(c)"));
     assert.equal(waiter.includes("isExtraItem: true"), false);
     assert.equal(waiter.includes('startsWith("ext-")'), false);
   });
 
-  test("manager inventory UI exposes the four stock areas and Extra CRUD", () => {
-    assert.ok(inventoryUi.includes("{ key: 'extras', label: 'Extra Items' }"));
+  test("manager inventory UI exposes the four stock areas and Sellable Extras inside Stock", () => {
+    assert.ok(!inventoryUi.includes("{ key: 'extras', label: 'Extra Items' }"));
+    assert.ok(inventoryUi.includes("Sellable Extras"));
     assert.ok(inventoryUi.includes("STOCK_GROUP_FILTERS"));
     assert.ok(inventoryUi.includes("stockGroupFilter"));
     assert.ok(inventoryUi.includes("/api/extra-items"));
     assert.ok(inventoryUi.includes("handleAddExtra"));
     assert.ok(inventoryUi.includes("handleEditExtra"));
     assert.ok(inventoryUi.includes("handleDeleteExtra"));
-    assert.ok(inventoryUi.includes("invSellingPrice"));
-    assert.ok(inventoryUi.includes("invLinkedStock"));
+    assert.ok(inventoryUi.includes("availableExtraDesignationCandidates"));
+    assert.ok(inventoryUi.includes("resolveExtraWaiterDisplayUnit"));
   });
 });
 

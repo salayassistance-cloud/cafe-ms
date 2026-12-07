@@ -6,6 +6,7 @@ import { ok, fail, isDbError } from "@/lib/apiResponse";
 import { sanitizeString, OBJECTID_RE } from "@/lib/validate";
 import { validateInventoryUnit } from "@/lib/inventoryUnitGuard";
 import { receiveInventory, isReceiveServiceError } from "@/lib/inventoryReceiveService";
+import { INVENTORY_STORE_VALUES, normalizeInventoryStore } from "@/lib/inventoryStores";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +70,17 @@ async function postHandler(request) {
     supplier = s;
   }
 
+  // Validate storeId (optional, if provided must be a canonical store)
+  let storeId = null;
+  if (body.storeId != null && String(body.storeId).trim() !== "") {
+    const rawStore = String(body.storeId).trim();
+    const normalized = normalizeInventoryStore(rawStore);
+    if (!normalized) {
+      return fail(`Invalid storeId: must be one of ${INVENTORY_STORE_VALUES.join(", ")}`, 400, "INVALID_STORE");
+    }
+    storeId = normalized;
+  }
+
   // Validate idempotencyKey — required, UUID, prefer Idempotency-Key header, optionally body.idempotencyKey
   const headerKey = request.headers.get("idempotency-key") || request.headers.get("Idempotency-Key");
   const rawIdempotencyKey = headerKey != null && String(headerKey).trim() !== "" ? String(headerKey).trim() : (body.idempotencyKey != null ? String(body.idempotencyKey).trim() : "");
@@ -94,6 +106,7 @@ async function postHandler(request) {
       unit,
       notes,
       supplier,
+      storeId,
       idempotencyKey,
       actor: { staffId: auth.payload.staffId || null, role: auth.payload.role || null },
     });

@@ -2,22 +2,39 @@
 
 // Reception — in-house stays, check-out, folios, and payment records.
 //
-// Payment support is record-only: no gateway, no card data, no partial refunds.
-// Recording requires a CHECKED_OUT stay with finalized charges. Voiding is the
-// only correction path exposed by the Hotel API.
+// Payment support is record-only: no gateway and no card data. Recording
+// requires a CHECKED_OUT stay with finalized charges. Corrections use an
+// explicit, confirmed append-only refund/reversal; the original payment is
+// never mutated.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  IconCalendarEvent,
   IconCash,
   IconDoorExit,
   IconReceipt,
   IconRefresh,
   IconX,
 } from "@tabler/icons-react";
-import EthiopianDateRangePicker from "@/app/components/EthiopianDateRangePicker";
-import { HOTEL_PAYMENT_METHODS } from "@/lib/hotel/constants";
+import EthiopianDatePicker from "@/app/components/EthiopianDatePicker";
+import {
+  HOTEL_FOLIO_CHARGE_CATEGORIES,
+  HOTEL_PAYMENT_METHODS,
+} from "@/lib/hotel/constants";
+import {
+  getReceptionStayDateParams,
+  isValidReceptionDateRange,
+  mergeReceptionFilter,
+} from "@/lib/hotel/receptionDatePresets";
+import {
+  addHotelLocalDays,
+  formatHotelLocalDate,
+  getHotelStayNights,
+  parseHotelLocalDate,
+} from "@/lib/hotel/dates";
 import { hotelUrl, humanHotelError } from "./hotelApi";
 import { useHotelI18n } from "./HotelI18n";
+import ReceptionDateFilter from "./ReceptionDateFilter";
 import {
   Banner,
   BTN_DANGER,
@@ -56,68 +73,136 @@ function makeIdempotencyKey(stayId) {
   return `rec-${suffix}-${Date.now().toString(36)}-${random.slice(0, 24)}`;
 }
 
-export default function InHousePanel({ request, refreshToken, onChanged, notify }) {
+export default function InHousePanel({
+  request,
+  refreshToken,
+  onChanged,
+  notify,
+  from: controlledFrom,
+  to: controlledTo,
+  preset: controlledPreset,
+  onDatesChange,
+}) {
   const { t, lang } = useHotelI18n();
   const [view, setView] = useState("IN_HOUSE");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [localFilter, setLocalFilter] = useState({
+    preset: null,
+    from: "",
+    to: "",
+  });
+  const from = controlledFrom !== undefined ? controlledFrom : localFilter.from;
+  const to = controlledTo !== undefined ? controlledTo : localFilter.to;
+  const preset =
+    controlledPreset !== undefined ? controlledPreset : localFilter.preset;
+  const updateDates = useCallback(
+    (nextFrom, nextTo, nextPreset) => {
+      if (onDatesChange) {
+        onDatesChange(nextFrom || "", nextTo || "", nextPreset ?? null);
+      } else {
+        setLocalFilter((previous) =>
+          mergeReceptionFilter(previous, {
+            preset: nextPreset,
+            from: nextFrom,
+            to: nextTo,
+          })
+        );
+      }
+    },
+    [onDatesChange]
+  );
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadedSignature, setLoadedSignature] = useState(null);
   const [checkoutTarget, setCheckoutTarget] = useState(null);
+  const [extendTarget, setExtendTarget] = useState(null);
   const [folioTarget, setFolioTarget] = useState(null);
+  const loadIdRef = useRef(0);
+  const abortRef = useRef(null);
+
+  const query = useMemo(() => {
+    const params = { limit: PAGE_SIZE, offset };
+    if (view !== "all") params.status = view;
+    Object.assign(params, getReceptionStayDateParams(from, to));
+    return params;
+  }, [view, from, to, offset]);
+
+  const requestSignature = useMemo(() => JSON.stringify(query), [query]);
 
   const load = useCallback(async () => {
+    if (!isValidReceptionDateRange(from, to)) {
+      abortRef.current?.abort();
+      loadIdRef.current += 1;
+      setLoading(false);
+      setError(t("reports.rangeInvalid"));
+      setItems([]);
+      setTotal(0);
+      setLoadedSignature(null);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const requestId = ++loadIdRef.current;
+
     setLoading(true);
     setError("");
     try {
-      const params = { limit: PAGE_SIZE, offset };
-      if (view === "all") {
-        // no status filter
-      } else {
-        params.status = view;
-      }
-      if (from) params.checkedInFrom = from;
-      if (to) params.checkedInTo = to;
-      const data = await request(hotelUrl("/api/hotel/stays", params));
+      const data = await request(hotelUrl("/api/hotel/stays", query), {
+        signal: controller.signal,
+      });
+      if (requestId !== loadIdRef.current) return;
       setItems(Array.isArray(data?.items) ? data.items : []);
       setTotal(Number(data?.total) || 0);
+      setLoadedSignature(requestSignature);
     } catch (loadError) {
+      if (loadError?.name === "AbortError" || requestId !== loadIdRef.current) {
+        return;
+      }
       if (loadError?.status !== 401) {
         setError(humanHotelError(loadError, t("inhouse.loadError")));
       }
       setItems([]);
       setTotal(0);
+      setLoadedSignature(null);
     } finally {
-      setLoading(false);
+      if (requestId === loadIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [request, view, from, to, offset, t]);
+  }, [request, query, requestSignature, from, to, t]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       load();
     }, 0);
-    return () => clearTimeout(timeoutId);
+    return () => {
+      clearTimeout(timeoutId);
+      abortRef.current?.abort();
+    };
   }, [load, refreshToken]);
+
+  const resultsCurrent = loadedSignature === requestSignature;
+  const pending = loading || (!resultsCurrent && !error);
 
   return (
     <div className="space-y-4">
       <Card className="p-4 sm:p-5">
         <SectionHeader
           title={t("inhouse.title")}
-          subtitle={t("inhouse.subtitle")}
           action={
-            <button type="button" className={BTN_SECONDARY} onClick={load} disabled={loading}>
-              <IconRefresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+            <button type="button" className={BTN_SECONDARY} onClick={load} disabled={pending}>
+              <IconRefresh className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
               {t("common.refresh")}
             </button>
           }
         />
 
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-52">
+        <div className="mt-4 flex flex-wrap items-end gap-3 xl:flex-nowrap">
+          <div className="w-full shrink-0 sm:w-52">
             <label htmlFor="stay-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
               {t("inhouse.view")}
             </label>
@@ -138,35 +223,17 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
             </select>
           </div>
 
-          <div>
-            <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
-              {t("inhouse.checkedInWindow")}
-            </span>
-            <EthiopianDateRangePicker
-              from={from}
-              to={to}
-              onChange={(nextFrom, nextTo) => {
-                setFrom(nextFrom || "");
-                setTo(nextTo || "");
-                setOffset(0);
-              }}
-            />
-          </div>
-
-          {from || to ? (
-            <button
-              type="button"
-              className={BTN_SECONDARY}
-              onClick={() => {
-                setFrom("");
-                setTo("");
-                setOffset(0);
-              }}
-            >
-              <IconX className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("res.clearDates")}
-            </button>
-          ) : null}
+          <ReceptionDateFilter
+            label={t("inhouse.checkedInWindow")}
+            from={from}
+            to={to}
+            preset={preset}
+            busy={pending}
+            onChange={(nextFrom, nextTo, nextPreset) => {
+              updateDates(nextFrom, nextTo, nextPreset);
+              setOffset(0);
+            }}
+          />
         </div>
 
         {error ? (
@@ -178,11 +245,13 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
 
       <Card className="p-4 sm:p-5">
         <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
-          <table className="w-full min-w-[900px] text-left text-sm">
+          <table
+            className="w-full min-w-[900px] text-left text-sm"
+            aria-busy={pending}
+          >
             <caption className="sr-only">{t("inhouse.caption")}</caption>
             <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
-                <th scope="col" className="px-4 py-2.5 font-extrabold">{t("inhouse.colStay")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.guest")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.room")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("inhouse.colCheckedIn")}</th>
@@ -192,39 +261,17 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
-              {loading ? (
-                <LoadingRow label={t("common.loadingStays")} colSpan={7} />
+              {pending ? (
+                <LoadingRow label={t("common.loadingStays")} colSpan={6} />
               ) : items.length === 0 ? (
                 <EmptyState
-                  colSpan={7}
+                  colSpan={6}
                   title={t("inhouse.noMatch")}
                   description={t("inhouse.noMatchHint")}
                 />
               ) : (
                 items.map((stay) => (
                   <tr key={stay.id} className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60">
-                    <td className="px-4 py-3">
-                      <p className="font-extrabold text-[#1E293B] dark:text-white">
-                        {stay.reservationNumber}
-                      </p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                        {t("res.nightsAdults", {
-                          nights: stay.reservationNights,
-                          nightLabel:
-                            stay.reservationNights === 1
-                              ? t("common.nightUnit")
-                              : t("common.nightsUnit"),
-                          adults: stay.adults,
-                          adultLabel:
-                            stay.adults === 1
-                              ? t("common.adultUnit")
-                              : t("common.adultsUnit"),
-                          children: stay.children
-                            ? t("res.childrenPart", { count: stay.children })
-                            : "",
-                        })}
-                      </p>
-                    </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-[#1E293B] dark:text-white">
                         {stay.guest?.fullName || stay.guestSnapshot?.fullName || t("common.guestDetailsUnavailable")}
@@ -250,6 +297,23 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
                       <p className="font-semibold text-[#1E293B] dark:text-white">
                         {formatEthiopianLocalDate(stay.departureLocalDate, lang) || "—"}
                       </p>
+                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        {t("res.nightsAdults", {
+                          nights: stay.reservationNights,
+                          nightLabel:
+                            stay.reservationNights === 1
+                              ? t("common.nightUnit")
+                              : t("common.nightsUnit"),
+                          adults: stay.adults,
+                          adultLabel:
+                            stay.adults === 1
+                              ? t("common.adultUnit")
+                              : t("common.adultsUnit"),
+                          children: stay.children
+                            ? t("res.childrenPart", { count: stay.children })
+                            : "",
+                        })}
+                      </p>
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={stay.status} />
@@ -257,14 +321,24 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap justify-end gap-1.5">
                         {stay.status === "IN_HOUSE" ? (
-                          <button
-                            type="button"
-                            className={BTN_SECONDARY}
-                            onClick={() => setCheckoutTarget(stay)}
-                          >
-                            <IconDoorExit className="h-3.5 w-3.5" aria-hidden="true" />
-                            {t("inhouse.checkOut")}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              className={BTN_SECONDARY}
+                              onClick={() => setExtendTarget(stay)}
+                            >
+                              <IconCalendarEvent className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t("inhouse.extendStay")}
+                            </button>
+                            <button
+                              type="button"
+                              className={BTN_SECONDARY}
+                              onClick={() => setCheckoutTarget(stay)}
+                            >
+                              <IconDoorExit className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t("inhouse.checkOut")}
+                            </button>
+                          </>
                         ) : null}
                         <button
                           type="button"
@@ -282,23 +356,54 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
             </tbody>
           </table>
         </div>
-        {!loading && items.length > 0 ? (
+        {!pending && resultsCurrent && items.length > 0 ? (
           <Pagination
             total={total}
             limit={PAGE_SIZE}
             offset={offset}
-            busy={loading}
+            busy={pending}
             onPrev={() => setOffset((value) => Math.max(0, value - PAGE_SIZE))}
             onNext={() => setOffset((value) => value + PAGE_SIZE)}
           />
         ) : null}
       </Card>
 
+      {extendTarget ? (
+        <ExtendStayModal
+          request={request}
+          stay={extendTarget}
+          onClose={() => setExtendTarget(null)}
+          onExtended={(result) => {
+            const extendedStay = result?.stay || extendTarget;
+            setExtendTarget(null);
+            notify?.({
+              tone: "success",
+              message: t("inhouse.extendedMessage", {
+                number: extendedStay.reservationNumber,
+                date:
+                  formatEthiopianLocalDate(extendedStay.departureLocalDate, lang) ||
+                  extendedStay.departureLocalDate ||
+                  "—",
+              }),
+            });
+            // The Reception parent bumps refreshToken; calling load() too would
+            // issue the same request twice. Standalone use still reloads.
+            if (onChanged) onChanged();
+            else load();
+          }}
+        />
+      ) : null}
+
       {checkoutTarget ? (
         <CheckOutModal
           request={request}
           stay={checkoutTarget}
           onClose={() => setCheckoutTarget(null)}
+          onOpenFolio={() => {
+            const target = checkoutTarget;
+            setCheckoutTarget(null);
+            setFolioTarget(target);
+          }}
           onCheckedOut={(result) => {
             setCheckoutTarget(null);
             notify?.({
@@ -312,8 +417,8 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
                 ),
               }),
             });
-            load();
-            onChanged?.();
+            if (onChanged) onChanged();
+            else load();
             if (result?.stay) setFolioTarget(result.stay);
           }}
         />
@@ -326,8 +431,8 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
           onClose={() => setFolioTarget(null)}
           notify={notify}
           onChanged={() => {
-            onChanged?.();
-            load();
+            if (onChanged) onChanged();
+            else load();
           }}
         />
       ) : null}
@@ -335,15 +440,57 @@ export default function InHousePanel({ request, refreshToken, onChanged, notify 
   );
 }
 
-function CheckOutModal({ request, stay, onClose, onCheckedOut }) {
+function CheckOutModal({ request, stay, onClose, onOpenFolio, onCheckedOut }) {
   const { t } = useHotelI18n();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [folio, setFolio] = useState(null);
+  const [previewBusy, setPreviewBusy] = useState(true);
+  const [previewNonce, setPreviewNonce] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPreview() {
+      setPreviewBusy(true);
+      try {
+        const data = await request(
+          `/api/hotel/stays/${encodeURIComponent(stay.id)}/folio`
+        );
+        if (!cancelled) setFolio(data?.folio || null);
+      } catch (loadError) {
+        if (!cancelled && loadError?.status !== 401) {
+          setError(humanHotelError(loadError, t("folio.loadError")));
+        }
+      } finally {
+        if (!cancelled) setPreviewBusy(false);
+      }
+    }
+    loadPreview();
+    return () => {
+      cancelled = true;
+    };
+  }, [request, stay.id, previewNonce, t]);
+
+  const currency = folio?.currency || "ETB";
+  const previewRoomCharges = folio?.finalized
+    ? folio?.roomCharges
+    : folio?.provisionalRoomCharges;
+  const previewPayable = folio?.finalized
+    ? folio?.totalCharges
+    : folio?.payableCap;
+  const outstandingVal =
+    folio?.outstandingBalance == null ? null : Number(folio.outstandingBalance);
+  const overpaymentVal =
+    folio?.overpayment == null ? 0 : Number(folio.overpayment);
+  const isSettled =
+    folio?.available === true &&
+    outstandingVal === 0 &&
+    overpaymentVal === 0;
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || previewBusy || !isSettled) return;
     setBusy(true);
     setError("");
     try {
@@ -354,7 +501,34 @@ function CheckOutModal({ request, stay, onClose, onCheckedOut }) {
       onCheckedOut(data);
     } catch (submitError) {
       if (submitError?.status !== 401) {
-        setError(humanHotelError(submitError, t("checkout.error")));
+        if (submitError?.code === "STAY_NOT_SETTLED") {
+          setError(
+            t("checkout.errNotSettled", {
+              amount: formatMoney(
+                submitError?.details?.outstandingBalanceMinor != null
+                  ? submitError.details.outstandingBalanceMinor / 100
+                  : outstandingVal,
+                currency
+              ),
+            })
+          );
+          setPreviewNonce((n) => n + 1);
+        } else if (submitError?.code === "STAY_OVERPAID") {
+          setError(
+            t("checkout.errOverpaid", {
+              amount: formatMoney(
+                submitError?.details?.overpaymentMinor != null
+                  ? submitError.details.overpaymentMinor / 100
+                  : overpaymentVal,
+                currency
+              ),
+            })
+          );
+          setPreviewNonce((n) => n + 1);
+        } else {
+          setError(humanHotelError(submitError, t("checkout.error")));
+          if (submitError?.status === 409) setPreviewNonce((n) => n + 1);
+        }
       }
     } finally {
       setBusy(false);
@@ -374,7 +548,17 @@ function CheckOutModal({ request, stay, onClose, onCheckedOut }) {
           <button type="button" className={BTN_SECONDARY} onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </button>
-          <button type="submit" form="hotel-check-out" className={BTN_PRIMARY} disabled={busy}>
+          {folio && !isSettled && onOpenFolio ? (
+            <button type="button" className={BTN_SECONDARY} onClick={onOpenFolio} disabled={busy}>
+              {t("checkout.openFolio")}
+            </button>
+          ) : null}
+          <button
+            type="submit"
+            form="hotel-check-out"
+            className={BTN_PRIMARY}
+            disabled={busy || previewBusy || !isSettled}
+          >
             {busy ? <Spinner /> : <IconDoorExit className="h-4 w-4" aria-hidden="true" />}
             {busy ? t("checkout.busy") : t("checkout.submit")}
           </button>
@@ -389,6 +573,66 @@ function CheckOutModal({ request, stay, onClose, onCheckedOut }) {
       <Banner tone="warning" className="mb-3">
         {t("checkout.info")}
       </Banner>
+
+      <div className="mb-3 rounded-2xl border border-[#E2E8F0] p-3 space-y-2 dark:border-[#2A2B36]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+            {t("checkout.previewTitle")}
+          </span>
+          <button
+            type="button"
+            className="text-xs font-bold text-[#64748B] hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:text-white"
+            onClick={() => setPreviewNonce((n) => n + 1)}
+            disabled={previewBusy || busy}
+          >
+            {t("checkout.refreshPreview")}
+          </button>
+        </div>
+
+        {previewBusy ? (
+          <div className="flex items-center gap-2 py-2 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+            <Spinner />
+            {t("checkout.previewLoading")}
+          </div>
+        ) : !folio || !folio.available ? (
+          <Banner tone="error">{t("checkout.previewUnavailable")}</Banner>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <SummaryTile
+                label={folio.finalized ? t("folio.roomCharges") : t("folio.provisionalRoomCharges")}
+                value={formatMoney(previewRoomCharges, currency)}
+              />
+              <SummaryTile label={t("folio.roomServices")} value={formatMoney(folio.roomServicesTotal, currency)} />
+              <SummaryTile
+                label={folio.finalized ? t("folio.totalCharges") : t("folio.payableCap")}
+                value={formatMoney(previewPayable, currency)}
+              />
+              <SummaryTile label={t("folio.totalPaid")} value={formatMoney(folio.totalPaid, currency)} />
+              <SummaryTile label={t("folio.outstanding")} value={formatMoney(folio.outstandingBalance, currency)} />
+              {overpaymentVal > 0 ? (
+                <SummaryTile label={t("folio.overpayment")} value={formatMoney(folio.overpayment, currency)} />
+              ) : null}
+            </div>
+            {overpaymentVal > 0 ? (
+              <Banner tone="error">
+                {t("checkout.previewOverpaid", {
+                  amount: formatMoney(folio.overpayment, currency),
+                })}
+              </Banner>
+            ) : outstandingVal > 0 ? (
+              <Banner tone="warning">
+                {t("checkout.previewUnsettled", {
+                  amount: formatMoney(folio.outstandingBalance, currency),
+                })}
+              </Banner>
+            ) : (
+              <Banner tone="success">{t("checkout.previewReady")}</Banner>
+            )}
+          </>
+        )}
+      </div>
+
       <form id="hotel-check-out" onSubmit={handleSubmit}>
         <Field label={t("checkout.note")} htmlFor="check-out-note" hint={t("common.optional500")}>
           <textarea
@@ -421,6 +665,21 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
 
   const [voidTarget, setVoidTarget] = useState(null);
 
+  const [chargeCategory, setChargeCategory] = useState(
+    HOTEL_FOLIO_CHARGE_CATEGORIES[0]
+  );
+  const [chargeDescription, setChargeDescription] = useState("");
+  const [chargeQty, setChargeQty] = useState("1");
+  const [chargeUnit, setChargeUnit] = useState("item");
+  const [chargeUnitAmount, setChargeUnitAmount] = useState("");
+  const [chargeSettlementMode, setChargeSettlementMode] = useState("PAY_NOW");
+  const [chargePaymentMethod, setChargePaymentMethod] = useState(HOTEL_PAYMENT_METHODS[0]);
+  const [chargeDeferredReason, setChargeDeferredReason] = useState("");
+  const [chargeBusy, setChargeBusy] = useState(false);
+  const [chargeError, setChargeError] = useState("");
+  const chargeKeyRef = useRef("");
+  const [voidChargeTarget, setVoidChargeTarget] = useState(null);
+
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -447,13 +706,113 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
 
   const currency = folio?.currency || "ETB";
   const canRecord =
-    stay.status === "CHECKED_OUT" &&
     folio?.canRecordPayment === true &&
     Number(folio?.outstandingBalance) > 0;
   const payments = useMemo(
     () => (Array.isArray(folio?.payments) ? folio.payments : []),
     [folio]
   );
+  const charges = useMemo(
+    () => (Array.isArray(folio?.charges) ? folio.charges : []),
+    [folio]
+  );
+  const canPostCharge =
+    stay.status === "IN_HOUSE" && folio?.canPostCharge === true;
+
+  function resetChargeIdempotencyKey() {
+    chargeKeyRef.current = "";
+  }
+
+  async function handlePostCharge(event) {
+    event.preventDefault();
+    if (chargeBusy) return;
+    setChargeError("");
+
+    const desc = chargeDescription.trim();
+    if (!desc) {
+      setChargeError(t("folio.chargeErrDesc"));
+      return;
+    }
+    const qty = Number(chargeQty.trim());
+    if (!Number.isSafeInteger(qty) || qty < 1) {
+      setChargeError(t("folio.chargeErrQty"));
+      return;
+    }
+    const unitText = chargeUnit.trim();
+    if (!unitText) {
+      setChargeError(t("folio.chargeErrUnit"));
+      return;
+    }
+    const rawPrice = chargeUnitAmount.trim();
+    if (!/^(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/.test(rawPrice) || Number(rawPrice) <= 0) {
+      setChargeError(t("folio.chargeErrAmount"));
+      return;
+    }
+    const reason = chargeDeferredReason.trim();
+    if (chargeSettlementMode === "PAY_AT_CHECKOUT" && !reason) {
+      setChargeError(t("settlement.errReason"));
+      return;
+    }
+
+    if (!chargeKeyRef.current) {
+      chargeKeyRef.current = makeIdempotencyKey(`chg-${stay.id}`);
+    }
+    setChargeBusy(true);
+    try {
+      const payload = {
+        category: chargeCategory,
+        description: desc,
+        quantity: qty,
+        unit: unitText,
+        unitAmount: rawPrice,
+        settlementMode: chargeSettlementMode,
+        idempotencyKey: chargeKeyRef.current,
+      };
+      if (chargeSettlementMode === "PAY_NOW") {
+        payload.paymentMethod = chargePaymentMethod;
+      } else {
+        payload.deferredReason = reason;
+      }
+      const data = await request(
+        `/api/hotel/stays/${encodeURIComponent(stay.id)}/charges`,
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+      setChargeDescription("");
+      setChargeQty("1");
+      setChargeUnitAmount("");
+      setChargeDeferredReason("");
+      setChargeSettlementMode("PAY_NOW");
+      resetChargeIdempotencyKey();
+      setReloadToken((n) => n + 1);
+      notify?.({
+        tone: "success",
+        message: data?.replayed
+          ? t("folio.chargeReplayed")
+          : chargeSettlementMode === "PAY_NOW" && data?.payment
+            ? t("folio.chargePaidNow", {
+                number: data?.charge?.chargeNumber || "",
+              }).trim()
+            : t("folio.chargePosted", {
+                number: data?.charge?.chargeNumber || "",
+              }).trim(),
+      });
+      onChanged?.();
+    } catch (submitError) {
+      if (submitError?.status !== 401) {
+        setChargeError(humanHotelError(submitError, t("folio.chargeErrPost")));
+        if (submitError?.status === 0 || (submitError?.status || 0) >= 500) {
+          // retain key for ambiguous transport/server failure
+        } else {
+          resetChargeIdempotencyKey();
+        }
+      }
+    } finally {
+      setChargeBusy(false);
+    }
+  }
 
   function resetIdempotencyKey() {
     keyRef.current = "";
@@ -513,6 +872,9 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           // keep keyRef.current
         } else {
           resetIdempotencyKey();
+          if (submitError?.status === 409) {
+            setReloadToken((n) => n + 1);
+          }
         }
       }
     } finally {
@@ -529,7 +891,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
         arrival: formatEthiopianLocalDate(stay.arrivalLocalDate, lang),
         departure: formatEthiopianLocalDate(stay.departureLocalDate, lang),
       })}
-      onClose={voidTarget ? () => {} : onClose}
+      onClose={voidTarget || voidChargeTarget ? () => {} : onClose}
       wide
       footer={
         <button type="button" className={BTN_SECONDARY} onClick={onClose}>
@@ -555,9 +917,6 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={folio.settlementStatus} />
             <StatusBadge status={stay.status} />
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
-              {t("folio.chargeRule", { rule: folio.chargeRule || "—" })}
-            </span>
           </div>
 
           {!folio.available ? (
@@ -579,10 +938,20 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           ) : null}
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <SummaryTile label={t("folio.billableNights")} value={folio.billableNights ?? "—"} />
+            <SummaryTile
+              label={folio.finalized ? t("folio.billableNights") : t("folio.provisionalNights")}
+              value={(folio.finalized ? folio.billableNights : folio.provisionalBillableNights) ?? "—"}
+            />
             <SummaryTile label={t("folio.nightlyRate")} value={formatMoney(folio.nightlyRate, currency)} />
-            <SummaryTile label={t("folio.roomCharges")} value={formatMoney(folio.roomCharges, currency)} />
-            <SummaryTile label={t("folio.totalCharges")} value={formatMoney(folio.totalCharges, currency)} />
+            <SummaryTile
+              label={folio.finalized ? t("folio.roomCharges") : t("folio.provisionalRoomCharges")}
+              value={formatMoney(folio.finalized ? folio.roomCharges : folio.provisionalRoomCharges, currency)}
+            />
+            <SummaryTile label={t("folio.roomServices")} value={formatMoney(folio.roomServicesTotal, currency)} />
+            <SummaryTile
+              label={folio.finalized ? t("folio.totalCharges") : t("folio.payableCap")}
+              value={formatMoney(folio.finalized ? folio.totalCharges : folio.payableCap, currency)}
+            />
             <SummaryTile label={t("folio.totalPaid")} value={formatMoney(folio.totalPaid, currency)} />
             <SummaryTile label={t("folio.outstanding")} value={formatMoney(folio.outstandingBalance, currency)} />
             <SummaryTile
@@ -591,6 +960,227 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
             />
             <SummaryTile label={t("folio.paymentsCount")} value={folio.paymentCount == null ? "—" : String(folio.paymentCount)} />
           </div>
+
+          <section aria-labelledby="folio-charges-heading">
+            <h3 id="folio-charges-heading" className="text-sm font-extrabold text-[#1E293B] dark:text-white">
+              {t("folio.chargesHeading")}
+            </h3>
+            <div className="mt-2 overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="bg-[#F4F5F9] text-[10px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+                  <tr>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colCategory")}</th>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colDescription")}</th>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colQtyUnit")}</th>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colAmount")}</th>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("common.status")}</th>
+                    <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colPosted")}</th>
+                    <th scope="col" className="px-3 py-2 text-right font-extrabold">{t("folio.colAction")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+                  {charges.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-5 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                        {t("folio.noCharges")}
+                      </td>
+                    </tr>
+                  ) : (
+                    charges.map((charge) => (
+                      <tr key={charge.id} className={charge.status === "VOIDED" ? "opacity-60" : ""}>
+                        <td className="px-3 py-2 text-xs font-bold text-[#1E293B] dark:text-white">
+                          {humanizeStatus(charge.category)}
+                        </td>
+                        <td className="px-3 py-2 font-medium">
+                          <div>{charge.description}</div>
+                          {charge.status === "VOIDED" && charge.voidReason ? (
+                            <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              {charge.voidReason}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="px-3 py-2 text-xs font-medium">
+                          {charge.quantity} {charge.unit}
+                        </td>
+                        <td className="px-3 py-2 font-semibold">
+                          {formatMoney(charge.amount, charge.currency || currency)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <StatusBadge status={charge.status} />
+                        </td>
+                        <td className="px-3 py-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          {formatDateTime(charge.postedAt)}
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          {charge.status === "POSTED" && folio.canVoidCharge ? (
+                            <button
+                              type="button"
+                              className={BTN_DANGER}
+                              onClick={() => setVoidChargeTarget(charge)}
+                            >
+                              {t("folio.chargeVoid")}
+                            </button>
+                          ) : (
+                            <span className="text-[11px] font-medium text-[#94A3B8]">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {canPostCharge ? (
+              <form onSubmit={handlePostCharge} className="mt-3 rounded-2xl border border-[#E2E8F0] p-3 space-y-3 dark:border-[#2A2B36]" noValidate>
+                <p className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+                  {t("folio.addCharge")}
+                </p>
+                {chargeError ? (
+                  <Banner tone="error" onDismiss={() => setChargeError("")}>
+                    {chargeError}
+                  </Banner>
+                ) : null}
+                <div className="grid gap-2 sm:grid-cols-5">
+                  <Field label={t("folio.chargeCategory")} htmlFor="charge-category" required>
+                    <select
+                      id="charge-category"
+                      className={INPUT}
+                      value={chargeCategory}
+                      onChange={(e) => {
+                        setChargeCategory(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      disabled={chargeBusy}
+                    >
+                      {HOTEL_FOLIO_CHARGE_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {humanizeStatus(cat)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t("folio.chargeDescription")} htmlFor="charge-description" required className="sm:col-span-2">
+                    <input
+                      id="charge-description"
+                      type="text"
+                      className={INPUT}
+                      value={chargeDescription}
+                      onChange={(e) => {
+                        setChargeDescription(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      maxLength={200}
+                      disabled={chargeBusy}
+                    />
+                  </Field>
+                  <Field label={t("folio.chargeQty")} htmlFor="charge-qty" required>
+                    <input
+                      id="charge-qty"
+                      type="number"
+                      min={1}
+                      step={1}
+                      className={INPUT}
+                      value={chargeQty}
+                      onChange={(e) => {
+                        setChargeQty(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      disabled={chargeBusy}
+                    />
+                  </Field>
+                  <Field label={t("folio.chargeUnit")} htmlFor="charge-unit" required>
+                    <input
+                      id="charge-unit"
+                      type="text"
+                      className={INPUT}
+                      value={chargeUnit}
+                      onChange={(e) => {
+                        setChargeUnit(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      maxLength={30}
+                      disabled={chargeBusy}
+                    />
+                  </Field>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <Field label={t("folio.chargeUnitAmount", { currency })} htmlFor="charge-unit-amount" required>
+                    <input
+                      id="charge-unit-amount"
+                      type="text"
+                      inputMode="decimal"
+                      className={INPUT}
+                      value={chargeUnitAmount}
+                      onChange={(e) => {
+                        setChargeUnitAmount(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      placeholder="0.00"
+                      disabled={chargeBusy}
+                    />
+                  </Field>
+                  <Field label={t("settlement.modeLabel")} htmlFor="charge-settlement-mode" required>
+                    <select
+                      id="charge-settlement-mode"
+                      className={INPUT}
+                      value={chargeSettlementMode}
+                      onChange={(e) => {
+                        setChargeSettlementMode(e.target.value);
+                        resetChargeIdempotencyKey();
+                      }}
+                      disabled={chargeBusy}
+                    >
+                      <option value="PAY_NOW">{t("settlement.payNow")}</option>
+                      <option value="PAY_AT_CHECKOUT">{t("settlement.payAtCheckout")}</option>
+                    </select>
+                  </Field>
+                  {chargeSettlementMode === "PAY_NOW" ? (
+                    <Field label={t("settlement.paymentMethod")} htmlFor="charge-payment-method" required>
+                      <select
+                        id="charge-payment-method"
+                        className={INPUT}
+                        value={chargePaymentMethod}
+                        onChange={(e) => {
+                          setChargePaymentMethod(e.target.value);
+                          resetChargeIdempotencyKey();
+                        }}
+                        disabled={chargeBusy}
+                      >
+                        {HOTEL_PAYMENT_METHODS.map((pm) => (
+                          <option key={pm} value={pm}>
+                            {t(`method.${pm}`, undefined, humanizeStatus(pm))}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  ) : (
+                    <Field label={t("settlement.deferredReason")} htmlFor="charge-deferred-reason" required>
+                      <input
+                        id="charge-deferred-reason"
+                        type="text"
+                        className={INPUT}
+                        value={chargeDeferredReason}
+                        onChange={(e) => {
+                          setChargeDeferredReason(e.target.value);
+                          resetChargeIdempotencyKey();
+                        }}
+                        placeholder={t("settlement.deferredReasonPlaceholder")}
+                        maxLength={300}
+                        disabled={chargeBusy}
+                      />
+                    </Field>
+                  )}
+                </div>
+                <div className="flex justify-end">
+                  <button type="submit" className={BTN_PRIMARY} disabled={chargeBusy}>
+                    {chargeBusy ? <Spinner /> : null}
+                    {chargeBusy ? t("folio.chargePosting") : t("folio.chargePost")}
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </section>
 
           <section aria-labelledby="folio-payments-heading">
             <h3 id="folio-payments-heading" className="text-sm font-extrabold text-[#1E293B] dark:text-white">
@@ -630,19 +1220,19 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                             : "—"}
                         </td>
                         <td className="px-3 py-2">
-                          <StatusBadge status={payment.status} />
+                          <StatusBadge status={payment.reversed ? "REFUNDED" : payment.status} />
                         </td>
                         <td className="px-3 py-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                           {formatDateTime(payment.recordedAt)}
                         </td>
                         <td className="px-3 py-2 text-right">
-                          {payment.status === "RECORDED" && folio.canVoidPayment ? (
+                          {payment.status === "RECORDED" && !payment.reversed && folio.canVoidPayment ? (
                             <button
                               type="button"
                               className={BTN_DANGER}
                               onClick={() => setVoidTarget(payment)}
                             >
-                              {t("folio.void")}
+                              {t("folio.refund")}
                             </button>
                           ) : (
                             <span className="text-[11px] font-medium text-[#94A3B8]">—</span>
@@ -662,11 +1252,9 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
             </h3>
             {!canRecord ? (
               <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                {stay.status !== "CHECKED_OUT"
-                  ? t("folio.recordDisabledNotCheckedOut")
-                  : folio.available === false
-                    ? t("folio.recordDisabledUnavailable")
-                    : t("folio.recordDisabledSettled")}
+                {folio.available === false
+                  ? t("folio.recordDisabledUnavailable")
+                  : t("folio.recordDisabledSettled")}
               </p>
             ) : (
               <form onSubmit={handleRecordPayment} className="mt-3 space-y-3" noValidate>
@@ -748,6 +1336,25 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           }}
         />
       ) : null}
+
+      {voidChargeTarget ? (
+        <VoidChargeModal
+          request={request}
+          charge={voidChargeTarget}
+          onClose={() => setVoidChargeTarget(null)}
+          onVoided={(data) => {
+            setVoidChargeTarget(null);
+            setReloadToken((n) => n + 1);
+            notify?.({
+              tone: "success",
+              message: data?.replayed
+                ? t("folio.chargeVoidReplayed")
+                : t("folio.chargeVoided"),
+            });
+            onChanged?.();
+          }}
+        />
+      ) : null}
     </Modal>
   );
 }
@@ -766,18 +1373,37 @@ function SummaryTile({ label, value }) {
 function VoidPaymentModal({ request, payment, onClose, onVoided }) {
   const { t } = useHotelI18n();
   const [reason, setReason] = useState("");
+  const [refundReference, setRefundReference] = useState("");
+  const [refundDetails, setRefundDetails] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [idempotencyKey] = useState(() => makeIdempotencyKey(`refund-${payment.id}`));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (busy) return;
+    if (!confirmed) {
+      setError(t("void.confirmHint"));
+      return;
+    }
+    if (!reason.trim() || !refundReference.trim()) {
+      setError(t("void.reasonHint"));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const data = await request(`/api/hotel/payments/${encodeURIComponent(payment.id)}/void`, {
+      const data = await request(`/api/hotel/payments/${encodeURIComponent(payment.id)}/refund`, {
         method: "POST",
-        body: { reason: reason.trim() },
+        body: {
+          refundConfirmed: true,
+          paymentReference: payment.paymentNumber || payment.id,
+          refundReference: refundReference.trim(),
+          refundDetails: refundDetails.trim(),
+          reason: reason.trim(),
+          idempotencyKey,
+        },
       });
       onVoided(data);
     } catch (submitError) {
@@ -816,11 +1442,15 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
           {error}
         </Banner>
       ) : null}
-      <form id="hotel-void-payment" onSubmit={handleSubmit}>
+      <form id="hotel-void-payment" onSubmit={handleSubmit} className="space-y-3">
+        <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+          {t("void.paymentReference")}: {payment.paymentNumber || payment.id}
+        </p>
         <Field
           label={t("void.reason")}
           htmlFor="void-reason"
           hint={t("void.reasonHint")}
+          required
         >
           <textarea
             id="void-reason"
@@ -832,6 +1462,369 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
             maxLength={500}
           />
         </Field>
+        <Field
+          label={t("void.reference")}
+          htmlFor="void-refund-reference"
+          hint={t("void.referenceHint")}
+          required
+        >
+          <input
+            id="void-refund-reference"
+            type="text"
+            className={INPUT}
+            value={refundReference}
+            onChange={(event) => setRefundReference(event.target.value)}
+            disabled={busy}
+            maxLength={128}
+          />
+        </Field>
+        <Field
+          label={t("void.details")}
+          htmlFor="void-refund-details"
+          hint={t("void.detailsHint")}
+        >
+          <textarea
+            id="void-refund-details"
+            rows={2}
+            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            value={refundDetails}
+            onChange={(event) => setRefundDetails(event.target.value)}
+            disabled={busy}
+            maxLength={500}
+          />
+        </Field>
+        <label className="flex items-start gap-2 text-[11px] font-semibold text-[#334155] dark:text-[#CBD5E1]">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
+            disabled={busy}
+          />
+          <span>
+            {t("void.confirm")}
+            <span className="mt-0.5 block font-medium text-[#64748B] dark:text-[#94A3B8]">
+              {t("void.confirmHint")}
+            </span>
+          </span>
+        </label>
+      </form>
+    </Modal>
+  );
+}
+
+function VoidChargeModal({ request, charge, onClose, onVoided }) {
+  const { t } = useHotelI18n();
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const trimmed = reason.trim();
+    if (!trimmed) {
+      setError(t("folio.chargeVoidReasonRequired"));
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const data = await request(
+        `/api/hotel/charges/${encodeURIComponent(charge.id)}/void`,
+        {
+          method: "POST",
+          body: { reason: trimmed },
+        }
+      );
+      onVoided(data);
+    } catch (submitError) {
+      if (submitError?.status !== 401) {
+        setError(humanHotelError(submitError, t("folio.chargeVoidError")));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={t("folio.chargeVoidTitle", { number: charge.chargeNumber || "" })}
+      description={t("folio.chargeVoidDescription", {
+        amount: formatMoney(charge.amount, charge.currency || "ETB"),
+        description: charge.description || "—",
+      })}
+      onClose={busy ? () => {} : onClose}
+      footer={
+        <>
+          <button type="button" className={BTN_SECONDARY} onClick={onClose} disabled={busy}>
+            {t("void.keep")}
+          </button>
+          <button
+            type="submit"
+            form="hotel-void-charge"
+            className={BTN_DANGER}
+            disabled={busy || !reason.trim()}
+          >
+            {busy ? <Spinner /> : null}
+            {busy ? t("void.busy") : t("folio.chargeVoid")}
+          </button>
+        </>
+      }
+    >
+      {error ? (
+        <Banner tone="error" className="mb-3" onDismiss={() => setError("")}>
+          {error}
+        </Banner>
+      ) : null}
+      <form id="hotel-void-charge" onSubmit={handleSubmit}>
+        <Field label={t("void.reason")} htmlFor="void-charge-reason" required>
+          <textarea
+            id="void-charge-reason"
+            rows={3}
+            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            disabled={busy}
+            maxLength={500}
+            required
+          />
+        </Field>
+      </form>
+    </Modal>
+  );
+}
+
+function ExtendStayModal({ request, stay, onClose, onExtended }) {
+  const { lang, t } = useHotelI18n();
+  const currentDepartureYmd = stay.departureLocalDate || "";
+  const defaultNewYmd = useMemo(() => {
+    try {
+      if (!currentDepartureYmd) return "";
+      const next = addHotelLocalDays(parseHotelLocalDate(currentDepartureYmd), 1);
+      return formatHotelLocalDate(next);
+    } catch {
+      return "";
+    }
+  }, [currentDepartureYmd]);
+
+  const [newDepartureDate, setNewDepartureDate] = useState(defaultNewYmd);
+  const [settlementMode, setSettlementMode] = useState("PAY_NOW");
+  const [paymentMethod, setPaymentMethod] = useState(HOTEL_PAYMENT_METHODS[0]);
+  const [deferredReason, setDeferredReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const keyRef = useRef("");
+
+  const additionalNights = useMemo(() => {
+    try {
+      if (!currentDepartureYmd || !newDepartureDate) return 0;
+      if (newDepartureDate <= currentDepartureYmd) return 0;
+      return getHotelStayNights(
+        parseHotelLocalDate(currentDepartureYmd),
+        parseHotelLocalDate(newDepartureDate)
+      );
+    } catch {
+      return 0;
+    }
+  }, [currentDepartureYmd, newDepartureDate]);
+
+  const nightlyRate = Number(stay.nightlyRate ?? 0);
+  const additionalAmount = additionalNights > 0 ? additionalNights * nightlyRate : 0;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+
+    if (!newDepartureDate) {
+      setError(t("extend.errDate"));
+      return;
+    }
+    if (currentDepartureYmd && newDepartureDate <= currentDepartureYmd) {
+      setError(t("extend.errDateAfter"));
+      return;
+    }
+    const reason = deferredReason.trim();
+    if (settlementMode === "PAY_AT_CHECKOUT" && !reason) {
+      setError(t("settlement.errReason"));
+      return;
+    }
+
+    if (!keyRef.current) {
+      keyRef.current = makeIdempotencyKey(`ext-${stay.id}`);
+    }
+    setBusy(true);
+    try {
+      const body = {
+        departureDate: newDepartureDate,
+        settlementMode,
+        idempotencyKey: keyRef.current,
+      };
+      if (settlementMode === "PAY_NOW") {
+        body.paymentMethod = paymentMethod;
+      } else {
+        body.deferredReason = reason;
+      }
+      const data = await request(
+        `/api/hotel/stays/${encodeURIComponent(stay.id)}/extend`,
+        {
+          method: "POST",
+          body,
+        }
+      );
+      keyRef.current = "";
+      onExtended(data);
+    } catch (submitError) {
+      if (submitError?.status !== 401) {
+        setError(humanHotelError(submitError, t("extend.errSubmit")));
+        if (submitError?.status === 0 || (submitError?.status || 0) >= 500) {
+          // retain key for ambiguous transport/server failure
+        } else {
+          keyRef.current = "";
+        }
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={t("extend.title", { number: stay.reservationNumber })}
+      description={t("extend.description", {
+        room: stay.roomSnapshot?.roomNumber || "—",
+        guest: stay.guestSnapshot?.fullName || "—",
+        departure: formatEthiopianLocalDate(currentDepartureYmd, lang) || "—",
+      })}
+      onClose={busy ? () => {} : onClose}
+      footer={
+        <>
+          <button type="button" className={BTN_SECONDARY} onClick={onClose} disabled={busy}>
+            {t("common.cancel")}
+          </button>
+          <button
+            type="submit"
+            form="hotel-extend-stay"
+            className={BTN_PRIMARY}
+            disabled={busy || additionalNights <= 0}
+          >
+            {busy ? <Spinner /> : <IconCalendarEvent className="h-4 w-4" aria-hidden="true" />}
+            {busy ? t("extend.busy") : t("extend.submit")}
+          </button>
+        </>
+      }
+    >
+      {error ? (
+        <Banner tone="error" className="mb-3" onDismiss={() => setError("")}>
+          {error}
+        </Banner>
+      ) : null}
+
+      <form id="hotel-extend-stay" onSubmit={handleSubmit} className="space-y-3" noValidate>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t("extend.currentDeparture")} htmlFor="extend-current-departure">
+            <div
+              id="extend-current-departure"
+              className="flex h-9 items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm font-semibold text-[#64748B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-[#94A3B8]"
+            >
+              {formatEthiopianLocalDate(currentDepartureYmd, lang) || "—"}
+            </div>
+          </Field>
+          <Field label={t("extend.newDeparture")} htmlFor="extend-new-departure" required>
+            <EthiopianDatePicker
+              id="extend-new-departure"
+              value={newDepartureDate}
+              onChange={(ymd) => {
+                setNewDepartureDate(ymd);
+                keyRef.current = "";
+              }}
+              disabled={busy}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-xs dark:bg-[#252631]">
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+              {t("extend.additionalNights")}
+            </p>
+            <p className="mt-0.5 font-black text-[#1E293B] dark:text-white">
+              {additionalNights}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+              {t("extend.nightlyRate")}
+            </p>
+            <p className="mt-0.5 font-bold tabular-nums text-[#1E293B] dark:text-white">
+              {formatMoney(nightlyRate)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+              {t("extend.additionalAmount")}
+            </p>
+            <p className="mt-0.5 font-black tabular-nums text-[#1E293B] dark:text-white">
+              {formatMoney(additionalAmount)}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t("settlement.modeLabel")} htmlFor="extend-settlement-mode" required>
+            <select
+              id="extend-settlement-mode"
+              className={INPUT}
+              value={settlementMode}
+              onChange={(e) => {
+                setSettlementMode(e.target.value);
+                keyRef.current = "";
+              }}
+              disabled={busy}
+            >
+              <option value="PAY_NOW">{t("settlement.payNow")}</option>
+              <option value="PAY_AT_CHECKOUT">{t("settlement.payAtCheckout")}</option>
+            </select>
+          </Field>
+
+          {settlementMode === "PAY_NOW" ? (
+            <Field label={t("settlement.paymentMethod")} htmlFor="extend-payment-method" required>
+              <select
+                id="extend-payment-method"
+                className={INPUT}
+                value={paymentMethod}
+                onChange={(e) => {
+                  setPaymentMethod(e.target.value);
+                  keyRef.current = "";
+                }}
+                disabled={busy}
+              >
+                {HOTEL_PAYMENT_METHODS.map((pm) => (
+                  <option key={pm} value={pm}>
+                    {t(`method.${pm}`, undefined, humanizeStatus(pm))}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <Field label={t("settlement.deferredReason")} htmlFor="extend-deferred-reason" required>
+              <input
+                id="extend-deferred-reason"
+                type="text"
+                className={INPUT}
+                value={deferredReason}
+                onChange={(e) => {
+                  setDeferredReason(e.target.value);
+                  keyRef.current = "";
+                }}
+                placeholder={t("settlement.deferredReasonPlaceholder")}
+                maxLength={300}
+                disabled={busy}
+              />
+            </Field>
+          )}
+        </div>
       </form>
     </Modal>
   );

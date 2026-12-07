@@ -54,7 +54,7 @@ import {
 import {
   getStayFolio,
   recordStayPayment,
-  voidHotelPayment,
+  reverseHotelPayment,
 } from "../lib/hotel/services/payments.js";
 import {
   assertNoCachedHotelConnection,
@@ -224,7 +224,7 @@ async function createReservationFixture({
   return reservation;
 }
 
-async function createCheckedOutStay(kind, baseNightlyRate = 500) {
+async function createInHouseStay(kind, baseNightlyRate = 500) {
   const roomType = await createRoomTypeFixture(kind, baseNightlyRate);
   const room = await createRoomFixture(kind, roomType.id);
   const guest = await createGuestFixture(kind);
@@ -244,16 +244,10 @@ async function createCheckedOutStay(kind, baseNightlyRate = 500) {
     actor: receptionist.actor,
     now,
   });
-  const checkedOut = await checkOutStay({
-    connection,
-    id: checkedIn.stay.id,
-    input: { note: fixtures.note("CHECKOUT") },
-    actor: receptionist.actor,
-    now: now + 60_000,
-  });
   const { folio } = await getStayFolio({
     connection,
     stayId: checkedIn.stay.id,
+    now,
   });
 
   return {
@@ -261,8 +255,45 @@ async function createCheckedOutStay(kind, baseNightlyRate = 500) {
     room,
     guest,
     reservation,
-    stay: checkedOut.stay,
+    stay: checkedIn.stay,
     checkedIn,
+    folio,
+    now,
+  };
+}
+
+async function createCheckedOutStay(kind, baseNightlyRate = 500) {
+  const inHouse = await createInHouseStay(kind, baseNightlyRate);
+  await recordStayPayment({
+    connection,
+    stayId: inHouse.stay.id,
+    input: {
+      amount: inHouse.folio.outstandingBalance,
+      method: "CASH",
+      idempotencyKey: fixtures.idempotencyKey(`${kind}-SETTLE`, nextFixtureIndex()),
+    },
+    actor: receptionist.actor,
+    now: inHouse.now + 30_000,
+  });
+  const checkedOut = await checkOutStay({
+    connection,
+    id: inHouse.stay.id,
+    input: { note: fixtures.note("CHECKOUT") },
+    actor: receptionist.actor,
+    now: inHouse.now + 60_000,
+  });
+  const { folio } = await getStayFolio({
+    connection,
+    stayId: inHouse.stay.id,
+  });
+
+  return {
+    roomType: inHouse.roomType,
+    room: inHouse.room,
+    guest: inHouse.guest,
+    reservation: inHouse.reservation,
+    stay: checkedOut.stay,
+    checkedIn: inHouse.checkedIn,
     checkedOut,
     folio,
   };
@@ -628,6 +659,27 @@ describe(
         assert.equal(repaired.roomStatus, "OCCUPIED");
 
         const checkOutNow = now + 60_000;
+        const { folio: preCheckoutFolio } = await getStayFolio({
+          connection,
+          stayId: checkedIn.stay.id,
+          now: checkOutNow,
+        });
+        if (preCheckoutFolio.outstandingBalanceMinor > 0) {
+          await recordStayPayment({
+            connection,
+            stayId: checkedIn.stay.id,
+            input: {
+              amount: preCheckoutFolio.outstandingBalance,
+              method: "CASH",
+              idempotencyKey: fixtures.idempotencyKey(
+                "RECOVER-SETTLE",
+                nextFixtureIndex()
+              ),
+            },
+            actor: receptionist.actor,
+            now: checkOutNow - 1_000,
+          });
+        }
         const checkedOut = await checkOutStay({
           connection,
           id: checkedIn.stay.id,
@@ -682,9 +734,9 @@ describe(
     integrationTest(
       "records and replays payments with folio recalculation",
       async () => {
-        const context = await createCheckedOutStay("PAY", 600);
+        const context = await createInHouseStay("PAY", 600);
         assert.equal(context.folio.available, true);
-        assert.equal(context.folio.finalized, true);
+        assert.equal(context.folio.finalized, false);
         assert.equal(
           context.folio.outstandingBalanceMinor,
           context.folio.totalChargesMinor
@@ -744,7 +796,7 @@ describe(
     integrationTest(
       "serializes concurrent payments and rejects overpayment",
       async () => {
-        const context = await createCheckedOutStay("PAYC", 700);
+        const context = await createInHouseStay("PAYC", 700);
         const amount = context.folio.outstandingBalance;
         const keyA = fixtures.idempotencyKey("PAYCA", nextFixtureIndex());
         const keyB = fixtures.idempotencyKey("PAYCB", nextFixtureIndex());
@@ -803,9 +855,9 @@ describe(
     );
 
     integrationTest(
-      "voids payments non-destructively and recalculates the folio",
+      "refunds payments append-only and recalculates the folio",
       async () => {
-        const context = await createCheckedOutStay("VOID", 800);
+        const context = await createInHouseStay("VOID", 800);
         const amount = context.folio.outstandingBalance;
         const idempotencyKey = fixtures.idempotencyKey(
           "VOID",
@@ -819,28 +871,38 @@ describe(
           actor: receptionist.actor,
         });
 
-        const voided = await voidHotelPayment({
+        const refundInput = {
+          refundConfirmed: true,
+          paymentReference: recorded.payment.paymentNumber,
+          reason: fixtures.note("VOID"),
+          refundReference: fixtures.idempotencyKey("REFUND", nextFixtureIndex()),
+          refundDetails: "Integration refund",
+          idempotencyKey: fixtures.idempotencyKey("REFUNDKEY", nextFixtureIndex()),
+        };
+        const voided = await reverseHotelPayment({
           connection,
           paymentId: recorded.payment.id,
-          input: { reason: fixtures.note("VOID") },
+          input: refundInput,
           actor: manager.actor,
         });
         assert.equal(voided.changed, true);
-        assert.equal(voided.payment.status, "VOIDED");
+        assert.equal(voided.payment.status, "RECORDED");
+        assert.equal(voided.reversal.paymentId, recorded.payment.id);
         assert.equal(
           voided.folio.outstandingBalanceMinor,
           context.folio.totalChargesMinor
         );
 
-        const replay = await voidHotelPayment({
+        const replay = await reverseHotelPayment({
           connection,
           paymentId: recorded.payment.id,
-          input: { reason: fixtures.note("VOID-REPLAY") },
+          input: refundInput,
           actor: manager.actor,
         });
         assert.equal(replay.changed, false);
         assert.equal(replay.replayed, true);
-        assert.equal(replay.payment.status, "VOIDED");
+        assert.equal(replay.payment.status, "RECORDED");
+        assert.equal(replay.reversal.id, voided.reversal.id);
 
         const replacement = await recordStayPayment({
           connection,

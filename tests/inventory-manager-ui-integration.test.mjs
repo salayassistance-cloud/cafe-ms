@@ -283,9 +283,8 @@ describe('Inventory Manager UI Integration — Stock Policy A Shortage Blocking'
 describe('Inventory Manager UI Integration — UI Component Integrity', () => {
   const uiSource = src('app/components/InventoryUI.jsx');
 
-  test('InventoryUI includes the six active navigation tabs (no Approvals tab)', () => {
+  test('InventoryUI includes the five active navigation tabs (no Approvals or standalone Extras tab)', () => {
     assert.ok(uiSource.includes("{ key: 'stock', label: 'Stock' }"), 'has stock tab');
-    assert.ok(uiSource.includes("{ key: 'extras', label: 'Extra Items' }"), 'has Extra Items tab');
     assert.ok(uiSource.includes("{ key: 'movements', label: 'Movements' }"), 'has movements tab');
     assert.ok(uiSource.includes("{ key: 'suppliers', label: 'Suppliers' }"), 'has suppliers tab');
     assert.ok(uiSource.includes("{ key: 'recipes', label: 'Recipes' }"), 'has recipes tab');
@@ -293,21 +292,20 @@ describe('Inventory Manager UI Integration — UI Component Integrity', () => {
     assert.equal(uiSource.includes("{ key: 'approvals'"), false, 'approvals tab removed');
   });
 
-  test('InventoryUI separates the four physical stock areas', () => {
+  test('InventoryUI separates the four physical stock areas and integrates Sellable Extras', () => {
     assert.ok(uiSource.includes('STOCK_GROUP_FILTERS'), 'renders stock area filter chips');
-    assert.ok(uiSource.includes("activeTab === 'extras'"), 'renders the Extra Items tab explicitly');
+    assert.ok(uiSource.includes('Sellable Extras'), 'renders Sellable Extras inside Stock workspace');
     assert.ok(uiSource.includes('stockGroupFilter'), 'filters the stock table by stock group');
     assert.ok(uiSource.includes('stockGroupLabel(row.stockGroup)'), 'shows each row stock area');
     assert.ok(uiSource.includes('name="stockGroup"') || uiSource.includes('stockGroup: e.target.value'), 'edits stockGroup on stock items');
   });
 
-  test('InventoryUI Extra Items CRUD is manager-facing and price-aware', () => {
+  test('InventoryUI Extra Items designation is manager-facing and cost-blind', () => {
     assert.ok(uiSource.includes('/api/extra-items'), 'loads manager Extra Items');
-    assert.ok(uiSource.includes('handleAddExtra'), 'creates Extra Items');
-    assert.ok(uiSource.includes('handleEditExtra'), 'edits Extra Items');
-    assert.ok(uiSource.includes('handleDeleteExtra'), 'deletes Extra Items');
-    assert.ok(uiSource.includes('invSellingPrice'), 'separates selling price from stock cost');
-    assert.ok(uiSource.includes('invLinkedStock'), 'shows the linked canonical stock item');
+    assert.ok(uiSource.includes('handleAddExtra'), 'creates Extra designations');
+    assert.ok(uiSource.includes('handleEditExtra'), 'edits Extra designations');
+    assert.ok(uiSource.includes('handleDeleteExtra'), 'deletes Extra designations');
+    assert.ok(uiSource.includes('availableExtraDesignationCandidates'), 'selects eligible canonical stock items');
   });
 
   test('InventoryUI renders dedicated Movements and Audit views for activeTab === "movements"', () => {
@@ -365,15 +363,17 @@ describe('Inventory Manager UI Integration — UI Component Integrity', () => {
     );
   });
 
-  test('InventoryUI uses controlled unit selects at all five write points', () => {
+  test('InventoryUI uses controlled unit selects at catalog write points', () => {
+    // Following Stage 6 UX separation, Receive moved to dedicated Stores workspace (/manager/stores).
+    // Catalog write points are: add item, edit item, create recipe, edit recipe.
     const controls = (uiSource.match(/<UnitSelect\b/g) || []).length;
-    assert.equal(controls, 5, 'receive, add item, edit item, create recipe, edit recipe');
+    assert.ok(controls >= 4, 'add item, edit item, create recipe, edit recipe, direct stock');
     assert.ok(uiSource.includes('INVENTORY_UNIT_OPTIONS.map'), 'options come from the shared vocabulary');
     assert.ok(uiSource.includes("from '@/lib/inventoryUnitGuard'"), 'uses the authoritative unit guard');
     assert.ok(uiSource.includes('isValidInventoryUnit'), 'client-side validation is supplementary');
     assert.ok(uiSource.includes('legacy / invalid'), 'unsupported stored units are visibly flagged');
     assert.equal(
-      /<input[^>]*value=\{(?:addForm|editForm|receiveForm)\.unit\}/.test(uiSource),
+      /<input[^>]*value=\{(?:addForm|editForm)\.unit\}/.test(uiSource),
       false,
       'no free-text item unit inputs remain'
     );

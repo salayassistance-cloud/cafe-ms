@@ -54,7 +54,7 @@ describe('Policy 1: sufficient stock proceeds, shortages block', () => {
   });
 
   test('an insufficient reservation is a blocking INSUFFICIENT_STOCK state', () => {
-    assert.ok(reservationService.includes('nextStatus = "INSUFFICIENT_STOCK"'));
+    assert.ok(reservationService.includes('const nextStatus = finalUnresolved ? "INSUFFICIENT_STOCK" : plan.status;'));
     const prep = reservationService.slice(
       reservationService.indexOf('export async function assertOrderInventoryReady'),
       reservationService.indexOf('export async function assertOrderInventoryPayable')
@@ -103,9 +103,11 @@ describe('Policy 1: sufficient stock proceeds, shortages block', () => {
   });
 
   test('negative stock is never written', () => {
-    assert.ok(reservationService.includes('currentStock: { $gte: consumeQty }'));
-    assert.ok(reservationService.includes('reservedStock: { $gte: consumeQty }'));
-    assert.ok(reservationService.includes('{ $inc: { currentStock: -consumeQty, reservedStock: -consumeQty } }'));
+    const balanceWriter = src('lib/inventoryBalanceWriter.js');
+    assert.ok(balanceWriter.includes('currentStock: { $gte: qty }'));
+    assert.ok(balanceWriter.includes('reservedStock: { $gte: qty }'));
+    assert.ok(balanceWriter.includes('currentStock: -qty'));
+    assert.ok(balanceWriter.includes('reservedStock: -qty'));
     assert.equal(reservationService.includes('$inc: { currentStock: -qty }'), false);
   });
 });
@@ -189,8 +191,8 @@ describe('Policy 3: Stock Deduction and Payment Lifecycle', () => {
 
   test('StockMovement enforces idempotency key to prevent duplicate ledger entries', () => {
     assert.ok(
-      reservationService.includes('idempotencyKey: `sale:${String(orderId)}:${invId}`'),
-      'uses compound sale idempotency key'
+      reservationService.includes('buildSaleDeductionIdempotencyKey('),
+      'uses compound station-aware sale idempotency key'
     );
     assert.ok(
       movementModel.includes('idempotencyKey: 1') && movementModel.includes('unique: true'),

@@ -144,17 +144,29 @@ describe("Hotel language infrastructure", () => {
     assert.ok(!topBarSource.includes("ThemeProvider"), "no second theme system");
   });
 
-  test("every Hotel page shell renders the shared top bar", () => {
-    for (const relativePath of shells) {
-      const source = read(relativePath);
-      assert.match(
-        source,
-        /import HotelTopBar from "\.\/HotelTopBar"/,
-        `${relativePath} must import the shared bar`
-      );
-      assert.match(source, /<HotelTopBar/, `${relativePath} must render the bar`);
-      assert.match(source, /lang=\{lang\}/, `${relativePath} must follow the language`);
-    }
+  test("Hotel shells render their intended navigation bars, skip links, and language propagation", () => {
+    const receptionSource = read("app/components/hotel/ReceptionUI.jsx");
+    assert.match(
+      receptionSource,
+      /import HotelTopBar from "\.\/HotelTopBar"/,
+      "ReceptionUI.jsx must import HotelTopBar"
+    );
+    assert.match(receptionSource, /<HotelTopBar/, "ReceptionUI.jsx must render HotelTopBar");
+    assert.match(receptionSource, /lang=\{lang\}/);
+
+    const roomsSource = read("app/components/hotel/RoomsUI.jsx");
+    assert.match(roomsSource, /import ManagerSidebar from "@\/app\/components\/ManagerSidebar"/);
+    assert.match(roomsSource, /<ManagerTopControls \/>/);
+    assert.match(roomsSource, /href="#rooms-main"/);
+    assert.match(roomsSource, /t\("rooms\.skip"\)/);
+    assert.match(roomsSource, /lang=\{lang\}/);
+
+    const reportsSource = read("app/components/hotel/RoomReportsUI.jsx");
+    assert.match(reportsSource, /import ManagerSidebar from "@\/app\/components\/ManagerSidebar"/);
+    assert.match(reportsSource, /<ManagerTopControls \/>/);
+    assert.match(reportsSource, /href="#room-reports-main"/);
+    assert.match(reportsSource, /t\("reports\.skip"\)/);
+    assert.match(reportsSource, /lang=\{lang\}/);
   });
 });
 

@@ -2,6 +2,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { getExtraItemModel } from "@/lib/models/ExtraItem";
 import { getInventoryItemModel } from "@/lib/models/InventoryItem";
 import {
+  assertExtraItemSourceEligible,
+  ExtraItemError,
   listExtraItems,
   serializeExtraItem,
   validateExtraItemPayload,
@@ -61,17 +63,30 @@ async function postHandler(request) {
   try {
     const InventoryItem = getInventoryItemModel(conn);
     const inventoryItem = await InventoryItem.findById(validated.data.inventoryItemId)
-      .select("_id name unit stockGroup")
+      .select("_id name unit stockGroup isDeleted isActive")
       .lean();
-    if (!inventoryItem) return fail("Linked inventory item not found", 404);
+    assertExtraItemSourceEligible(inventoryItem);
 
     const ExtraItem = getExtraItemModel(conn);
+    const duplicate = await ExtraItem.findOne({ inventoryItemId: inventoryItem._id })
+      .select("_id")
+      .lean();
+    if (duplicate) {
+      return fail(
+        "An Extra designation already exists for this InventoryItem",
+        409,
+        "EXTRA_ITEM_DUPLICATE_INVENTORY"
+      );
+    }
+
     const doc = await ExtraItem.create({
       ...validated.data,
+      name: String(inventoryItem.name || "").trim() || "Extra Item",
       inventoryItemId: inventoryItem._id,
     });
     return ok({ item: serializeExtraItem(doc.toObject(), inventoryItem) }, 201);
   } catch (err) {
+    if (err instanceof ExtraItemError) return fail(err.message, err.status, err.code);
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] extra items POST error:", err);
     return fail(err?.message || "Failed to create Extra Item", 500);

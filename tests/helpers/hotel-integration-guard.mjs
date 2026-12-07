@@ -49,6 +49,7 @@ export const HOTEL_INTEGRATION_COLLECTIONS = Object.freeze([
   "hotel_reservations",
   "hotel_stays",
   "hotel_payments",
+  "hotel_folio_charges",
   "hotel_room_booking_locks",
 ]);
 

@@ -7,7 +7,7 @@
 // view. There is no reservation search by reservation number or guest name in
 // the Hotel API, so guestName/reservationNumber lookups are not offered.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IconBan,
   IconBedFilled,
@@ -17,10 +17,15 @@ import {
   IconRefresh,
   IconX,
 } from "@tabler/icons-react";
-import EthiopianDateRangePicker from "@/app/components/EthiopianDateRangePicker";
+import {
+  getReceptionReservationDateParams,
+  isValidReceptionDateRange,
+  mergeReceptionFilter,
+} from "@/lib/hotel/receptionDatePresets";
 import { hotelUrl, humanHotelError } from "./hotelApi";
 import { useHotelI18n } from "./HotelI18n";
 import NewReservationModal from "./NewReservationModal";
+import ReceptionDateFilter from "./ReceptionDateFilter";
 import {
   Banner,
   BTN_DANGER,
@@ -79,16 +84,48 @@ export default function ReservationsPanel({
   onClearGuestFilter,
   newReservationGuest,
   onConsumeNewReservationGuest,
+  arrivalFrom: controlledFrom,
+  arrivalTo: controlledTo,
+  arrivalPreset: controlledPreset,
+  onDatesChange,
 }) {
   const { t, lang } = useHotelI18n();
   const [view, setView] = useState("active");
-  const [arrivalFrom, setArrivalFrom] = useState("");
-  const [arrivalTo, setArrivalTo] = useState("");
+  const [localFilter, setLocalFilter] = useState({
+    preset: null,
+    from: "",
+    to: "",
+  });
+  const arrivalFrom = controlledFrom !== undefined ? controlledFrom : localFilter.from;
+  const arrivalTo = controlledTo !== undefined ? controlledTo : localFilter.to;
+  const arrivalPreset =
+    controlledPreset !== undefined ? controlledPreset : localFilter.preset;
+  const updateDates = useCallback(
+    (nextFrom, nextTo, nextPreset) => {
+      if (onDatesChange) {
+        onDatesChange(nextFrom || "", nextTo || "", nextPreset ?? null);
+      } else {
+        setLocalFilter((previous) =>
+          mergeReceptionFilter(previous, {
+            preset: nextPreset,
+            from: nextFrom,
+            to: nextTo,
+          })
+        );
+      }
+    },
+    [onDatesChange]
+  );
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Signature of the request whose response is currently stored in `items`.
+  // Anything else is a newly committed range and must not display old rows.
+  const [loadedSignature, setLoadedSignature] = useState(null);
+  const loadIdRef = useRef(0);
+  const abortRef = useRef(null);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState(null);
@@ -101,44 +138,82 @@ export default function ReservationsPanel({
     if (view === "active") params.activeOnly = "true";
     else if (view !== "all") params.status = view;
     if (guestFilter?.id) params.guestId = guestFilter.id;
-    if (arrivalFrom) params.arrivalFrom = arrivalFrom;
-    if (arrivalTo) params.arrivalTo = arrivalTo;
+    Object.assign(params, getReceptionReservationDateParams(arrivalFrom, arrivalTo));
     params.limit = PAGE_SIZE;
     params.offset = offset;
     return params;
   }, [view, guestFilter, arrivalFrom, arrivalTo, offset]);
 
+  // Stable request identity; also used to prevent stale rows from being shown
+  // against a newer date/preset selection.
+  const requestSignature = useMemo(() => JSON.stringify(query), [query]);
+
   const load = useCallback(async () => {
+    if (!isValidReceptionDateRange(arrivalFrom, arrivalTo)) {
+      abortRef.current?.abort();
+      loadIdRef.current += 1;
+      setLoading(false);
+      setError(t("reports.rangeInvalid"));
+      setItems([]);
+      setTotal(0);
+      setLoadedSignature(null);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const requestId = ++loadIdRef.current;
+
     setLoading(true);
     setError("");
     try {
-      const data = await request(hotelUrl("/api/hotel/reservations", query));
+      const data = await request(hotelUrl("/api/hotel/reservations", query), {
+        signal: controller.signal,
+      });
+      if (requestId !== loadIdRef.current) return;
       setItems(Array.isArray(data?.items) ? data.items : []);
       setTotal(Number(data?.total) || 0);
+      setLoadedSignature(requestSignature);
     } catch (loadError) {
+      if (loadError?.name === "AbortError" || requestId !== loadIdRef.current) {
+        return;
+      }
       if (loadError?.status !== 401) {
         setError(humanHotelError(loadError, t("res.loadError")));
       }
       setItems([]);
       setTotal(0);
+      setLoadedSignature(null);
     } finally {
-      setLoading(false);
+      if (requestId === loadIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [request, query, t]);
+  }, [request, query, requestSignature, arrivalFrom, arrivalTo, t]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       load();
     }, 0);
-    return () => clearTimeout(timeoutId);
+    return () => {
+      clearTimeout(timeoutId);
+      abortRef.current?.abort();
+    };
   }, [load, refreshToken]);
 
   const showCreate = createOpen || Boolean(newReservationGuest);
+  const resultsCurrent = loadedSignature === requestSignature;
+  // True while a committed range/status/page is being applied, even before the
+  // effect flips `loading`. This prevents old rows appearing next to new dates.
+  const pending = loading || (!resultsCurrent && !error);
 
   function afterMutation(message) {
     notify?.({ tone: "success", message });
-    load();
-    onChanged?.();
+    // In the Reception workspace the parent bumps refreshToken, which reloads
+    // this panel. Calling load() as well would issue the same request twice.
+    if (onChanged) onChanged();
+    else load();
   }
 
   return (
@@ -148,8 +223,8 @@ export default function ReservationsPanel({
           title={t("res.title")}
           action={
             <>
-              <button type="button" className={BTN_SECONDARY} onClick={load} disabled={loading}>
-                <IconRefresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+              <button type="button" className={BTN_SECONDARY} onClick={load} disabled={pending}>
+                <IconRefresh className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
                 {t("common.refresh")}
               </button>
               <button type="button" className={BTN_PRIMARY} onClick={() => setCreateOpen(true)}>
@@ -160,8 +235,8 @@ export default function ReservationsPanel({
           }
         />
 
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <div className="w-full sm:w-56">
+        <div className="mt-4 flex flex-wrap items-end gap-3 xl:flex-nowrap">
+          <div className="w-full shrink-0 sm:w-52">
             <label htmlFor="reservation-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
               {t("common.status")}
             </label>
@@ -182,35 +257,17 @@ export default function ReservationsPanel({
             </select>
           </div>
 
-          <div>
-            <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
-              {t("res.arrivalWindow")}
-            </span>
-            <EthiopianDateRangePicker
-              from={arrivalFrom}
-              to={arrivalTo}
-              onChange={(from, to) => {
-                setArrivalFrom(from || "");
-                setArrivalTo(to || "");
-                setOffset(0);
-              }}
-            />
-          </div>
-
-          {arrivalFrom || arrivalTo ? (
-            <button
-              type="button"
-              className={BTN_SECONDARY}
-              onClick={() => {
-                setArrivalFrom("");
-                setArrivalTo("");
-                setOffset(0);
-              }}
-            >
-              <IconX className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("res.clearDates")}
-            </button>
-          ) : null}
+          <ReceptionDateFilter
+            label={t("res.arrivalWindow")}
+            from={arrivalFrom}
+            to={arrivalTo}
+            preset={arrivalPreset}
+            busy={pending}
+            onChange={(nextFrom, nextTo, nextPreset) => {
+              updateDates(nextFrom, nextTo, nextPreset);
+              setOffset(0);
+            }}
+          />
 
           {guestFilter ? (
             <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[11px] font-bold text-[#1E293B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white">
@@ -236,13 +293,15 @@ export default function ReservationsPanel({
 
       <Card className="p-4 sm:p-5">
         <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
-          <table className="w-full min-w-[980px] text-left text-sm">
+          <table
+            className="w-full min-w-[980px] text-left text-sm"
+            aria-busy={pending}
+          >
             <caption className="sr-only">
               {t("res.caption")}
             </caption>
             <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
-                <th scope="col" className="px-4 py-2.5 font-extrabold">{t("res.colReservation")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.guest")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.room")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("res.colStay")}</th>
@@ -251,11 +310,11 @@ export default function ReservationsPanel({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
-              {loading ? (
-                <LoadingRow label={t("common.loadingReservations")} colSpan={6} />
+              {pending ? (
+                <LoadingRow label={t("common.loadingReservations")} colSpan={5} />
               ) : items.length === 0 ? (
                 <EmptyState
-                  colSpan={6}
+                  colSpan={5}
                   title={t("res.noMatch")}
                   description={
                     guestFilter
@@ -282,28 +341,6 @@ export default function ReservationsPanel({
                       className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60"
                     >
                       <td className="px-4 py-3">
-                        <p className="font-extrabold text-[#1E293B] dark:text-white">
-                          {reservation.reservationNumber}
-                        </p>
-                        <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                          {t("res.nightsAdults", {
-                            nights: reservation.nights,
-                            nightLabel:
-                              reservation.nights === 1
-                                ? t("common.nightUnit")
-                                : t("common.nightsUnit"),
-                            adults: reservation.adults,
-                            adultLabel:
-                              reservation.adults === 1
-                                ? t("common.adultUnit")
-                                : t("common.adultsUnit"),
-                            children: reservation.children
-                              ? t("res.childrenPart", { count: reservation.children })
-                              : "",
-                          })}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3">
                         <p className="font-semibold text-[#1E293B] dark:text-white">
                           {guestNameOf(reservation, t)}
                         </p>
@@ -323,6 +360,23 @@ export default function ReservationsPanel({
                         <p className="font-semibold text-[#1E293B] dark:text-white">
                           {formatEthiopianLocalDate(reservation.arrivalLocalDate, lang)} →{" "}
                           {formatEthiopianLocalDate(reservation.departureLocalDate, lang)}
+                        </p>
+                        <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          {t("res.nightsAdults", {
+                            nights: reservation.nights,
+                            nightLabel:
+                              reservation.nights === 1
+                                ? t("common.nightUnit")
+                                : t("common.nightsUnit"),
+                            adults: reservation.adults,
+                            adultLabel:
+                              reservation.adults === 1
+                                ? t("common.adultUnit")
+                                : t("common.adultsUnit"),
+                            children: reservation.children
+                              ? t("res.childrenPart", { count: reservation.children })
+                              : "",
+                          })}
                         </p>
                       </td>
                       <td className="px-4 py-3">
@@ -370,7 +424,7 @@ export default function ReservationsPanel({
                             type="button"
                             className={BTN_SECONDARY}
                             onClick={() => setDetailTarget(reservation)}
-                            aria-label={t("res.detailsFor", { number: reservation.reservationNumber })}
+                            aria-label={t("res.detailsFor", { number: guestNameOf(reservation, t) })}
                           >
                             <IconChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                             {t("common.details")}
@@ -384,12 +438,12 @@ export default function ReservationsPanel({
             </tbody>
           </table>
         </div>
-        {!loading && items.length > 0 ? (
+        {!pending && resultsCurrent && items.length > 0 ? (
           <Pagination
             total={total}
             limit={PAGE_SIZE}
             offset={offset}
-            busy={loading}
+            busy={pending}
             onPrev={() => setOffset((value) => Math.max(0, value - PAGE_SIZE))}
             onNext={() => setOffset((value) => value + PAGE_SIZE)}
           />
@@ -780,7 +834,6 @@ function ReservationDetailsModal({ reservation, onClose }) {
     ["resDetail.guests", t("resDetail.guestsValue", { adults: reservation.adults ?? "—", children: reservation.children ?? 0 })],
     ["resDetail.rate", formatMoney(reservation.nightlyRate)],
     ["resDetail.total", formatMoney(reservation.totalAmount)],
-    ["resDetail.rateSource", reservation.rateSource || "—"],
     ["resDetail.checkedIn", reservation.checkedInAt ? formatDateTime(reservation.checkedInAt) : t("common.notCheckedIn")],
     ["resDetail.checkedOut", reservation.checkedOutAt ? formatDateTime(reservation.checkedOutAt) : t("common.notCheckedOut")],
     ["resDetail.created", formatDateTime(reservation.createdAt)],

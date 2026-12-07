@@ -38,7 +38,16 @@ async function getHandler(request) {
 
   if (rawAction) {
     const act = sanitizeString(rawAction, { maxLen: 30 });
-    const allowed = ["ITEM_CREATED", "ITEM_UPDATED", "WASTE", "COST_UPDATED", "PURCHASE_RECEIVED"];
+    const allowed = [
+      "ITEM_CREATED",
+      "ITEM_UPDATED",
+      "WASTE",
+      "COST_UPDATED",
+      "PURCHASE_RECEIVED",
+      "TRANSFER",
+      "STOCK_ADJUSTED",
+      "STORES_ENABLED",
+    ];
     const norm = String(act || "").trim().toUpperCase();
     // Support legacy aliases
     const map = { CREATE_ITEM: "ITEM_CREATED", UPDATE_ITEM: "ITEM_UPDATED", PURCHASE: "PURCHASE_RECEIVED", RECEIVE: "PURCHASE_RECEIVED" };

@@ -30,7 +30,6 @@ const PRESETS = [
 const COPY = {
   en: {
     title: 'Menu Item Performance',
-    subtitle: 'Completed item lines and paid revenue in the selected business range.',
     menuItem: 'Menu Item',
     quantity: 'Quantity Sold',
     orders: 'Orders',
@@ -46,7 +45,6 @@ const COPY = {
   },
   am: {
     title: 'የምናሌ እቃ አፈጻጸም',
-    subtitle: 'በተመረጠው የስራ ክልል ውስጥ የተከፈለ ገቢ እና የተጠናቀቁ እቃዎች።',
     menuItem: 'እቃ',
     quantity: 'ብዛት',
     orders: 'ትዕዛዞች',
@@ -62,7 +60,6 @@ const COPY = {
   },
   om: {
     title: 'Raawwii Meeshaa Menuu',
-    subtitle: 'Galii kaffalame fi sarara meeshaa xumurame daangaa hojii filatame keessatti.',
     menuItem: 'Meeshaa',
     quantity: "Baay'ina",
     orders: 'Ajajoota',
@@ -121,7 +118,7 @@ function MetricCard({ label, value, highlight = false }) {
   );
 }
 
-export default function StationReportPanel({ itemType = 'FOOD', stationName = '' }) {
+export default function StationReportPanel({ itemType = 'FOOD', stationName: _stationName = '' }) {
   const { t, lang } = useLanguage();
   const copy = copyFor(lang);
   const [preset, setPreset] = useState('last7');
@@ -225,7 +222,7 @@ export default function StationReportPanel({ itemType = 'FOOD', stationName = ''
   const items = Array.isArray(data?.menuItems) ? data.menuItems : [];
   const totals = data?.totals || { items: 0, units: 0, revenue: 0 };
   const dateLabel = reportRangeLabel(range.from, range.to, lang);
-  const heading = stationName ? `${stationName} · ${copy.title}` : copy.title;
+  const heading = copy.title;
   const bodyId = `station-report-body-${itemType}`;
   const titleId = `station-report-title-${itemType}`;
 
@@ -235,7 +232,6 @@ export default function StationReportPanel({ itemType = 'FOOD', stationName = ''
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-xs font-black uppercase tracking-widest text-[var(--c-muted)]">{heading}</h2>
-            <p className="mt-1 hidden text-[11px] font-medium text-[var(--c-muted)] sm:block">{copy.subtitle}</p>
             <p className="mt-1 text-[11px] font-bold text-[var(--c-text)]" aria-live="polite">{dateLabel}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">

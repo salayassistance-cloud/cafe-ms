@@ -28,6 +28,7 @@ import {
   disconnectHotelDatabase,
 } from "../lib/hotel/db/connection.js";
 import { getHotelAuditLogModel } from "../lib/hotel/models/hotelAuditLog.js";
+import { getHotelFolioChargeModel } from "../lib/hotel/models/folioCharge.js";
 import { getHotelPaymentModel } from "../lib/hotel/models/hotelPayment.js";
 import { getHotelUserModel } from "../lib/hotel/models/hotelUser.js";
 import { getGuestModel } from "../lib/hotel/models/guest.js";
@@ -79,6 +80,7 @@ const OPTION_KEYS = Object.freeze([
 
 export const HOTEL_INDEX_MODELS = Object.freeze([
   { label: "HotelAuditLog", getModel: getHotelAuditLogModel },
+  { label: "HotelFolioCharge", getModel: getHotelFolioChargeModel },
   { label: "HotelPayment", getModel: getHotelPaymentModel },
   { label: "HotelUser", getModel: getHotelUserModel },
   { label: "Guest", getModel: getGuestModel },

@@ -1165,9 +1165,9 @@ export default function ManagerReports() {
               </Section>
             )}
 
-            {/* KITCHEN SPEED */}
+            {/* STATION PREPARATION SPEED */}
             <Section title={t('kitchenBaristaSpeed')}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Stat
                   label="Overall Avg"
                   value={fmtDur(data.kitchen.avgFulfillmentSec)}
@@ -1179,6 +1179,10 @@ export default function ManagerReports() {
                 <Stat
                   label="Barista Avg"
                   value={fmtDur(data.kitchen.baristaAvgSec)}
+                />
+                <Stat
+                  label="Jebena Avg"
+                  value={fmtDur(data.kitchen.hotDrinkAvgSec)}
                 />
               </div>
               <p className="mt-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
@@ -1270,6 +1274,7 @@ export default function ManagerReports() {
               <tr><td>Overall Avg</td><td align="right">{fmtDur(data.kitchen.avgFulfillmentSec)}</td></tr>
               <tr><td>Kitchen Avg</td><td align="right">{fmtDur(data.kitchen.kitchenAvgSec)}</td></tr>
               <tr><td>Barista Avg</td><td align="right">{fmtDur(data.kitchen.baristaAvgSec)}</td></tr>
+              <tr><td>Jebena Avg</td><td align="right">{fmtDur(data.kitchen.hotDrinkAvgSec)}</td></tr>
             </tbody>
           </table>
           <p>{t('basedOn')} {data.kitchen.measuredOrders} {t('measuredOrdersUnit')} ({t('prepReady')}).</p>
