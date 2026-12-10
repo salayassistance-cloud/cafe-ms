@@ -100,7 +100,7 @@ async function postHandler(request) {
     if (err && err.status === 409) return fail(err.message, 409, err.code || "CONFLICT");
     if (isDbError(err)) return fail("Database connection error. Please retry shortly.", 503);
     console.error("[api] inventory transfer POST error:", err);
-    return fail(err?.message || "Failed to transfer inventory", 500);
+    return fail("Transfer could not be completed. Please retry.", 500, "TRANSFER_FAILED");
   }
 }
 
