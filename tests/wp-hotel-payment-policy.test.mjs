@@ -449,6 +449,7 @@ describe("WP-HOTEL-PAYMENT-POLICY-IMPLEMENTATION-1", () => {
     const folioAfterVoid = await buildHotelFolio({
       connection: h.connection,
       stay: h.getState().stays[0],
+      now: new Date("2026-12-06T12:00:00.000+03:00").getTime(),
     });
     assert.equal(folioAfterVoid.roomServicesTotalMinor, 0);
     assert.equal(folioAfterVoid.outstandingBalanceMinor, 100000);

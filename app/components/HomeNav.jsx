@@ -237,7 +237,7 @@ export function TopControls({ back = false }) {
           href="/"
           aria-label={t("backToHome")}
           title={t("backToHome")}
-          className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#FFD600] dark:text-[#FF5E00] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:scale-[0.97]"
+          className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#FF5E00] dark:text-[#FF5E00] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:scale-[0.97]"
         >
           <IconArrowLeft size={18} stroke={2} aria-hidden="true" />
         </Link>

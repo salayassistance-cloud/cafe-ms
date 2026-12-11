@@ -236,7 +236,7 @@ describe("order lifecycle integration contracts", () => {
       orderService.indexOf("export async function createOrder"),
       orderService.indexOf("function buildOrderQuery")
     );
-    assert.ok(create.includes("ensureOrderInventoryReservation(conn, doc)"));
+    assert.ok(create.includes("ensureOrderInventoryReservation(conn,"));
     assert.ok(create.includes("runInventoryHook"), "reservation failure must not roll back the order");
   });
 
@@ -264,9 +264,11 @@ describe("order lifecycle integration contracts", () => {
       "legacy unconditional deduction must not run on the payment path"
     );
     assert.ok(reservationService.includes('status: { $in: ["RESERVED", "APPROVED", "NO_INVENTORY"] }'));
-    assert.ok(reservationService.includes('{ $set: { status: "CONSUMING" } }'));
-    assert.ok(reservationService.includes("currentStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes("reservedStock: { $gte: consumeQty }"));
+    assert.ok(reservationService.includes('$set: { status: "CONSUMING" }'));
+    // The conditional stock predicates live in the canonical balance writer.
+    const balanceWriter = src("lib/inventoryBalanceWriter.js");
+    assert.ok(balanceWriter.includes("currentStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("reservedStock: { $gte: qty }"));
   });
 
   test("cancellation/archive release holds before preparation and void after", () => {
@@ -280,20 +282,22 @@ describe("order lifecycle integration contracts", () => {
   });
 
   test("release and consumption claim their state atomically and idempotently", () => {
-    assert.ok(reservationService.includes('status: { $nin: ["RELEASED", "CONSUMED"] }'));
+    assert.ok(reservationService.includes('status: { $nin: ["RELEASED", "CONSUMED", "CONSUMING"] }'));
     assert.ok(reservationService.includes('status: "CONSUMING"'));
     assert.ok(reservationService.includes('status: "CONSUMED"'));
     assert.ok(reservationService.includes("Legacy sale deduction already recorded"));
   });
 
   test("reservation service only decrements stock conditionally", () => {
-    assert.ok(reservationService.includes("currentStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes("reservedStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes("{ $inc: { currentStock: -consumeQty, reservedStock: -consumeQty } }"));
+    const balanceWriter = src("lib/inventoryBalanceWriter.js");
+    assert.ok(balanceWriter.includes("currentStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("reservedStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("currentStock: -qty"));
+    assert.ok(balanceWriter.includes("reservedStock: -qty"));
     assert.equal(
-      reservationService.includes("$inc: { currentStock: -qty }"),
+      reservationService.includes("currentStock: -qty"),
       false,
-      "unconditional decrement must not exist"
+      "unconditional decrement must not live in the reservation service"
     );
   });
 
@@ -306,7 +310,7 @@ describe("order lifecycle integration contracts", () => {
 
   test("waste can only consume unreserved stock", () => {
     const waste = src("lib/inventoryWasteService.js");
-    assert.ok(waste.includes('$ifNull: ["$reservedStock", 0]'));
+    assert.ok(waste.includes("const available = Math.max(0, current - reserved)"));
     assert.ok(waste.includes("Insufficient available stock"));
   });
 });
@@ -319,7 +323,7 @@ describe("Stock Policy A shortage blocking contracts", () => {
       reservationService.includes('const status = fullyReserved ? "RESERVED" : "INSUFFICIENT_STOCK";'),
       "reservation decision must write INSUFFICIENT_STOCK"
     );
-    assert.ok(reservationService.includes('nextStatus = "INSUFFICIENT_STOCK"'));
+    assert.ok(reservationService.includes('nextStatus = finalUnresolved ? "INSUFFICIENT_STOCK" : plan.status'));
     assert.equal(reservationService.includes("MANAGER_APPROVAL_REQUIRED"), false);
     assert.equal(reservationService.includes("APPROVAL_STALE"), false);
   });

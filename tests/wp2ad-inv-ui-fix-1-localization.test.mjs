@@ -26,11 +26,12 @@ test("1-4. Localized {en, am, om}, missing/null, and plain string values resolve
 
 test("5-6. InventoryUI resolves localized objects via getLocalizedSingleString and getMenuDisplayName instead of raw JSX object children", () => {
   assert.ok(inventoryUi.includes("import { getLocalizedSingleString } from '@/lib/displayName';"));
-  assert.ok(inventoryUi.includes("function getMenuDisplayName(m, lang = 'en')"));
+  assert.ok(inventoryUi.includes("function getMenuDisplayName(m, lang = 'en', fallback = '—')"));
   assert.ok(inventoryUi.includes("getLocalizedSingleString(inv?.name || ex.name, lang)"));
   assert.ok(inventoryUi.includes("getLocalizedSingleString(editExtra.name, lang)"));
-  assert.ok(inventoryUi.includes("getLocalizedSingleString(item.category?.name || item.category, lang)"));
-  assert.ok(inventoryUi.includes("r.menuItem ? getMenuDisplayName(r.menuItem, lang) : r.menuItemId"));
+  assert.ok(inventoryUi.includes("getLocalizedSingleString(it.name, lang)"));
+  assert.ok(inventoryUi.includes("getLocalizedSingleString(selectedInv.name, lang)"));
+  assert.ok(inventoryUi.includes("r.menuItem ? getMenuDisplayName(r.menuItem, lang) : ''"));
 
   // Ensure none of the unsafe direct object renders remain
   assert.ok(!inventoryUi.includes("{m.name}"));

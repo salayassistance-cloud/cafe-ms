@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { register } from "node:module";
 
-import {
+register(new URL("./helpers/pos-phase25-loader.mjs", import.meta.url));
+
+const {
   evaluateInventoryReservationCompatibility,
   evaluateInventoryAccessAndGroupChange,
   buildInventoryItemCasFilter,
@@ -11,7 +14,7 @@ import {
   ACTIVE_RESERVATION_HOLD_STATUSES,
   STOCK_ACCESS_IN_USE_CODE,
   STOCK_GROUP_IN_USE_CODE,
-} from "../lib/inventoryValidation.js";
+} = await import("../lib/inventoryValidation.js");
 
 const ITEM_ID = "507f1f77bcf86cd799439011";
 const OTHER_ITEM_ID = "507f1f77bcf86cd799439022";

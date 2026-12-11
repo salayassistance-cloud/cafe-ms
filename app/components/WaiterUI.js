@@ -95,12 +95,12 @@ const LABELS = {
 };
 
 const STATUS_BADGE = {
-  PENDING: 'bg-[rgba(255,214,0,0.12)] text-[#8A6D00] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D] border border-[#FFD600]/20 dark:border-[#FF5E00]/20',
-  PREPARING: 'bg-white text-[#64748B] dark:bg-[#1C1D24] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#2A2B36]',
-  READY: 'bg-[#FFD600] text-[#1E293B] dark:bg-[#FF5E00] dark:text-white shadow-sm',
-  SERVED: 'bg-[#F4F5F9] text-[#475569] dark:bg-[#12131A] dark:text-[#94A3B8] border border-[#E2E8F0]/60 dark:border-[#2A2B36]',
+  PENDING: 'bg-[rgba(255,94,0,0.12)] text-[#344054] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D] border border-[#FF5E00]/20 dark:border-[#FF5E00]/20',
+  PREPARING: 'bg-white text-[#667085] dark:bg-[#1C1D24] dark:text-[#94A3B8] border border-[#E5E9EF] dark:border-[#2A2B36]',
+  READY: 'bg-[#FF5E00] text-white dark:bg-[#FF5E00] dark:text-white shadow-sm',
+  SERVED: 'bg-[#F3F5F7] text-[#475569] dark:bg-[#12131A] dark:text-[#94A3B8] border border-[#E5E9EF]/60 dark:border-[#2A2B36]',
   PAYMENT_PENDING: 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#7C2D12] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]',
-  PAID: 'bg-[#1E293B] text-white dark:bg-white dark:text-[#12131A]',
+  PAID: 'bg-[#17212B] text-white dark:bg-white dark:text-[#12131A]',
 };
 
 const SORT_MODES = ['default', 'price', 'alpha'];
@@ -1336,19 +1336,19 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-[#F4F5F9] dark:bg-[#12131A] text-[#1E293B] dark:text-white pb-4 h-full max-h-full min-h-0 overflow-hidden">
+    <div className="flex flex-1 flex-col bg-[#F3F5F7] dark:bg-[#12131A] text-[#17212B] dark:text-white pb-4 h-full max-h-full min-h-0 overflow-hidden">
       {/* AUTH-ARCH-5 + AUTH-ARCH-12: explicit session-ended state for real
           security events only. Single action: re-login. There is no
           continue-as / switched-identity flow — another tab's login can never
           change this tab's identity. No credentials are collected here and
           nothing is auto-submitted. */}
       {sessionEnded && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/40 dark:bg-[#12131A]/80 px-4 py-6" role="alertdialog" aria-modal="true" aria-label={t('sessionEnded')}>
-          <div className="w-full max-w-sm rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 text-center shadow-[0_10px_25px_-5px_rgba(0,0,0,0.15)]">
-            <h2 className="text-lg font-extrabold tracking-tight text-[#1E293B] dark:text-white">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/40 dark:bg-[#12131A]/80 px-4 py-6" role="alertdialog" aria-modal="true" aria-label={t('sessionEnded')}>
+          <div className="w-full max-w-sm rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 text-center shadow-[0_10px_25px_-5px_rgba(0,0,0,0.15)]">
+            <h2 className="text-lg font-extrabold tracking-tight text-[#17212B] dark:text-white">
               {t('sessionEnded')}
             </h2>
-            <p className="mt-2 text-sm font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-2 text-sm font-medium text-[#667085] dark:text-[#94A3B8]">
               {sessionEnded.kind === 'disabled'
                 ? t('sessionDisabledBody')
                 : t('sessionEndedBody')}
@@ -1356,15 +1356,16 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
             <button
               type="button"
               onClick={signInAgain}
-              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
+              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
             >
               {t('signInAgain')}
             </button>
           </div>
         </div>
       )}
-      {/* HEADER — Sunshine Yellow in light, transparent in dark */}
-      <header className="sticky top-0 z-40 bg-[#FFDC00] dark:bg-transparent border-b border-[#E2E8F0]/60 dark:border-transparent dark:border-none pt-[env(safe-area-inset-top)] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-none backdrop-blur">
+      {/* HEADER — page-coloured (transparent) in both themes; the light-mode
+          orange band was an unintended full-width strip. */}
+      <header className="sticky top-0 z-40 bg-transparent border-b border-[#E5E9EF]/60 dark:border-transparent dark:border-none pt-[env(safe-area-inset-top)] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-none backdrop-blur">
         <div className="px-3 pb-3 pt-3">
           {/* SINGLE NAVBAR — Table · Language · Active Orders · Cart (4 equal buttons) */}
           <div className="grid grid-cols-4 gap-2 w-full mb-3">
@@ -1375,7 +1376,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 disabled={Boolean(pendingOrderSubmission)}
                 onChange={(e) => setSelectedTable(Number(e.target.value))}
                 aria-label={t('table')}
-                className="h-11 w-full appearance-none rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2 text-center text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40"
+                className="h-11 w-full appearance-none rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2 text-center text-xs sm:text-sm font-semibold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40"
               >
                 {TABLE_NUMBERS.map((num) => (
                   <option key={`table-opt-${num}`} value={num}>
@@ -1386,7 +1387,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               <svg
                 viewBox="0 0 20 20"
                 fill="currentColor"
-                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
+                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085] dark:text-[#94A3B8]"
                 aria-hidden="true"
               >
                 <path
@@ -1405,22 +1406,22 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 aria-label="Language"
                 aria-haspopup="menu"
                 aria-expanded={langMenuOpen}
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2 text-xs sm:text-sm font-semibold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2 text-xs sm:text-sm font-semibold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
               >
-                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#667085] dark:text-[#94A3B8]" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
                   <path d="M3 12h18" stroke="currentColor" strokeWidth="2" />
                   <path d="M12 3c2.5 2.5 2.5 15.5 0 18M12 3c-2.5 2.5-2.5 15.5 0 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
                 <span className="hidden sm:inline truncate">{LANGUAGES.find((l) => l.code === lang)?.label || 'አማርኛ'}</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 text-[#667085] dark:text-[#94A3B8]" aria-hidden="true">
                   <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clipRule="evenodd" />
                 </svg>
               </button>
               {langMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-full z-50 mt-2 w-44 origin-top-left overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                  className="absolute left-0 top-full z-50 mt-2 w-44 origin-top-left overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                 >
                   {LANGUAGES.map((lo) => (
                     <button
@@ -1433,20 +1434,20 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                       }}
                       className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold transition-colors ${
                         lo.code === lang
-                          ? 'bg-[#FFD600]/15 text-[#1E293B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
-                          : 'text-[#1E293B] dark:text-white hover:bg-[#F4F5F9] dark:hover:bg-[#252631]'
+                          ? 'bg-[#FF5E00]/15 text-[#17212B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
+                          : 'text-[#17212B] dark:text-white hover:bg-[#F3F5F7] dark:hover:bg-[#252631]'
                       }`}
                     >
                       <span>{lo.label}</span>
                       {lo.code === lang && (
-                        <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3 text-[#FFD600] dark:text-[#FF5E00]" aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3 text-[#FF5E00] dark:text-[#FF5E00]" aria-hidden="true">
                           <path d="M2.5 6l2.5 2.5L9.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       )}
                     </button>
                   ))}
                   {/* LOWER SECTION — Theme toggle + Logout */}
-                  <div className="border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] p-3 flex items-center justify-between gap-3">
+                  <div className="border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] p-3 flex items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={async () => {
@@ -1456,7 +1457,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         } catch {}
                         router.push('/waiter');
                       }}
-                      className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white"
+                      className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 text-xs font-bold text-[#667085] dark:text-[#94A3B8] hover:text-[#17212B] dark:hover:text-white"
                     >
                       Logout
                     </button>
@@ -1478,11 +1479,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               aria-label={`${t('activeOrders')} (${visibleActiveOrders.length})`}
               aria-haspopup="dialog"
               aria-expanded={ordersDrawerOpen}
-              className="relative flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+              className="relative flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-xs sm:text-sm font-bold text-white dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
             >
               <span>{t('activeOrders')}</span>
               {visibleActiveOrders.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white dark:bg-white px-1 text-[11px] font-extrabold text-[#1E293B] shadow-sm border border-[#E2E8F0] dark:border-white">
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white dark:bg-white px-1 text-[11px] font-extrabold text-[#17212B] shadow-sm border border-[#E5E9EF] dark:border-white">
                   {visibleActiveOrders.length}
                 </span>
               )}
@@ -1494,7 +1495,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`${t('cart')} (${cartCount})`}
-              className={`relative flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-xs sm:text-sm font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none ${cartBump > 0 ? 'cart-bump' : ''}`}
+              className={`relative flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-xs sm:text-sm font-bold text-white dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none ${cartBump > 0 ? 'cart-bump' : ''}`}
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
                 <path d="M3 3h2l2.4 12.2a2 2 0 002 1.8h8.4a2 2 0 002-1.6L21 7H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1503,7 +1504,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               </svg>
               <span>{t('cart')}</span>
               {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold text-[#1E293B] shadow-sm border border-[#E2E8F0]">
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold text-[#17212B] shadow-sm border border-[#E5E9EF]">
                   {cartCount}
                 </span>
               )}
@@ -1513,13 +1514,13 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
           </div>
 
           {/* ROW 2 — Unified capsule with embedded filter */}
-          <div className="flex w-full items-center justify-between rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-1.5 pl-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+          <div className="flex w-full items-center justify-between rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-1.5 pl-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
               {/* LEFT — Search field */}
               <div className="flex min-w-0 flex-1 items-center mr-2">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="mr-2.5 h-5 w-5 shrink-0 text-[#64748B] dark:text-[#94A3B8]"
+                  className="mr-2.5 h-5 w-5 shrink-0 text-[#667085] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 >
                   <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
@@ -1531,14 +1532,14 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ቡና፣ ምግቦችን ይፈልጉ... / Search menu"
                   aria-label="Search menu"
-                  className="w-full bg-transparent border-none pl-1 pr-1 text-xs sm:text-sm text-[#1E293B] dark:text-white placeholder-[#64748B] dark:placeholder-[#94A3B8] focus:outline-none"
+                  className="w-full bg-transparent border-none pl-1 pr-1 text-xs sm:text-sm text-[#17212B] dark:text-white placeholder-[#667085] dark:placeholder-[#94A3B8] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631] hover:text-[#1E293B] dark:hover:text-white"
+                    className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631] hover:text-[#17212B] dark:hover:text-white"
                   >
                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                       <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -1555,7 +1556,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   aria-haspopup="menu"
                   aria-expanded={filterOpen}
                   aria-label={t('filter')}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
                 >
                   <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
                     <path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -1565,9 +1566,9 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               {filterOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right   overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                  className="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right   overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                 >
-                  <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#94A3B8]">
                     {t('sortLabel')}
                   </p>
                   {SORT_MODES.map((mode) => {
@@ -1583,18 +1584,18 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         }}
                         className={`flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-semibold transition-colors ${
                           active
-                            ? 'bg-[#FFD600]/15 text-[#1E293B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
-                            : 'text-[#1E293B] dark:text-white hover:bg-[#F4F5F9] dark:hover:bg-[#252631]'
+                            ? 'bg-[#FF5E00]/15 text-[#17212B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
+                            : 'text-[#17212B] dark:text-white hover:bg-[#F3F5F7] dark:hover:bg-[#252631]'
                         }`}
                       >
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                            active ? 'bg-[#FFD600] dark:bg-[#FF5E00] border-[#FFD600] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
+                            active ? 'bg-[#FF5E00] dark:bg-[#FF5E00] border-[#FF5E00] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
                           }`}
                           aria-hidden="true"
                         >
                           {active && (
-                            <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-[#1E293B] dark:text-white" aria-hidden="true">
+                            <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-white dark:text-white" aria-hidden="true">
                               <path
                                 d="M2.5 6l2.5 2.5L9.5 3.5"
                                 stroke="currentColor"
@@ -1622,8 +1623,8 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
             onClick={() => setSelectedCategory('ALL')}
             className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition-all duration-150 ease-out     active:shadow-inner ${
               selectedCategory === 'ALL'
-                ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm'
-                : 'border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
+                ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm'
+                : 'border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#344054] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
             }`}
           >
             {t('all')}
@@ -1637,8 +1638,8 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 onClick={() => setSelectedCategory(cat.id || cat._id)}
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition-all duration-150 ease-out     active:shadow-inner ${
                   active
-                    ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm'
-                    : 'border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
+                    ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm'
+                    : 'border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#344054] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]'
                 }`}
               >
                 {cat.displayName || getLocalizedSingleString(cat.nameObj || cat.name, lang)}
@@ -1648,31 +1649,31 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
         </nav>
       </header>
       {/* MAIN LIST */}
-      <main className="bg-[#F4F5F9] dark:bg-[#12131A] p-4 flex-1 overflow-y-auto custom-scrollbar">
+      <main className="bg-[#F3F5F7] dark:bg-[#12131A] p-4 flex-1 overflow-y-auto custom-scrollbar">
         {loading ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: SKELETON_COUNT }).map((_, idx) => (
               <div
                 key={`skeleton-card-${idx}`}
-                className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                className="flex items-center gap-3 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
               >
-                <div className="h-20 w-20 shrink-0 animate-pulse rounded-2xl bg-[#F4F5F9] dark:bg-[#252631]" />
+                <div className="h-20 w-20 shrink-0 animate-pulse rounded-2xl bg-[#F3F5F7] dark:bg-[#252631]" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-3 w-3/4 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
-                  <div className="h-2 w-full animate-pulse rounded bg-[#F4F5F9] dark:bg-[#2A2B36]/50" />
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
+                  <div className="h-2 w-full animate-pulse rounded bg-[#F3F5F7] dark:bg-[#2A2B36]/50" />
                 </div>
                 <div className="flex shrink-0 items-center gap-2 pl-3">
-                  <div className="h-3 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
-                  <div className="h-7 w-14 animate-pulse rounded-xl bg-[#FFD600]/20 dark:bg-[#FF5E00]/20" />
+                  <div className="h-3 w-12 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
+                  <div className="h-7 w-14 animate-pulse rounded-xl bg-[#FF5E00]/20 dark:bg-[#FF5E00]/20" />
                 </div>
               </div>
             ))}
           </div>
         ) : visibleItems.length === 0 ? (
-          <div className="py-16 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+          <div className="py-16 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
             {t('empty')}
             {searchQuery && (
-              <span className="mt-1 block text-xs text-[#94A3B8]">
+              <span className="mt-1 block text-xs text-[#667085] dark:text-[#94A3B8]">
                 «{searchQuery.trim()}»
               </span>
             )}
@@ -1681,7 +1682,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
           <>
             {favoriteVisible.length > 0 && (
               <div className="mb-6">
-                <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-[#1E293B] dark:text-white">Favorites ({favoriteVisible.length})</h3>
+                <h3 className="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-[#17212B] dark:text-white">Favorites ({favoriteVisible.length})</h3>
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {favoriteVisible.map((item, idx) => {
               const available = isMenuItemOrderable(item);
@@ -1691,7 +1692,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 <article
                   key={`item-${item._id || item.id}`}
                   style={{ '--stagger-index': Math.min(idx, 14) }}
-                  className="  flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
+                  className="  flex items-center gap-3 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
                 >
                   {/* LEFT SIDE: IMAGE + NAME + DESCRIPTION */}
                   <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -1708,11 +1709,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
 
                     {/* TEXT */}
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-sm font-bold leading-snug text-[#1E293B] dark:text-white">
+                      <h3 className="truncate text-sm font-bold leading-snug text-[#17212B] dark:text-white">
                         {localizedName(item, lang)}
                       </h3>
                       {localizedDesc(item, lang) ? (
-                        <p className="mt-0.5 truncate text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="mt-0.5 truncate text-xs text-[#667085] dark:text-[#94A3B8]">
                           {localizedDesc(item, lang)}
                         </p>
                       ) : null}
@@ -1725,39 +1726,39 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                       type="button"
                       onClick={() => toggleFavorite(item._id || item.id)}
                       aria-label={isFavorite(item._id || item.id) ? "Remove from favorites" : "Add to favorites"}
-                      className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition ${isFavorite(item._id || item.id) ? 'bg-[#FFD600] border-[#FFD600] text-[#1E293B]' : 'bg-white dark:bg-[#1C1D24] border-[#E2E8F0] dark:border-[#2A2B36] text-[#64748B]'}`}
+                      className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition ${isFavorite(item._id || item.id) ? 'bg-[#FF5E00] border-[#FF5E00] text-white dark:text-[#17212B]' : 'bg-white dark:bg-[#1C1D24] border-[#E5E9EF] dark:border-[#2A2B36] text-[#667085]'}`}
                     >
                       {isFavorite(item._id || item.id) ? '★' : '☆'}
                     </button>
-                    <span className="whitespace-nowrap text-sm font-bold text-[#1E293B] dark:text-white">
+                    <span className="whitespace-nowrap text-sm font-bold text-[#17212B] dark:text-white">
                       {item.price ? `${item.price} ETB` : ''}
                     </span>
 
                     {!available ? (
                       <span
-                        className="cursor-not-allowed rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-2.5 py-1.5 text-xs font-bold text-[#94A3B8]"
+                        className="cursor-not-allowed rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-2.5 py-1.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
                         aria-disabled="true"
                       >
                         {reviewRequired ? t('reviewRequired') : t('outStock')}
                       </span>
                     ) : inCart ? (
-                      <div className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-1.5 py-1">
+                      <div className="flex items-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-1.5 py-1">
                         <button
                           type="button"
                           onClick={() => changeQty(item._id, -1)}
                           aria-label="decrease quantity"
-                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
+                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
                         >
                           −
                         </button>
-                        <span className="min-w-4 text-center text-xs font-bold text-[#1E293B] dark:text-white">
+                        <span className="min-w-4 text-center text-xs font-bold text-[#17212B] dark:text-white">
                           {inCart.qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => changeQty(item._id, 1)}
                           aria-label="increase quantity"
-                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out    "
+                          className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out    "
                         >
                           +
                         </button>
@@ -1767,7 +1768,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         type="button"
                         onClick={() => addToCart(item)}
                         disabled={!available}
-                        className="rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-2.5 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-2.5 py-1.5 text-xs font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         + {t('add')}
                       </button>
@@ -1788,7 +1789,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   <article
                     key={`item-${item._id || item.id}`}
                     style={{ '--stagger-index': Math.min(idx, 14) }}
-                    className="  flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
+                    className="  flex items-center gap-3 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-transparent dark:bg-transparent border-0">
@@ -1801,11 +1802,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-sm font-bold leading-snug text-[#1E293B] dark:text-white">
+                        <h3 className="truncate text-sm font-bold leading-snug text-[#17212B] dark:text-white">
                           {localizedName(item, lang)}
                         </h3>
                         {localizedDesc(item, lang) ? (
-                          <p className="mt-0.5 truncate text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="mt-0.5 truncate text-xs text-[#667085] dark:text-[#94A3B8]">
                             {localizedDesc(item, lang)}
                           </p>
                         ) : null}
@@ -1816,38 +1817,38 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         type="button"
                         onClick={() => toggleFavorite(item._id || item.id)}
                         aria-label={isFavorite(item._id || item.id) ? "Remove from favorites" : "Add to favorites"}
-                        className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition ${isFavorite(item._id || item.id) ? 'bg-[#FFD600] border-[#FFD600] text-[#1E293B]' : 'bg-white dark:bg-[#1C1D24] border-[#E2E8F0] dark:border-[#2A2B36] text-[#64748B]'}`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs transition ${isFavorite(item._id || item.id) ? 'bg-[#FF5E00] border-[#FF5E00] text-white dark:text-[#17212B]' : 'bg-white dark:bg-[#1C1D24] border-[#E5E9EF] dark:border-[#2A2B36] text-[#667085]'}`}
                       >
                         {isFavorite(item._id || item.id) ? '★' : '☆'}
                       </button>
-                      <span className="whitespace-nowrap text-sm font-bold text-[#1E293B] dark:text-white">
+                      <span className="whitespace-nowrap text-sm font-bold text-[#17212B] dark:text-white">
                         {item.price ? `${item.price} ETB` : ''}
                       </span>
                       {!available ? (
                         <span
-                          className="cursor-not-allowed rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-2.5 py-1.5 text-xs font-bold text-[#94A3B8]"
+                          className="cursor-not-allowed rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-2.5 py-1.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
                           aria-disabled="true"
                         >
                           {reviewRequired ? t('reviewRequired') : t('outStock')}
                         </span>
                       ) : inCart ? (
-                        <div className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-1.5 py-1">
+                        <div className="flex items-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-1.5 py-1">
                           <button
                             type="button"
                             onClick={() => changeQty(item._id, -1)}
                             aria-label="decrease quantity"
-                            className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
+                            className="flex h-6 w-6 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
                           >
                             −
                           </button>
-                          <span className="min-w-4 text-center text-xs font-bold text-[#1E293B] dark:text-white">
+                          <span className="min-w-4 text-center text-xs font-bold text-[#17212B] dark:text-white">
                             {inCart.qty}
                           </span>
                           <button
                             type="button"
                             onClick={() => changeQty(item._id, 1)}
                             aria-label="increase quantity"
-                            className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out    "
+                            className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out    "
                           >
                             +
                           </button>
@@ -1857,7 +1858,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           type="button"
                           onClick={() => addToCart(item)}
                           disabled={!available}
-                          className="rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-2.5 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-2.5 py-1.5 text-xs font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           + {t('add')}
                         </button>
@@ -1877,7 +1878,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
           {readyToasts.map((toast) => (
             <div
               key={`toast-${toast.id}`}
-              className="  pointer-events-auto rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3 text-center text-sm font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+              className="  pointer-events-auto rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3 text-center text-sm font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
             >
               {toast.text}
             </div>
@@ -1889,17 +1890,17 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       {ordersDrawerOpen && (
         <div className="fixed md:absolute inset-0 z-50 flex">
           <div
-            className="flex-1 bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm"
+            className="flex-1 bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm"
             onClick={() => setOrdersDrawerOpen(false)}
           />
           <aside
             role="dialog"
             aria-modal="true"
             aria-label={t('activeOrders')}
-            className="flex h-full w-[88%] max-w-md   flex-col border-l border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+            className="flex h-full w-[88%] max-w-md   flex-col border-l border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
-              <h2 className="text-base font-bold text-[#1E293B] dark:text-white">{t('activeOrders')}</h2>
+            <div className="flex items-center justify-between border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+              <h2 className="text-base font-bold text-[#17212B] dark:text-white">{t('activeOrders')}</h2>
               <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1914,7 +1915,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 }}
                 aria-label={alertsOn ? t('alertsOff') : t('alertsOn')}
                 title={alertsOn ? t('alertsOff') : t('alertsOn')}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
               >
                 {alertsOn ? t('alertsOn') : t('alertsOff')}
               </button>
@@ -1922,7 +1923,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 type="button"
                 onClick={() => setOrdersDrawerOpen(false)}
                 aria-label={t('close')}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#64748B] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
+                className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#667085] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
               >
                 ✕
               </button>
@@ -1931,7 +1932,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
 
             <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
               {visibleActiveOrders.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-10 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                   {t('noOrders')}
                 </p>
               ) : (
@@ -1939,21 +1940,21 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   return (
                   <div
                     key={o._id}
-                    className="rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                    className="rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-2 truncate font-bold text-[#1E293B] dark:text-white">
+                        <p className="flex items-center gap-2 truncate font-bold text-[#17212B] dark:text-white">
                           <span>{`${t('table')} ${o.tableNumber}`}</span>
                           <span
                             className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              STATUS_BADGE[o.status] || 'bg-[#F4F5F9] text-[#94A3B8] dark:bg-[#12131A] dark:text-[#94A3B8]'
+                              STATUS_BADGE[o.status] || 'bg-[#F3F5F7] text-[#94A3B8] dark:bg-[#12131A] dark:text-[#94A3B8]'
                             }`}
                           >
                             {o.status}
                           </span>
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="mt-0.5 truncate text-xs text-[#667085] dark:text-[#94A3B8]">
                           {o.waiterName || 'Waiter'}
                         </p>
                         {/* Mixed-order readiness: one chip per present station
@@ -1968,7 +1969,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                               key: 'kitchen',
                               label: 'Kitchen',
                               status: o.kitchenStatus || 'PENDING',
-                              cls: 'bg-[#FFD600]/15 text-[#8A6D00] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D]',
+                              cls: 'bg-[#FF5E00]/15 text-[#344054] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D]',
                             });
                           }
                           if (its.some((i) => i.type === 'DRINK')) {
@@ -1976,7 +1977,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                               key: 'barista',
                               label: 'Barista',
                               status: o.baristaStatus || 'PENDING',
-                              cls: 'bg-[#E2E8F0] text-[#64748B] dark:bg-[#2A2B36] dark:text-[#94A3B8]',
+                              cls: 'bg-[#E5E9EF] text-[#667085] dark:bg-[#2A2B36] dark:text-[#94A3B8]',
                             });
                           }
                           if (its.some((i) => i.type === 'HOT_DRINK')) {
@@ -2004,7 +2005,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           <button
                             type="button"
                             onClick={() => serveActiveOrder(o._id)}
-                            className="rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-1 text-xs font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
+                            className="rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-1 text-xs font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
                           >
                             SERVE
                           </button>
@@ -2013,7 +2014,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           <button
                             type="button"
                             onClick={() => setPayTarget(o)}
-                            className="rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-1 text-xs font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
+                            className="rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-1 text-xs font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
                           >
                             {o.paymentRejectedAt ? 'RESUBMIT' : 'PAY'}
                           </button>
@@ -2026,7 +2027,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             <button
                               type="button"
                               onClick={() => openOrderEdit(o)}
-                              className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-1 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-white"
+                              className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-1 text-xs font-bold text-[#667085] dark:text-[#94A3B8] hover:text-[#17212B] dark:hover:text-white"
                             >
                               {t('edit')}
                             </button>
@@ -2052,7 +2053,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         const isCancelled = !!it.cancelled;
                         const comps = Array.isArray(it.components) ? it.components : [];
                         return (
-                          <li key={`${o._id}-${it.lineId || i}`} className={isCancelled ? "line-through text-[#DC2626] dark:text-[#FCA5A5]" : "text-[#64748B] dark:text-[#94A3B8]"}>
+                          <li key={`${o._id}-${it.lineId || i}`} className={isCancelled ? "line-through text-[#DC2626] dark:text-[#FCA5A5]" : "text-[#667085] dark:text-[#94A3B8]"}>
                             <div>
                               {`${it.quantity || 1}x ${
                                 getLocalizedSingleString(it.name, lang) ||
@@ -2063,7 +2064,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             {comps.length > 0 && (
                               <ul className="ml-3 mt-0.5 space-y-0.5">
                                 {comps.map((c, ci) => (
-                                  <li key={`${o._id}-${it.lineId || i}-c-${ci}`} className={c.kind === "NOTE" ? "italic text-[#92400E] dark:text-[#FDBA74]" : "font-medium text-[#1E293B] dark:text-white"}>
+                                  <li key={`${o._id}-${it.lineId || i}-c-${ci}`} className={c.kind === "NOTE" ? "italic text-[#92400E] dark:text-[#FDBA74]" : "font-medium text-[#17212B] dark:text-white"}>
                                     {c.kind === "NOTE" ? `• ${c.note}` : `• ${c.name} ×${c.quantity} @ ${c.unitPrice} ETB = ${c.lineSum ?? Math.round(c.quantity * c.unitPrice * 100) / 100} ETB`}
                                   </li>
                                 ))}
@@ -2074,28 +2075,28 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                       })}
                     </ul>
                     {editingOrderId === o._id && (
-                      <div className="mt-2 space-y-2 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] p-2 text-xs">
+                      <div className="mt-2 space-y-2 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] p-2 text-xs">
                         {editLines
                           .filter((ln) => !editRemoved.has(ln.lineId))
                           .map((ln) => (
-                            <div key={`edit-${ln.lineId}`} className="rounded-lg bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-2 py-1.5">
+                            <div key={`edit-${ln.lineId}`} className="rounded-lg bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-2 py-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="min-w-0 truncate font-bold text-[#1E293B] dark:text-white">{ln.name}</span>
+                                <span className="min-w-0 truncate font-bold text-[#17212B] dark:text-white">{ln.name}</span>
                                 <span className="flex shrink-0 items-center gap-1">
                                   <button
                                     type="button"
                                     aria-label="decrease quantity"
                                     onClick={() => setEditLines((prev) => prev.map((x) => (x.lineId === ln.lineId ? { ...x, qty: Math.max(1, (Number(x.qty) || 1) - 1) } : x)))}
-                                    className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] font-bold text-[#1E293B] dark:text-white"
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] font-bold text-[#17212B] dark:text-white"
                                   >
                                     −
                                   </button>
-                                  <span className="w-6 text-center font-bold text-[#1E293B] dark:text-white">{ln.qty}</span>
+                                  <span className="w-6 text-center font-bold text-[#17212B] dark:text-white">{ln.qty}</span>
                                   <button
                                     type="button"
                                     aria-label="increase quantity"
                                     onClick={() => setEditLines((prev) => prev.map((x) => (x.lineId === ln.lineId ? { ...x, qty: Math.min(99, (Number(x.qty) || 1) + 1) } : x)))}
-                                    className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] font-bold text-[#1E293B] dark:text-white"
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] font-bold text-[#17212B] dark:text-white"
                                   >
                                     +
                                   </button>
@@ -2114,7 +2115,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                                 onChange={(e) => setEditNotes((prev) => ({ ...prev, [ln.lineId]: e.target.value }))}
                                 placeholder={t('note')}
                                 maxLength={500}
-                                className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 py-1.5 text-xs text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                                className="mt-1.5 w-full rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 py-1.5 text-xs text-[#17212B] dark:text-white outline-none focus:border-[#FF5E00] dark:focus:border-[#FF5E00]"
                               />
                             </div>
                           ))}
@@ -2123,7 +2124,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             value={editAddMenu}
                             onChange={(e) => setEditAddMenu(e.target.value)}
                             aria-label={t('addItem')}
-                            className="h-9 min-w-0 flex-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 text-xs font-medium text-[#1E293B] dark:text-white focus:outline-none"
+                            className="h-9 min-w-0 flex-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 text-xs font-medium text-[#17212B] dark:text-white focus:outline-none"
                           >
                             <option value="">{t('addItem')}</option>
                             {items
@@ -2142,7 +2143,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             value={editAddQty}
                             onChange={(e) => setEditAddQty(e.target.value)}
                             aria-label={t('qty')}
-                            className="h-9 w-14 shrink-0 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 text-xs text-[#1E293B] dark:text-white focus:outline-none"
+                            className="h-9 w-14 shrink-0 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-2 text-xs text-[#17212B] dark:text-white focus:outline-none"
                           />
                           <button
                             type="button"
@@ -2154,7 +2155,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                               setEditAddMenu('');
                               setEditAddQty('1');
                             }}
-                            className="h-9 shrink-0 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 text-xs font-bold text-[#1E293B] dark:text-white"
+                            className="h-9 shrink-0 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 text-xs font-bold text-white dark:text-white"
                           >
                             {t('add')}
                           </button>
@@ -2162,7 +2163,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         {editAdds.length > 0 && (
                           <ul className="space-y-1">
                             {editAdds.map((a) => (
-                              <li key={a.key} className="flex items-center justify-between gap-2 rounded-lg bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-2 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white">
+                              <li key={a.key} className="flex items-center justify-between gap-2 rounded-lg bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-2 py-1.5 text-xs font-bold text-[#17212B] dark:text-white">
                                 <span className="min-w-0 truncate">
                                   {(localizedName(items.find((m) => String(m._id || m.id) === String(a.menuId)), lang) || a.menuId)} ×{a.qty}
                                 </span>
@@ -2184,7 +2185,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             type="button"
                             onClick={() => saveOrderEdit(o._id)}
                             disabled={editBusy}
-                            className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-2 text-xs font-bold text-[#1E293B] dark:text-white disabled:opacity-50"
+                            className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-2 text-xs font-bold text-white dark:text-white disabled:opacity-50"
                           >
                             {t('save')}
                           </button>
@@ -2192,7 +2193,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             type="button"
                             onClick={closeOrderEdit}
                             disabled={editBusy}
-                            className="flex-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] disabled:opacity-50"
+                            className="flex-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-2 text-xs font-bold text-[#667085] dark:text-[#94A3B8] disabled:opacity-50"
                           >
                             {t('cancel')}
                           </button>
@@ -2213,7 +2214,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                       return (
                         <div className="mt-2 space-y-1 text-xs font-semibold">
                           {cancelled.length>0 && <p className="text-[#DC2626] dark:text-[#FCA5A5]">Net: {Math.round(net*100)/100} ETB {gross>net ? `(Gross ${gross} ETB, Cancelled ${Math.round((gross-net)*100)/100} ETB)` : ""}</p>}
-                          {compSum>0 && <p className="text-[#1E293B] dark:text-white">Components: {Math.round(compSum*100)/100} ETB included</p>}
+                          {compSum>0 && <p className="text-[#17212B] dark:text-white">Components: {Math.round(compSum*100)/100} ETB included</p>}
                         </div>
                       );
                     })()}
@@ -2222,18 +2223,18 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 ))}
             </div>
 
-            <div className="flex gap-2 border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+            <div className="flex gap-2 border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
               <button
                 type="button"
                 onClick={() => pollActiveOrders({ includeServed: true })}
-                className="flex-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] py-3 text-sm font-bold text-[#1E293B] dark:text-white transition-all duration-150 ease-out     active:shadow-inner"
+                className="flex-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] py-3 text-sm font-bold text-[#17212B] dark:text-white transition-all duration-150 ease-out     active:shadow-inner"
               >
                 {t('refresh')}
               </button>
               <button
                 type="button"
                 onClick={() => setOrdersDrawerOpen(false)}
-                className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-sm font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
+                className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-3 text-sm font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
               >
                 {t('close')}
               </button>
@@ -2245,21 +2246,21 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       {/* PAYMENT METHOD MODAL — inside frame on desktop */}
       {payTarget && (
         <div
-          className="fixed md:absolute inset-0 z-[70] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 p-4 backdrop-blur-sm"
+          className="fixed md:absolute inset-0 z-[70] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && !payBusy) setPayTarget(null);
           }}
         >
-          <div className="w-full max-w-sm   overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] px-5 py-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] text-lg">
+          <div className="w-full max-w-sm   overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] px-5 py-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] text-lg">
                 💳
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-base font-extrabold text-[#1E293B] dark:text-white">
+                <h2 className="truncate text-base font-extrabold text-[#17212B] dark:text-white">
                   {t('paymentTitle')}
                 </h2>
-                <p className="truncate text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="truncate text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                   {`${t('table')} ${payTarget.tableNumber} ${payTarget.totalAmount} ETB`}
                 </p>
               </div>
@@ -2268,7 +2269,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 onClick={() => setPayTarget(null)}
                 disabled={payBusy}
                 aria-label={t('close')}
-                className="ml-auto rounded-lg p-2 text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631] hover:text-[#1E293B] dark:hover:text-white disabled:opacity-40"
+                className="ml-auto rounded-lg p-2 text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631] hover:text-[#17212B] dark:hover:text-white disabled:opacity-40"
               >
                 ✕
               </button>
@@ -2293,23 +2294,23 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 type="button"
                 onClick={() => confirmPayment('CASH')}
                 disabled={payBusy}
-                className="flex h-14 w-full items-center gap-3 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-4 text-left shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:opacity-50"
+                className="flex h-14 w-full items-center gap-3 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-4 text-left shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:opacity-50"
               >
                 <span className="text-xl" aria-hidden="true">
                   💵
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-black text-[#1E293B] dark:text-white">{payTarget.paymentRejectedAt ? 'RESUBMIT CASH FOR VERIFICATION' : 'SUBMIT CASH FOR VERIFICATION'}</span>
-                  <span className="block text-[11px] font-semibold text-[#1E293B]/70 dark:text-white/80">
+                  <span className="block text-sm font-black text-white dark:text-white">{payTarget.paymentRejectedAt ? 'RESUBMIT CASH FOR VERIFICATION' : 'SUBMIT CASH FOR VERIFICATION'}</span>
+                  <span className="block text-[11px] font-semibold text-white/70 dark:text-white/80">
                     {t('cash')} Waiting for cashier not paid yet
                   </span>
                 </span>
               </button>
 
-              <div className="rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] p-3">
-                <p className="mb-2 text-xs font-black uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">Transfer select account</p>
+              <div className="rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] p-3">
+                <p className="mb-2 text-xs font-black uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">Transfer select account</p>
                 {paymentAccountsLoading ? (
-                  <p className="py-3 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Loading accounts…</p>
+                  <p className="py-3 text-center text-xs font-medium text-[#667085] dark:text-[#94A3B8]">Loading accounts…</p>
                 ) : paymentAccounts.length === 0 ? (
                   <p className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-xs font-semibold text-[#DC2626]">No transfer account is currently available. Please contact manager.</p>
                 ) : (
@@ -2322,14 +2323,14 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           key={accId}
                           type="button"
                           onClick={() => setSelectedTransferAccount(accId)}
-                          className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${selected ? "border-[#FFD600] dark:border-[#FF5E00] bg-[#FFD600]/15 dark:bg-[rgba(255,94,0,0.12)]" : "border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] hover:border-[#FFD600]/40"}`}
+                          className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${selected ? "border-[#FF5E00] dark:border-[#FF5E00] bg-[#FF5E00]/15 dark:bg-[rgba(255,94,0,0.12)]" : "border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] hover:border-[#FF5E00]/40"}`}
                         >
-                          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-[#FFD600] dark:border-[#FF5E00] bg-[#FFD600] dark:bg-[#FF5E00]" : "border-[#CBD5E1] dark:border-[#2A2B36]"}`}>
-                            {selected && <span className="h-2 w-2 rounded-full bg-[#1E293B] dark:bg-white" />}
+                          <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-[#FF5E00] dark:border-[#FF5E00] bg-[#FF5E00] dark:bg-[#FF5E00]" : "border-[#CBD5E1] dark:border-[#2A2B36]"}`}>
+                            {selected && <span className="h-2 w-2 rounded-full bg-white dark:bg-white" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold text-[#1E293B] dark:text-white">{acc.bankName} {acc.ownerName}</span>
-                            <span className="block truncate text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">{acc.accountNumber}</span>
+                            <span className="block truncate text-sm font-bold text-[#17212B] dark:text-white">{acc.bankName} {acc.ownerName}</span>
+                            <span className="block truncate text-xs font-medium text-[#667085] dark:text-[#94A3B8]">{acc.accountNumber}</span>
                           </span>
                         </button>
                       );
@@ -2340,7 +2341,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   type="button"
                   onClick={() => confirmPayment('TRANSFER')}
                   disabled={payBusy || paymentAccounts.length === 0 || !selectedTransferAccount}
-                  className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-4 text-sm font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-4 text-sm font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {payTarget.paymentRejectedAt ? 'Resubmit Transfer for Verification' : 'Submit Transfer for Verification'}
                 </button>
@@ -2350,7 +2351,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 type="button"
                 onClick={() => setPayTarget(null)}
                 disabled={payBusy}
-                className="w-full rounded-xl py-2.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631] disabled:opacity-40"
+                className="w-full rounded-xl py-2.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631] disabled:opacity-40"
               >
                 {t('cancel')}
               </button>
@@ -2362,7 +2363,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       {/* PAYMENT SUCCESS TOAST — inside frame on desktop */}
       {paymentToast && (
         <div className="pointer-events-none fixed md:absolute inset-x-0 top-[env(safe-area-inset-top)] z-[75] flex justify-center px-4 pt-2">
-          <div className="  pointer-events-auto flex items-center gap-2 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3 text-sm font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+          <div className="  pointer-events-auto flex items-center gap-2 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3 text-sm font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
             <span aria-hidden="true">✅</span>
             {paymentToast}
           </div>
@@ -2374,10 +2375,10 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed md:absolute inset-x-4 md:inset-x-3 bottom-4 md:bottom-3 z-40 flex items-center justify-between rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-5 py-3 font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
+          className="fixed md:absolute inset-x-4 md:inset-x-3 bottom-4 md:bottom-3 z-40 flex items-center justify-between rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-5 py-3 font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
         >
           <span className="text-sm">{`${t('cart')} ${cartCount}`}</span>
-          <span className="text-sm text-[#FFD600] dark:text-[#FF5E00]">{`${cartTotal} ETB`}</span>
+          <span className="text-sm text-[#FF5E00] dark:text-[#FF5E00]">{`${cartTotal} ETB`}</span>
         </button>
       )}
 
@@ -2385,16 +2386,16 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       {cartOpen && (
         <div className="fixed md:absolute inset-0 z-50 flex">
           <div
-            className="flex-1 bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm"
+            className="flex-1 bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm"
             onClick={() => setCartOpen(false)}
           />
-          <aside className="flex w-[88%] max-w-md   flex-col border-l border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
-              <h2 className="text-base font-bold text-[#1E293B] dark:text-white">{t('cart')}</h2>
+          <aside className="flex w-[88%] max-w-md   flex-col border-l border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-between border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+              <h2 className="text-base font-bold text-[#17212B] dark:text-white">{t('cart')}</h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#64748B] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
+                className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#667085] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
               >
                 ✕
               </button>
@@ -2402,7 +2403,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
 
             <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
               {cartEntries.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{t('empty')}</p>
+                <p className="py-10 text-center text-sm text-[#667085] dark:text-[#94A3B8]">{t('empty')}</p>
               ) : (
                 cartEntries.map(({ item, qty, components, cartKey: entryKey }) => {
                   const cartKey = entryKey || String(item._id);
@@ -2413,27 +2414,27 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   return (
                     <div
                       key={`cart-${cartKey}`}
-                      className="rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                      className="rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                     >
                       <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-white">
+                          <p className="truncate text-sm font-semibold text-[#17212B] dark:text-white">
                             {localizedName(item, lang)}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">{`${item.price} ETB${item.unit ? ` / ${item.unit}` : ''} × ${qty} = ${Math.round(item.price * qty * 100) / 100} ETB`}{pricedSum > 0 ? ` + components ${Math.round(pricedSum * 100) / 100} ETB` : ""}{noteCount > 0 ? ` ${noteCount} note${noteCount > 1 ? "s" : ""}` : ""}</p>
+                          <p className="mt-0.5 text-xs text-[#667085] dark:text-[#94A3B8]">{`${item.price} ETB${item.unit ? ` / ${item.unit}` : ''} × ${qty} = ${Math.round(item.price * qty * 100) / 100} ETB`}{pricedSum > 0 ? ` + components ${Math.round(pricedSum * 100) / 100} ETB` : ""}{noteCount > 0 ? ` ${noteCount} note${noteCount > 1 ? "s" : ""}` : ""}</p>
                         </div>
-                        <div className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-1.5 py-1">
-                          <button type="button" onClick={() => changeQty(cartKey, -1)} aria-label="decrease quantity" className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm">−</button>
-                          <span className="min-w-4 text-center text-sm font-bold text-[#1E293B] dark:text-white">{qty}</span>
-                          <button type="button" onClick={() => changeQty(cartKey, 1)} aria-label="increase quantity" className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm">+</button>
+                        <div className="flex items-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-1.5 py-1">
+                          <button type="button" onClick={() => changeQty(cartKey, -1)} aria-label="decrease quantity" className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm">−</button>
+                          <span className="min-w-4 text-center text-sm font-bold text-[#17212B] dark:text-white">{qty}</span>
+                          <button type="button" onClick={() => changeQty(cartKey, 1)} aria-label="increase quantity" className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm">+</button>
                         </div>
-                        <button type="button" onClick={() => removeFromCart(cartKey)} aria-label="remove item" className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#DC2626] dark:hover:text-[#FF5E00]">✕</button>
+                        <button type="button" onClick={() => removeFromCart(cartKey)} aria-label="remove item" className="text-xs font-semibold text-[#667085] dark:text-[#94A3B8] hover:text-[#DC2626] dark:hover:text-[#FF5E00]">✕</button>
                       </div>
                       {/* Components under parent */}
                       {comps.length > 0 && (
                         <ul className="mt-2 space-y-1">
                           {comps.map((c, idx) => (
-                              <li key={`${cartKey}-comp-${idx}`} className={`flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs ${c.kind === "NOTE" ? "bg-[#FEF3C7] dark:bg-[#7C2D12] text-[#92400E] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]" : "bg-[#F4F5F9] dark:bg-[#12131A] border border-[#E2E8F0]/60 dark:border-[#2A2B36] text-[#1E293B] dark:text-white"}`}>
+                              <li key={`${cartKey}-comp-${idx}`} className={`flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs ${c.kind === "NOTE" ? "bg-[#FEF3C7] dark:bg-[#7C2D12] text-[#92400E] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]" : "bg-[#F3F5F7] dark:bg-[#12131A] border border-[#E5E9EF]/60 dark:border-[#2A2B36] text-[#17212B] dark:text-white"}`}>
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate font-medium">
                                     {c.kind === "NOTE"
@@ -2447,7 +2448,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                                       type="button"
                                       aria-label={`decrease ${c.name} quantity`}
                                       onClick={() => updateExtraComponentQty(cartKey, c.extraItemId, (Number(c.quantity) || 0) > 1 ? Math.round(((Number(c.quantity) || 0) - 1) * 1000) / 1000 : Number(c.quantity))}
-                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#1E293B] dark:text-white"
+                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#17212B] dark:text-white"
                                     >
                                       −
                                     </button>
@@ -2456,7 +2457,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                                       type="button"
                                       aria-label={`increase ${c.name} quantity`}
                                       onClick={() => updateExtraComponentQty(cartKey, c.extraItemId, Math.min(100000, (Number(c.quantity) || 1) + 1))}
-                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#1E293B] dark:text-white"
+                                      className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] font-bold text-[#17212B] dark:text-white"
                                     >
                                       +
                                     </button>
@@ -2476,26 +2477,26 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                             setCompNote("");
                             setCompError("");
                           }}
-                          className={`flex-1 rounded-xl py-2 text-xs font-bold border ${editingComponent?.cartKey === cartKey && editingComponent?.kind === "NOTE" ? "bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-[#FFD600] dark:border-[#FF5E00]" : "bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]"}`}
+                          className={`flex-1 rounded-xl py-2 text-xs font-bold border ${editingComponent?.cartKey === cartKey && editingComponent?.kind === "NOTE" ? "bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border-[#FF5E00] dark:border-[#FF5E00]" : "bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]"}`}
                         >
                           + Note
                         </button>
                         <button
                           type="button"
                           onClick={() => openExtraPicker(cartKey)}
-                          className="flex-1 rounded-xl py-2 text-xs font-bold border bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]"
+                          className="flex-1 rounded-xl py-2 text-xs font-bold border bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]"
                         >
                           + {t('extraItem')}
                         </button>
                       </div>
                       {/* NOTE inline editor */}
                       {editingComponent?.cartKey === cartKey && editingComponent?.kind === "NOTE" && (
-                        <div className="mt-2 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] p-2">
-                          <input type="text" value={compNote} onChange={(e) => setCompNote(e.target.value)} placeholder="e.g. no onion, extra spicy" maxLength={500} className="w-full rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-2 text-sm text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]" />
+                        <div className="mt-2 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] p-2">
+                          <input type="text" value={compNote} onChange={(e) => setCompNote(e.target.value)} placeholder="e.g. no onion, extra spicy" maxLength={500} className="w-full rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-2 text-sm text-[#17212B] dark:text-white outline-none focus:border-[#FF5E00] dark:focus:border-[#FF5E00]" />
                           {compError && <p className="mt-1 text-xs text-[#DC2626]">{compError}</p>}
                           <div className="mt-2 flex gap-2">
-                            <button type="button" onClick={() => addNoteToCart(cartKey)} className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-2 text-xs font-bold text-[#1E293B] dark:text-white">Add Note</button>
-                            <button type="button" onClick={() => setEditingComponent(null)} className="flex-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Cancel</button>
+                            <button type="button" onClick={() => addNoteToCart(cartKey)} className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-2 text-xs font-bold text-white dark:text-white">Add Note</button>
+                            <button type="button" onClick={() => setEditingComponent(null)} className="flex-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-2 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">Cancel</button>
                           </div>
                         </div>
                       )}
@@ -2506,7 +2507,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
             </div>
 
             {orderDone && (
-              <div className="mx-4 mb-2 rounded-2xl border border-[#FFD600]/20 dark:border-[#FF5E00]/20 bg-[#FFD600]/15 dark:bg-[rgba(255,94,0,0.12)] px-4 py-3 text-center text-sm font-bold text-[#8A6D00] dark:text-[#FF8A3D]">
+              <div className="mx-4 mb-2 rounded-2xl border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 bg-[#FF5E00]/15 dark:bg-[rgba(255,94,0,0.12)] px-4 py-3 text-center text-sm font-bold text-[#344054] dark:text-[#FF8A3D]">
                 {`${t('ordered')}${orderDone.total != null ? ` (${orderDone.total} ETB)` : ''}`}
               </div>
             )}
@@ -2516,16 +2517,16 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               </div>
             )}
 
-            <div className="border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+            <div className="border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
               <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="font-semibold text-[#64748B] dark:text-[#94A3B8]">{t('cart')}</span>
-                <span className="font-bold text-[#1E293B] dark:text-white">{`${cartTotal} ETB`}</span>
+                <span className="font-semibold text-[#667085] dark:text-[#94A3B8]">{t('cart')}</span>
+                <span className="font-bold text-[#17212B] dark:text-white">{`${cartTotal} ETB`}</span>
               </div>
               <button
                 type="button"
                 disabled={submitting || pendingOrderConflict || (cartEntries.length === 0 && !pendingOrderSubmission)}
                 onClick={submitOrder}
-                className="w-full rounded-2xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-sm font-bold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:opacity-50"
+                className="w-full rounded-2xl bg-[#FF5E00] dark:bg-[#FF5E00] py-3 text-sm font-bold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:opacity-50"
               >
                 {submitting ? '...' : pendingOrderSubmission ? 'Retry Pending Order' : t('send')}
               </button>
@@ -2535,27 +2536,27 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
       )}
       {/* EXTRA ITEM PICKER — server catalog, quantity only */}
       {extraOpen && (
-        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 backdrop-blur-sm px-3 py-4" role="dialog" aria-modal="true" aria-label={t('extraItemTitle')}>
-          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3">
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 backdrop-blur-sm px-3 py-4" role="dialog" aria-modal="true" aria-label={t('extraItemTitle')}>
+          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-3">
               <div className="min-w-0">
-                <h2 className="text-base font-extrabold text-[#1E293B] dark:text-white">
+                <h2 className="text-base font-extrabold text-[#17212B] dark:text-white">
                   {t('extraItemTitle')}
                   {extraTarget && cart[extraTarget] ? ` · ${localizedName(cart[extraTarget].item, lang)}` : ''}
                 </h2>
-                <p className="mt-0.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">{t('extraItemHint')}</p>
+                <p className="mt-0.5 text-xs font-medium text-[#667085] dark:text-[#94A3B8]">{t('extraItemHint')}</p>
               </div>
               <button
                 type="button"
                 onClick={closeExtraPicker}
                 aria-label={t('close')}
-                className="shrink-0 rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#64748B] dark:text-[#94A3B8]"
+                className="shrink-0 rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#667085] dark:text-[#94A3B8]"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-2">
+            <div className="space-y-2 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-2">
               <input
                 type="search"
                 value={extraQuery}
@@ -2563,7 +2564,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                 placeholder={t('extraItemSearch')}
                 aria-label={t('extraItemSearch')}
                 maxLength={60}
-                className="h-10 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-sm font-medium text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                className="h-10 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 text-sm font-medium text-[#17212B] dark:text-white outline-none focus:border-[#FF5E00] dark:focus:border-[#FF5E00]"
               />
               {(() => {
                 const priceCheck = validateWaiterExtraPrice(extraPrice);
@@ -2572,7 +2573,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-3">
                       <label className="block">
-                        <span className="mb-1 block text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Quantity (in item unit) *</span>
+                        <span className="mb-1 block text-xs font-bold text-[#667085] dark:text-[#94A3B8]">Quantity (in item unit) *</span>
                         <input
                           type="number"
                           min="0.001"
@@ -2581,11 +2582,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           value={extraQty}
                           onChange={(e) => setExtraQty(e.target.value)}
                           aria-label="Extra Item quantity"
-                          className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                          className="h-9 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#17212B] dark:text-white outline-none focus:border-[#FF5E00] dark:focus:border-[#FF5E00]"
                         />
                       </label>
                       <label className="block">
-                        <span className="mb-1 block text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">Selling Price (ETB) *</span>
+                        <span className="mb-1 block text-xs font-bold text-[#667085] dark:text-[#94A3B8]">Selling Price (ETB) *</span>
                         <input
                           type="number"
                           min="0"
@@ -2595,11 +2596,11 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           onChange={(e) => setExtraPrice(e.target.value)}
                           placeholder="0.00"
                           aria-label="Extra Item selling price"
-                          className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#1E293B] dark:text-white outline-none focus:border-[#FFD600] dark:focus:border-[#FF5E00]"
+                          className="h-9 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 text-center text-sm font-bold text-[#17212B] dark:text-white outline-none focus:border-[#FF5E00] dark:focus:border-[#FF5E00]"
                         />
                       </label>
                     </div>
-                    <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                       Enter the total selling price (ETB) for this Extra entry (not a per-gram/per-ml rate).
                     </p>
                     {!qtyBasicCheck.ok && (
@@ -2617,7 +2618,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
               {extraLoading ? (
                 <div className="space-y-2">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="h-16 animate-pulse rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36]" />
+                    <div key={i} className="h-16 animate-pulse rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36]" />
                   ))}
                 </div>
               ) : extraError ? (
@@ -2630,7 +2631,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   )}
                 </div>
               ) : extraFiltered.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{t('extraItemEmpty')}</p>
+                <p className="py-10 text-center text-sm text-[#667085] dark:text-[#94A3B8]">{t('extraItemEmpty')}</p>
               ) : (
                 extraFiltered.map((cat) => {
                   const waiterUnit = String(cat.waiterUnit || cat.unit || '').trim();
@@ -2639,12 +2640,12 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                   const isUnavailable = cat.isAvailable === false;
                   const hasValidUnit = Boolean(waiterUnit);
                   return (
-                    <div key={cat.extraItemId} className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3">
+                    <div key={cat.extraItemId} className="flex items-center gap-3 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-white">{localizedName(cat, lang) || cat.nameText}</p>
+                          <p className="truncate text-sm font-semibold text-[#17212B] dark:text-white">{localizedName(cat, lang) || cat.nameText}</p>
                           {cat.consumingStation && (
-                            <span className="shrink-0 rounded-full bg-[#F4F5F9] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="shrink-0 rounded-full bg-[#F3F5F7] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold uppercase text-[#667085] dark:text-[#94A3B8]">
                               {cat.consumingStation}
                             </span>
                           )}
@@ -2653,7 +2654,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                           </span>
                         </div>
                         {hasValidUnit ? (
-                          <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="mt-0.5 text-xs text-[#667085] dark:text-[#94A3B8]">
                             {`Unit: ${waiterUnit}${rowQtyCheck.ok && priceCheck.ok ? ` · ${rowQtyCheck.quantity} ${waiterUnit} for ${priceCheck.price} ETB` : ''}`}
                           </p>
                         ) : (
@@ -2669,7 +2670,7 @@ const pushReadyToast = useCallback((orderNumber, tableNumber) => {
                         type="button"
                         disabled={isUnavailable || !hasValidUnit || !rowQtyCheck.ok || !priceCheck.ok}
                         onClick={() => addExtraItem(cat)}
-                        className="shrink-0 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white disabled:opacity-40"
+                        className="shrink-0 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-2 text-xs font-black uppercase tracking-wide text-white dark:text-white disabled:opacity-40"
                       >
                         {t('extraItemAdd')}
                       </button>

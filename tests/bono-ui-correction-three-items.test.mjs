@@ -41,38 +41,55 @@ describe("Task 2 — /pos card size and spacing", () => {
 });
 
 describe("Task 3 — homepage card spacing and icon background", () => {
-  test("sub-page list is separated from the card heading area", () => {
-    assert.match(home, /className=\{`mt-7 w-full \$\{/);
+  test("the unified portal grid uses explicit, responsive spacing", () => {
+    assert.match(home, /grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full/);
+    assert.match(home, /mt-auto pt-28 pb-3 sm:pt-40/);
     assert.doesNotMatch(home, /className=\{`mt-3 w-full \$\{/);
   });
 
-  test("primary card icon container background is transparent", () => {
-    assert.match(
-      home,
-      /h-14 w-14 items-center justify-center rounded-2xl bg-transparent text-\[var\(--c-accent\)\]/
-    );
+  test("primary card icon containers are transparent and accent-colored", () => {
+    assert.match(home, /bg-transparent text-\[var\(--c-accent\)\]/);
+    assert.match(home, /h-14 w-14 sm:h-16 sm:w-16/);
+    assert.match(home, /h-10 w-10 sm:h-12 sm:w-12/);
     assert.doesNotMatch(home, /bg-\[var\(--c-badge-bg\)\]/);
-    assert.match(home, /<Icon size=\{36\} stroke=\{1\.5\} aria-hidden="true" \/>/);
+    assert.match(home, /<PortalIcon role=\{portal\.role\} \/>/);
   });
 
-  test("card structure, labels and routes are unchanged", () => {
-    assert.equal((home.match(/href: "\//g) || []).length, 2);
-    assert.ok(home.includes('href: "/pos"'));
-    assert.ok(home.includes('href: "/room"'));
-    assert.match(home, /grid grid-cols-2 gap-x-3 gap-y-2/);
-    assert.match(home, /flex flex-col gap-2/);
+  test("card structure, labels and routes come from the shared unified catalog", () => {
+    assert.match(home, /UNIFIED_PORTALS\.map/);
+    assert.match(home, /<PinLoginModal/);
+    for (const role of [
+      "MANAGER",
+      "CASHIER",
+      "RECEPTION",
+      "WAITER",
+      "KITCHEN",
+      "BARISTA",
+      "HOT_DRINK",
+    ]) {
+      assert.ok(catalog.includes(`role: "${role}"`), role);
+    }
+    for (const route of [
+      "/manager/reports",
+      "/cashier",
+      "/hotel/reception",
+      "/waiter",
+      "/kds",
+      "/barista",
+      "/jebena",
+    ]) {
+      assert.ok(catalog.includes(`route: "${route}"`), route);
+    }
     for (const label of [
       "Manager Reports",
       "Cashier Portal",
+      "Reception",
       "Waiter Portal",
       "Kitchen Display",
       "Barista Display",
-      "Jebena Buna",
-      "Reception",
-      "Room Management",
-      "Room Reports",
+      "JEBENA BUNA",
     ]) {
-      assert.ok(home.includes(`label: "${label}"`), label);
+      assert.ok(catalog.includes(`fallbackTitle: "${label}"`), label);
     }
   });
 });

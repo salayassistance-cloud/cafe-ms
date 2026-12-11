@@ -236,7 +236,7 @@ describe('WP-2J StationWorkspaceClient Security & Read-Only Contract', () => {
     assert.match(clientSrc, /className="mt-3 flex flex-wrap gap-2"/);
     assert.match(
       clientSrc,
-      /border-\[#FFD600\] bg-\[#FFD600\] text-\[#1E293B\].*dark:border-\[#FF5E00\] dark:bg-\[#FF5E00\] dark:text-white/
+      /border-\[#FF5E00\] bg-\[#FF5E00\] text-white.*dark:border-\[#FF5E00\] dark:bg-\[#FF5E00\] dark:text-white/
     );
 
     // All three station short titles (without Workspace)

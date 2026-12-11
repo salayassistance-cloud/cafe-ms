@@ -176,11 +176,16 @@ export default function InHousePanel({
   }, [request, query, requestSignature, from, to, t]);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      load();
-    }, 0);
+    // Kick the request off in a microtask: this runs before the browser paints
+    // (no 0 ms macrotask delay) and keeps setState out of the effect body. The
+    // cleanup aborts the previous controller, so rapid preset clicks never
+    // leave two requests racing.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) load();
+    });
     return () => {
-      clearTimeout(timeoutId);
+      cancelled = true;
       abortRef.current?.abort();
     };
   }, [load, refreshToken]);
@@ -194,16 +199,22 @@ export default function InHousePanel({
         <SectionHeader
           title={t("inhouse.title")}
           action={
-            <button type="button" className={BTN_SECONDARY} onClick={load} disabled={pending}>
-              <IconRefresh className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
-              {t("common.refresh")}
+            <button
+              type="button"
+              className={`${BTN_SECONDARY} !px-2.5`}
+              onClick={load}
+              disabled={pending}
+              aria-label={t("common.refresh")}
+              title={t("common.refresh")}
+            >
+              <IconRefresh className={`h-4 w-4 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
             </button>
           }
         />
 
         <div className="mt-4 flex flex-wrap items-end gap-3 xl:flex-nowrap">
           <div className="w-full shrink-0 sm:w-52">
-            <label htmlFor="stay-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <label htmlFor="stay-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               {t("inhouse.view")}
             </label>
             <select
@@ -244,13 +255,13 @@ export default function InHousePanel({
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+        <div className="overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
           <table
             className="w-full min-w-[900px] text-left text-sm"
             aria-busy={pending}
           >
             <caption className="sr-only">{t("inhouse.caption")}</caption>
-            <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+            <thead className="bg-[#F3F5F7] text-[11px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.guest")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.room")}</th>
@@ -260,8 +271,12 @@ export default function InHousePanel({
                 <th scope="col" className="px-4 py-2.5 text-right font-extrabold">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
-              {pending ? (
+            <tbody
+              className={`divide-y divide-[#E5E9EF] transition-opacity dark:divide-[#2A2B36] ${
+                pending && items.length > 0 ? "opacity-60" : ""
+              }`}
+            >
+              {pending && items.length === 0 ? (
                 <LoadingRow label={t("common.loadingStays")} colSpan={6} />
               ) : items.length === 0 ? (
                 <EmptyState
@@ -273,31 +288,31 @@ export default function InHousePanel({
                 items.map((stay) => (
                   <tr key={stay.id} className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#1E293B] dark:text-white">
+                      <p className="font-semibold text-[#17212B] dark:text-white">
                         {stay.guest?.fullName || stay.guestSnapshot?.fullName || t("common.guestDetailsUnavailable")}
                       </p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {stay.guest?.phone || stay.guestSnapshot?.phone || t("common.noPhone")}
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#1E293B] dark:text-white">
+                      <p className="font-semibold text-[#17212B] dark:text-white">
                         {stay.room?.roomNumber ? t("res.roomNumber", { number: stay.room.roomNumber }) : "—"}
                       </p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {stay.roomType?.name || stay.roomTypeSnapshot?.name || "—"}
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#1E293B] dark:text-white">
+                      <p className="font-semibold text-[#17212B] dark:text-white">
                         {formatEthiopianLocalDate(stay.checkedInLocalDate, lang) || "—"}
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#1E293B] dark:text-white">
+                      <p className="font-semibold text-[#17212B] dark:text-white">
                         {formatEthiopianLocalDate(stay.departureLocalDate, lang) || "—"}
                       </p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {t("res.nightsAdults", {
                           nights: stay.reservationNights,
                           nightLabel:
@@ -356,7 +371,7 @@ export default function InHousePanel({
             </tbody>
           </table>
         </div>
-        {!pending && resultsCurrent && items.length > 0 ? (
+        {!error && items.length > 0 ? (
           <Pagination
             total={total}
             limit={PAGE_SIZE}
@@ -574,14 +589,14 @@ function CheckOutModal({ request, stay, onClose, onOpenFolio, onCheckedOut }) {
         {t("checkout.info")}
       </Banner>
 
-      <div className="mb-3 rounded-2xl border border-[#E2E8F0] p-3 space-y-2 dark:border-[#2A2B36]">
+      <div className="mb-3 rounded-2xl border border-[#E5E9EF] p-3 space-y-2 dark:border-[#2A2B36]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+          <span className="text-xs font-extrabold text-[#17212B] dark:text-white">
             {t("checkout.previewTitle")}
           </span>
           <button
             type="button"
-            className="text-xs font-bold text-[#64748B] hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:text-white"
+            className="text-xs font-bold text-[#667085] hover:text-[#17212B] dark:text-[#94A3B8] dark:hover:text-white"
             onClick={() => setPreviewNonce((n) => n + 1)}
             disabled={previewBusy || busy}
           >
@@ -590,7 +605,7 @@ function CheckOutModal({ request, stay, onClose, onOpenFolio, onCheckedOut }) {
         </div>
 
         {previewBusy ? (
-          <div className="flex items-center gap-2 py-2 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+          <div className="flex items-center gap-2 py-2 text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
             <Spinner />
             {t("checkout.previewLoading")}
           </div>
@@ -638,7 +653,7 @@ function CheckOutModal({ request, stay, onClose, onOpenFolio, onCheckedOut }) {
           <textarea
             id="check-out-note"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={note}
             onChange={(event) => setNote(event.target.value)}
             disabled={busy}
@@ -906,7 +921,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-10 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+        <div className="flex items-center justify-center gap-2 py-10 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
           <Spinner />
           {t("common.loadingFolio")}
         </div>
@@ -962,12 +977,12 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           </div>
 
           <section aria-labelledby="folio-charges-heading">
-            <h3 id="folio-charges-heading" className="text-sm font-extrabold text-[#1E293B] dark:text-white">
+            <h3 id="folio-charges-heading" className="text-sm font-extrabold text-[#17212B] dark:text-white">
               {t("folio.chargesHeading")}
             </h3>
-            <div className="mt-2 overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+            <div className="mt-2 overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-[#F4F5F9] text-[10px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+                <thead className="bg-[#F3F5F7] text-[10px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colCategory")}</th>
                     <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colDescription")}</th>
@@ -978,23 +993,23 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                     <th scope="col" className="px-3 py-2 text-right font-extrabold">{t("folio.colAction")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+                <tbody className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
                   {charges.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-3 py-5 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={7} className="px-3 py-5 text-center text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
                         {t("folio.noCharges")}
                       </td>
                     </tr>
                   ) : (
                     charges.map((charge) => (
                       <tr key={charge.id} className={charge.status === "VOIDED" ? "opacity-60" : ""}>
-                        <td className="px-3 py-2 text-xs font-bold text-[#1E293B] dark:text-white">
+                        <td className="px-3 py-2 text-xs font-bold text-[#17212B] dark:text-white">
                           {humanizeStatus(charge.category)}
                         </td>
                         <td className="px-3 py-2 font-medium">
                           <div>{charge.description}</div>
                           {charge.status === "VOIDED" && charge.voidReason ? (
-                            <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                            <div className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                               {charge.voidReason}
                             </div>
                           ) : null}
@@ -1008,7 +1023,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                         <td className="px-3 py-2">
                           <StatusBadge status={charge.status} />
                         </td>
-                        <td className="px-3 py-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <td className="px-3 py-2 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                           {formatDateTime(charge.postedAt)}
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -1021,7 +1036,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                               {t("folio.chargeVoid")}
                             </button>
                           ) : (
-                            <span className="text-[11px] font-medium text-[#94A3B8]">—</span>
+                            <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">—</span>
                           )}
                         </td>
                       </tr>
@@ -1032,8 +1047,8 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
             </div>
 
             {canPostCharge ? (
-              <form onSubmit={handlePostCharge} className="mt-3 rounded-2xl border border-[#E2E8F0] p-3 space-y-3 dark:border-[#2A2B36]" noValidate>
-                <p className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+              <form onSubmit={handlePostCharge} className="mt-3 rounded-2xl border border-[#E5E9EF] p-3 space-y-3 dark:border-[#2A2B36]" noValidate>
+                <p className="text-xs font-extrabold text-[#17212B] dark:text-white">
                   {t("folio.addCharge")}
                 </p>
                 {chargeError ? (
@@ -1183,12 +1198,12 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
           </section>
 
           <section aria-labelledby="folio-payments-heading">
-            <h3 id="folio-payments-heading" className="text-sm font-extrabold text-[#1E293B] dark:text-white">
+            <h3 id="folio-payments-heading" className="text-sm font-extrabold text-[#17212B] dark:text-white">
               {t("folio.recordedPayments")}
             </h3>
-            <div className="mt-2 overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+            <div className="mt-2 overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
               <table className="w-full min-w-[620px] text-left text-sm">
-                <thead className="bg-[#F4F5F9] text-[10px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+                <thead className="bg-[#F3F5F7] text-[10px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colPayment")}</th>
                     <th scope="col" className="px-3 py-2 font-extrabold">{t("folio.colAmount")}</th>
@@ -1198,17 +1213,17 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                     <th scope="col" className="px-3 py-2 text-right font-extrabold">{t("folio.colAction")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+                <tbody className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
                   {payments.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-6 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                      <td colSpan={6} className="px-3 py-6 text-center text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
                         {t("folio.noPayments")}
                       </td>
                     </tr>
                   ) : (
                     payments.map((payment) => (
                       <tr key={payment.id}>
-                        <td className="px-3 py-2 font-bold text-[#1E293B] dark:text-white">
+                        <td className="px-3 py-2 font-bold text-[#17212B] dark:text-white">
                           {payment.paymentNumber || "—"}
                         </td>
                         <td className="px-3 py-2 font-semibold">
@@ -1222,7 +1237,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                         <td className="px-3 py-2">
                           <StatusBadge status={payment.reversed ? "REFUNDED" : payment.status} />
                         </td>
-                        <td className="px-3 py-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <td className="px-3 py-2 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                           {formatDateTime(payment.recordedAt)}
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -1235,7 +1250,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                               {t("folio.refund")}
                             </button>
                           ) : (
-                            <span className="text-[11px] font-medium text-[#94A3B8]">—</span>
+                            <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">—</span>
                           )}
                         </td>
                       </tr>
@@ -1246,12 +1261,12 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
             </div>
           </section>
 
-          <section aria-labelledby="folio-record-heading" className="rounded-2xl border border-[#E2E8F0] p-3 dark:border-[#2A2B36]">
-            <h3 id="folio-record-heading" className="text-sm font-extrabold text-[#1E293B] dark:text-white">
+          <section aria-labelledby="folio-record-heading" className="rounded-2xl border border-[#E5E9EF] p-3 dark:border-[#2A2B36]">
+            <h3 id="folio-record-heading" className="text-sm font-extrabold text-[#17212B] dark:text-white">
               {t("folio.recordPayment")}
             </h3>
             {!canRecord ? (
-              <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-1 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                 {folio.available === false
                   ? t("folio.recordDisabledUnavailable")
                   : t("folio.recordDisabledSettled")}
@@ -1311,7 +1326,7 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
                     </button>
                   </div>
                 </div>
-                <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                   {t("folio.recordNote")}
                 </p>
               </form>
@@ -1361,11 +1376,11 @@ function FolioModal({ request, stay, onClose, notify, onChanged }) {
 
 function SummaryTile({ label, value }) {
   return (
-    <div className="rounded-xl bg-[#F4F5F9] px-3 py-2 dark:bg-[#252631]">
-      <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+    <div className="rounded-xl bg-[#F3F5F7] px-3 py-2 dark:bg-[#252631]">
+      <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
         {label}
       </p>
-      <p className="mt-0.5 text-sm font-black text-[#1E293B] dark:text-white">{value}</p>
+      <p className="mt-0.5 text-sm font-black text-[#17212B] dark:text-white">{value}</p>
     </div>
   );
 }
@@ -1443,7 +1458,7 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
         </Banner>
       ) : null}
       <form id="hotel-void-payment" onSubmit={handleSubmit} className="space-y-3">
-        <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+        <p className="text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
           {t("void.paymentReference")}: {payment.paymentNumber || payment.id}
         </p>
         <Field
@@ -1455,7 +1470,7 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
           <textarea
             id="void-reason"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             disabled={busy}
@@ -1486,7 +1501,7 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
           <textarea
             id="void-refund-details"
             rows={2}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={refundDetails}
             onChange={(event) => setRefundDetails(event.target.value)}
             disabled={busy}
@@ -1503,7 +1518,7 @@ function VoidPaymentModal({ request, payment, onClose, onVoided }) {
           />
           <span>
             {t("void.confirm")}
-            <span className="mt-0.5 block font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <span className="mt-0.5 block font-medium text-[#667085] dark:text-[#94A3B8]">
               {t("void.confirmHint")}
             </span>
           </span>
@@ -1582,7 +1597,7 @@ function VoidChargeModal({ request, charge, onClose, onVoided }) {
           <textarea
             id="void-charge-reason"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             disabled={busy}
@@ -1726,7 +1741,7 @@ function ExtendStayModal({ request, stay, onClose, onExtended }) {
           <Field label={t("extend.currentDeparture")} htmlFor="extend-current-departure">
             <div
               id="extend-current-departure"
-              className="flex h-9 items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm font-semibold text-[#64748B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-[#94A3B8]"
+              className="flex h-9 items-center rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] px-3 text-sm font-semibold text-[#667085] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-[#94A3B8]"
             >
               {formatEthiopianLocalDate(currentDepartureYmd, lang) || "—"}
             </div>
@@ -1746,26 +1761,26 @@ function ExtendStayModal({ request, stay, onClose, onExtended }) {
 
         <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-xs dark:bg-[#252631]">
           <div>
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[10px] font-bold uppercase text-[#667085] dark:text-[#94A3B8]">
               {t("extend.additionalNights")}
             </p>
-            <p className="mt-0.5 font-black text-[#1E293B] dark:text-white">
+            <p className="mt-0.5 font-black text-[#17212B] dark:text-white">
               {additionalNights}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[10px] font-bold uppercase text-[#667085] dark:text-[#94A3B8]">
               {t("extend.nightlyRate")}
             </p>
-            <p className="mt-0.5 font-bold tabular-nums text-[#1E293B] dark:text-white">
+            <p className="mt-0.5 font-bold tabular-nums text-[#17212B] dark:text-white">
               {formatMoney(nightlyRate)}
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[10px] font-bold uppercase text-[#667085] dark:text-[#94A3B8]">
               {t("extend.additionalAmount")}
             </p>
-            <p className="mt-0.5 font-black tabular-nums text-[#1E293B] dark:text-white">
+            <p className="mt-0.5 font-black tabular-nums text-[#17212B] dark:text-white">
               {formatMoney(additionalAmount)}
             </p>
           </div>

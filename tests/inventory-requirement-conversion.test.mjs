@@ -308,7 +308,7 @@ describe("integration source contracts", () => {
     assert.ok(validateEnd > validateStart, "validateRequirements must be bounded");
     assert.ok(service.includes('from "@/lib/inventoryRequirementConversion"'));
     assert.ok(validate.includes("convertRequirementToStockUnit("));
-    assert.ok(validate.includes("mergeRequirements(items)"));
+    assert.ok(validate.includes("normalizeAndMergeRequirements(eligibleItems)"));
   });
 
   test("sameUnit fast path precedes conversion", () => {
@@ -336,8 +336,8 @@ describe("integration source contracts", () => {
   });
 
   test("reconciliation writes shortage state and discards legacy approval", () => {
-    assert.ok(service.includes('nextStatus = "INSUFFICIENT_STOCK"'));
-    assert.ok(service.includes("const shortage = finalItems.some"));
+    assert.ok(service.includes('nextStatus = finalUnresolved ? "INSUFFICIENT_STOCK" : plan.status'));
+    assert.ok(service.includes("buildShortageFingerprint(requirementFp, finalItems)"));
     assert.ok(service.includes("approval: null"));
     assert.equal(service.includes('nextStatus = "APPROVAL_REQUIRED"'), false);
     assert.equal(service.includes('"APPROVAL_STALE"'), false);

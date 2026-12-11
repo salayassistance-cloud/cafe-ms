@@ -1,22 +1,23 @@
 "use client";
 
 import EthiopianDateRangePicker from "@/app/components/EthiopianDateRangePicker";
+import { IconX } from "@tabler/icons-react";
 import {
   RECEPTION_DATE_PRESETS,
   RECEPTION_PRESET_LABEL_KEYS,
+  getReceptionDefaultFilter,
   getReceptionManualFilter,
   getReceptionPresetFilter,
 } from "@/lib/hotel/receptionDatePresets";
 import {
+  RECEPTION_CLEAR_BUTTON_CLASS,
   RECEPTION_FILTER_ROOT_CLASS,
   RECEPTION_FILTER_ROW_CLASS,
   RECEPTION_PICKER_WRAPPER_CLASS,
   RECEPTION_PRESET_STRIP_CLASS,
-  RECEPTION_STATUS_SLOT_CLASS,
   getReceptionPresetButtonClass,
 } from "@/lib/hotel/receptionDatePresetUi";
 import { useHotelI18n } from "./HotelI18n";
-import { Spinner } from "./ui";
 
 // Reception date filter.
 //
@@ -24,12 +25,13 @@ import { Spinner } from "./ui";
 // component never infers the selected preset from the date values: preset
 // identity and bounds are always committed together.
 //
-// Layout is a single horizontal, background-free row: calendar, then the six
-// neutral preset buttons, then a reserved busy slot. Status/View selects live
-// outside this component in the same parent row, so the presets never share
-// their background card. Every control has fixed geometry, and the busy slot is
-// always present (only its visibility changes), so selecting a preset cannot
-// reflow the row.
+// Layout is a single horizontal, background-free row: calendar, then the five
+// neutral preset buttons, then an optional Clear control. Status/View selects
+// live outside this component in the same parent row, so the presets never
+// share their background card. Every control has fixed geometry, so selecting a
+// preset cannot reflow the row. Refreshing is signalled non-visually through
+// the group's aria-busy attribute; the toolbar itself never shows a spinner or
+// "Refreshing" label when a preset changes.
 export default function ReceptionDateFilter({
   label,
   from,
@@ -75,9 +77,25 @@ export default function ReceptionDateFilter({
     commit(next.from, next.to, next.preset);
   }
 
+  // Clear restores the original default: today's Addis civil day with no
+  // highlighted preset. It is the same state the page starts in, so the query
+  // keeps its date restriction instead of widening to "all dates".
+  function handleClear() {
+    if (disabled) return;
+    const next = getReceptionDefaultFilter();
+    if (
+      next.preset === activePreset &&
+      next.from === cleanFrom &&
+      next.to === cleanTo
+    ) {
+      return;
+    }
+    commit(next.from, next.to, next.preset);
+  }
+
   return (
     <div className={RECEPTION_FILTER_ROOT_CLASS}>
-      <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+      <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
         {label}
       </span>
       <div
@@ -113,22 +131,20 @@ export default function ReceptionDateFilter({
               </button>
             );
           })}
-        </div>
 
-        <div
-          className={RECEPTION_STATUS_SLOT_CLASS}
-          role="status"
-          aria-live="polite"
-          title={busy ? t("common.refreshing") : undefined}
-        >
-          <span
-            className={`inline-flex min-w-0 items-center gap-1.5 ${
-              busy ? "" : "invisible"
-            }`}
-          >
-            <Spinner className="h-3 w-3 shrink-0" />
-            <span className="truncate">{t("common.refreshing")}</span>
-          </span>
+          {activePreset ? (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={handleClear}
+              aria-label={t("common.clear")}
+              title={t("common.clear")}
+              className={RECEPTION_CLEAR_BUTTON_CLASS}
+            >
+              <IconX className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("common.clear")}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

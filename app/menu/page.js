@@ -366,7 +366,7 @@ export default function MenuPage() {
   const priceOf = (p) => formatPrice(convertPrice(p || 0, currency), currency);
 
   return (
-    <div className="w-full md:max-w-[420px] lg:max-w-[440px] mx-auto h-[100dvh] max-h-[100dvh] md:h-[100vh] md:max-h-[100vh] min-h-[100dvh] overflow-hidden bg-[#F4F5F9] dark:bg-[#12131A] flex flex-col md:shadow-[0_4px_24px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)] md:rounded-[10px] relative font-[family-name:var(--font-geist-sans)] font-light">
+    <div className="w-full md:max-w-[420px] lg:max-w-[440px] mx-auto h-[100dvh] max-h-[100dvh] md:h-[100vh] md:max-h-[100vh] min-h-[100dvh] overflow-hidden bg-[#F3F5F7] dark:bg-[#12131A] flex flex-col md:shadow-[0_4px_24px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)] md:rounded-[10px] relative font-light">
       {/* Local style: banner auto-scroll marquee + light menu typography helpers */}
       <style>{`
         @keyframes menu-banner-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -374,9 +374,9 @@ export default function MenuPage() {
         .menu-banner-viewport:hover .menu-banner-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .menu-banner-track { animation: none; } }
       `}</style>
-      <div className="flex flex-1 flex-col bg-[#F4F5F9] dark:bg-[#12131A] text-[#1E293B] dark:text-white pb-8 h-full max-h-full min-h-0 overflow-hidden">
+      <div className="flex flex-1 flex-col bg-[#F3F5F7] dark:bg-[#12131A] text-[#17212B] dark:text-white pb-8 h-full max-h-full min-h-0 overflow-hidden">
       {/* HEADER — Sunshine Yellow in light, transparent in dark */}
-      <header className="sticky top-0 z-40 bg-[#FFDC00] dark:bg-transparent border-b border-[#E2E8F0]/60 dark:border-transparent dark:border-none pt-[env(safe-area-inset-top)] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-none backdrop-blur">
+      <header className="sticky top-0 z-40 bg-[#FF5E00] dark:bg-transparent border-b border-[#E5E9EF]/60 dark:border-transparent dark:border-none pt-[env(safe-area-inset-top)] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-none backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 pb-3 pt-3">
           {/* LEFT — Hotel Logo + Brand Name */}
           <div className="flex items-center gap-2.5 min-w-0">
@@ -391,7 +391,7 @@ export default function MenuPage() {
               ) : null}
             </div>
               <div className="min-w-0 leading-tight">
-                <h1 className="truncate text-[13px] font-semibold tracking-wide text-[#1E293B] dark:text-white">{branding.name}</h1>
+                <h1 className="truncate text-[13px] font-semibold tracking-wide text-white dark:text-white">{branding.name}</h1>
               </div>
           </div>
 
@@ -405,7 +405,7 @@ export default function MenuPage() {
                 aria-label="Language"
                 aria-haspopup="menu"
                 aria-expanded={langMenuOpen}
-                className="flex h-8 items-center gap-1 rounded-full border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2.5 text-[11px] font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+                className="flex h-8 items-center gap-1 rounded-full border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-2.5 text-[11px] font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
               >
                 <span>{LANGUAGES.find((l) => l.code === lang)?.short || lang}</span>
                 <span className="text-[10px] leading-none" aria-hidden="true">▼</span>
@@ -413,7 +413,7 @@ export default function MenuPage() {
               {langMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2 w-36 origin-top-right overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                  className="absolute right-0 top-full z-50 mt-2 w-36 origin-top-right overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                 >
                   {LANGUAGES.map((lo) => (
                     <button
@@ -426,13 +426,13 @@ export default function MenuPage() {
                       }}
                       className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold transition-colors ${
                         lo.code === lang
-                          ? 'bg-[#FFD600]/15 text-[#1E293B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
-                          : 'text-[#1E293B] dark:text-white hover:bg-[#F4F5F9] dark:hover:bg-[#252631]'
+                          ? 'bg-[#FF5E00]/15 text-[#17212B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
+                          : 'text-[#17212B] dark:text-white hover:bg-[#F3F5F7] dark:hover:bg-[#252631]'
                       }`}
                     >
                       <span>{lo.label}</span>
                       {lo.code === lang && (
-                        <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3 text-[#FFD600] dark:text-[#FF5E00]" aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none" className="h-3 w-3 text-[#FF5E00] dark:text-[#FF5E00]" aria-hidden="true">
                           <path d="M2.5 6l2.5 2.5L9.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       )}
@@ -447,7 +447,7 @@ export default function MenuPage() {
               type="button"
               onClick={() => setCurrency((c) => (c === 'ETB' ? 'USD' : 'ETB'))}
               aria-label="Currency"
-              className="flex h-8 items-center rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-2.5 text-[11px] font-extrabold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+              className="flex h-8 items-center rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] px-2.5 text-[11px] font-extrabold text-white dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
             >
               {currency}
             </button>
@@ -459,12 +459,12 @@ export default function MenuPage() {
         </div>
       </header>
 
-      <main className="relative z-0 mx-auto w-full max-w-3xl bg-[#F4F5F9] dark:bg-[#12131A] px-4 py-4 pb-8 space-y-5 flex-1 overflow-y-auto custom-scrollbar">
+      <main className="relative z-0 mx-auto w-full max-w-3xl bg-[#F3F5F7] dark:bg-[#12131A] px-4 py-4 pb-8 space-y-5 flex-1 overflow-y-auto custom-scrollbar">
         {/* SEARCH + FILTER — part of the scrolling content layer (scrolls behind navbar) */}
         <div className="mb-3">
-          <div className="flex w-full items-center justify-between rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-1.5 pl-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+          <div className="flex w-full items-center justify-between rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-1.5 pl-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
           <div className="flex min-w-0 flex-1 items-center mr-2">
-            <svg viewBox="0 0 24 24" fill="none" className="mr-2.5 h-5 w-5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" className="mr-2.5 h-5 w-5 shrink-0 text-[#667085] dark:text-[#94A3B8]" aria-hidden="true">
               <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
               <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -474,14 +474,14 @@ export default function MenuPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={tx('search')}
               aria-label="Search menu"
-              className="w-full bg-transparent border-none pl-1 pr-1 text-[11px] sm:text-xs text-[#1E293B] dark:text-white placeholder-[#64748B] dark:placeholder-[#94A3B8] focus:outline-none"
+              className="w-full bg-transparent border-none pl-1 pr-1 text-[11px] sm:text-xs text-[#17212B] dark:text-white placeholder-[#667085] dark:placeholder-[#94A3B8] focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631] hover:text-[#1E293B] dark:hover:text-white"
+                className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631] hover:text-[#17212B] dark:hover:text-white"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                   <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -497,7 +497,7 @@ export default function MenuPage() {
               aria-haspopup="menu"
               aria-expanded={filterOpen}
               aria-label={tx('filter')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
                 <path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -506,9 +506,9 @@ export default function MenuPage() {
             {filterOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-56 origin-top-right overflow-y-auto rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-56 origin-top-right overflow-y-auto rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
               >
-                <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#94A3B8]">
                   {tx('sortLabel')}
                 </p>
                 {[
@@ -531,18 +531,18 @@ export default function MenuPage() {
                       }}
                       className={`flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-semibold transition-colors ${
                         active
-                          ? 'bg-[#FFD600]/15 text-[#1E293B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
-                          : 'text-[#1E293B] dark:text-white hover:bg-[#F4F5F9] dark:hover:bg-[#252631]'
+                          ? 'bg-[#FF5E00]/15 text-[#17212B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
+                          : 'text-[#17212B] dark:text-white hover:bg-[#F3F5F7] dark:hover:bg-[#252631]'
                       }`}
                     >
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                          active ? 'bg-[#FFD600] dark:bg-[#FF5E00] border-[#FFD600] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
+                          active ? 'bg-[#FF5E00] dark:bg-[#FF5E00] border-[#FF5E00] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
                         }`}
                         aria-hidden="true"
                       >
                         {active && (
-                          <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-[#1E293B] dark:text-white" aria-hidden="true">
+                          <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-white dark:text-white" aria-hidden="true">
                             <path d="M2.5 6l2.5 2.5L9.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
@@ -551,8 +551,8 @@ export default function MenuPage() {
                     </button>
                   );
                 })}
-                <div className="my-1 border-t border-[#E2E8F0]/60 dark:border-[#2A2B36]" />
-                <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                <div className="my-1 border-t border-[#E5E9EF]/60 dark:border-[#2A2B36]" />
+                <p className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#94A3B8]">
                   {tx('dietLabel')}
                 </p>
                 {[
@@ -572,18 +572,18 @@ export default function MenuPage() {
                       }}
                       className={`flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-semibold transition-colors ${
                         active
-                          ? 'bg-[#FFD600]/15 text-[#1E293B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
-                          : 'text-[#1E293B] dark:text-white hover:bg-[#F4F5F9] dark:hover:bg-[#252631]'
+                          ? 'bg-[#FF5E00]/15 text-[#17212B] dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF5E00]'
+                          : 'text-[#17212B] dark:text-white hover:bg-[#F3F5F7] dark:hover:bg-[#252631]'
                       }`}
                     >
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                          active ? 'bg-[#FFD600] dark:bg-[#FF5E00] border-[#FFD600] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
+                          active ? 'bg-[#FF5E00] dark:bg-[#FF5E00] border-[#FF5E00] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'
                         }`}
                         aria-hidden="true"
                       >
                         {active && (
-                          <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-[#1E293B] dark:text-white" aria-hidden="true">
+                          <svg viewBox="0 0 12 12" fill="none" className="h-2.5 w-2.5 text-white dark:text-white" aria-hidden="true">
                             <path d="M2.5 6l2.5 2.5L9.5 3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
@@ -600,15 +600,15 @@ export default function MenuPage() {
 
         {/* SPECIAL & NEW — horizontal scrollable banner */}
         <section>
-          <h2 className="mb-3 text-[15px] font-medium text-[#1E293B] dark:text-white">{tx('special')}</h2>
+          <h2 className="mb-3 text-[15px] font-medium text-[#17212B] dark:text-white">{tx('special')}</h2>
           {loading ? (
             <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
               {Array.from({ length: 6 }).map((_, idx) => (
-                <div key={`sp-skel-${idx}`} className="h-28 w-80 max-w-[calc(100vw-2rem)] shrink-0 animate-pulse rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]" />
+                <div key={`sp-skel-${idx}`} className="h-28 w-80 max-w-[calc(100vw-2rem)] shrink-0 animate-pulse rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]" />
               ))}
             </div>
           ) : specialItems.length === 0 ? (
-            <div className="flex min-h-[12rem] items-center justify-center text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{tx('empty')}</div>
+            <div className="flex min-h-[12rem] items-center justify-center text-center text-sm text-[#667085] dark:text-[#94A3B8]">{tx('empty')}</div>
           ) : (
             <div className="menu-banner-viewport overflow-hidden">
               <div className="menu-banner-track flex w-max gap-3 pb-1">
@@ -620,37 +620,37 @@ export default function MenuPage() {
                   return (
                     <article
                       key={`special-${bIdx}-${item._id}`}
-                      className="flex w-80 max-w-[calc(100vw-2rem)] shrink-0 snap-start gap-4 rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]"
+                      className="flex w-80 max-w-[calc(100vw-2rem)] shrink-0 snap-start gap-4 rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]"
                     >
                       {/* LEFT — badge · title · subtitle · price + action */}
                       <div className="flex min-w-0 flex-1 flex-col">
-                        <span className="self-start rounded-full border border-[#FFD600]/20 bg-[#FFD600]/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#8A6D00] dark:border-[#FF5E00]/20 dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D]">
+                        <span className="self-start rounded-full border border-[#FF5E00]/20 bg-[#FF5E00]/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#344054] dark:border-[#FF5E00]/20 dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D]">
                           {tx('badgeSpecial')}
                         </span>
-                        <h3 className="mt-2 truncate text-[15px] font-medium text-[#1E293B] dark:text-white">
+                        <h3 className="mt-2 truncate text-[15px] font-medium text-[#17212B] dark:text-white">
                           {localizedName(item, lang)}
                         </h3>
                         {description && (
-                          <p className="mt-1 line-clamp-2 text-xs opacity-80 text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="mt-1 line-clamp-2 text-xs opacity-80 text-[#667085] dark:text-[#94A3B8]">
                             {description}
                           </p>
                         )}
                         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                          <span className="whitespace-nowrap text-base font-bold text-[#1E293B] dark:text-white">
+                          <span className="whitespace-nowrap text-base font-bold text-[#17212B] dark:text-white">
                             {priceOf(item.price)}
                           </span>
                           {!available ? (
-                            <span className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-2.5 py-1.5 text-[10px] font-bold text-[#94A3B8]">
+                            <span className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-2.5 py-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
                               {reviewRequired ? tx('reviewRequired') : tx('outStock')}
                             </span>
                           ) : inCart ? (
-                            <div className="flex items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-1.5 py-1">
-                              <button type="button" onClick={() => changeQty(item._id, -1)} aria-label="decrease quantity" className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    ">−</button>
-                              <span className="min-w-4 text-center text-xs font-bold text-[#1E293B] dark:text-white">{inCart.qty}</span>
-                              <button type="button" onClick={() => changeQty(item._id, 1)} aria-label="increase quantity" className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out    ">+</button>
+                            <div className="flex items-center justify-center gap-1.5 rounded-full border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-1.5 py-1">
+                              <button type="button" onClick={() => changeQty(item._id, -1)} aria-label="decrease quantity" className="flex h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    ">−</button>
+                              <span className="min-w-4 text-center text-xs font-bold text-[#17212B] dark:text-white">{inCart.qty}</span>
+                              <button type="button" onClick={() => changeQty(item._id, 1)} aria-label="increase quantity" className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out    ">+</button>
                             </div>
                           ) : (
-                            <button type="button" onClick={() => addToCart(item)} disabled={!available} aria-label="+ Add" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-lg font-black leading-none text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50">
+                            <button type="button" onClick={() => addToCart(item)} disabled={!available} aria-label="+ Add" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-lg font-black leading-none text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50">
                               +
                             </button>
                           )}
@@ -671,15 +671,15 @@ export default function MenuPage() {
 
         {/* EXPLORE CATEGORIES — filter pills */}
         <section>
-          <h2 className="mb-3 text-[15px] font-medium text-[#1E293B] dark:text-white">{tx('categories')}</h2>
+          <h2 className="mb-3 text-[15px] font-medium text-[#17212B] dark:text-white">{tx('categories')}</h2>
           <nav className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedCategory('ALL')}
               className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-medium transition-all duration-150 ease-out     active:shadow-inner ${
                 selectedCategory === 'ALL'
-                  ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm'
-                  : 'border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]'
+                  ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm'
+                  : 'border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#344054] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]'
               }`}
             >
               {tx('all')}
@@ -693,8 +693,8 @@ export default function MenuPage() {
                   onClick={() => setSelectedCategory(cat.id || cat._id)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-medium transition-all duration-150 ease-out     active:shadow-inner ${
                     active
-                      ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm'
-                      : 'border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]'
+                      ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm'
+                      : 'border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#344054] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)]'
                   }`}
                 >
                   {localizedCat(cat, lang)}
@@ -706,15 +706,15 @@ export default function MenuPage() {
 
         {/* POPULAR ITEMS — card grid */}
         <section>
-          <h2 className="mb-3 text-[15px] font-medium text-[#1E293B] dark:text-white">{tx('popular')}</h2>
+          <h2 className="mb-3 text-[15px] font-medium text-[#17212B] dark:text-white">{tx('popular')}</h2>
           {loading ? (
             <div className="grid w-full grid-cols-1 gap-5">
               {Array.from({ length: SKELETON_COUNT }).map((_, idx) => (
-                <div key={`pop-skel-${idx}`} className="h-[15rem] animate-pulse rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]" />
+                <div key={`pop-skel-${idx}`} className="h-[15rem] animate-pulse rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]" />
               ))}
             </div>
           ) : visibleItems.length === 0 ? (
-            <div className="flex min-h-[40vh] items-center justify-center text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{tx('empty')}</div>
+            <div className="flex min-h-[40vh] items-center justify-center text-center text-sm text-[#667085] dark:text-[#94A3B8]">{tx('empty')}</div>
           ) : (
             <div className="grid w-full grid-cols-1 gap-5">
               {visibleItems.map((item, idx) => {
@@ -726,7 +726,7 @@ export default function MenuPage() {
                   <article
                     key={`item-${item._id || item.id}`}
                     style={{ '--stagger-index': Math.min(idx, 14) }}
-                    className="flex h-[19rem] w-full flex-col overflow-hidden rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
+                    className="flex h-[19rem] w-full flex-col overflow-hidden rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner"
                   >
                     {/* IMAGE — fixed area inside the fixed-height card; contained, no overflow */}
                     <div className="relative flex min-h-[6rem] flex-1 items-center justify-center overflow-hidden bg-transparent">
@@ -736,31 +736,31 @@ export default function MenuPage() {
                     {/* BOTTOM — name/description (left) · price + Add (right) */}
                     <div className="mt-3 flex items-end justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <h3 className="min-w-0 truncate text-[14px] font-medium leading-snug text-[#1E293B] dark:text-white">
+                        <h3 className="min-w-0 truncate text-[14px] font-medium leading-snug text-[#17212B] dark:text-white">
                           {localizedName(item, lang)}
                         </h3>
                         {description && (
-                          <p className="line-clamp-2 mt-1 text-[11px] leading-snug opacity-70 text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="line-clamp-2 mt-1 text-[11px] leading-snug opacity-70 text-[#667085] dark:text-[#94A3B8]">
                             {description}
                           </p>
                         )}
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
-                        <span className="whitespace-nowrap text-[15px] font-bold text-[#1E293B] dark:text-white">
+                        <span className="whitespace-nowrap text-[15px] font-bold text-[#17212B] dark:text-white">
                           {priceOf(item.price)}
                         </span>
                         {!available ? (
-                          <span className="flex items-center justify-center rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-4 py-2.5 text-center text-[11px] font-semibold text-[#94A3B8]">
+                          <span className="flex items-center justify-center rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-4 py-2.5 text-center text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                             {reviewRequired ? tx('reviewRequired') : tx('outStock')}
                           </span>
                         ) : inCart ? (
-                          <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-2 py-1">
-                            <button type="button" onClick={() => changeQty(item._id, -1)} aria-label="decrease quantity" className="flex h-8 w-8 items-center justify-center rounded-xl bg-white dark:bg-[#1C1D24] text-base font-semibold text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    ">−</button>
-                            <span className="min-w-5 text-center text-sm font-bold text-[#1E293B] dark:text-white">{inCart.qty}</span>
-                            <button type="button" onClick={() => changeQty(item._id, 1)} aria-label="increase quantity" className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-base font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out    ">+</button>
+                          <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-2 py-1">
+                            <button type="button" onClick={() => changeQty(item._id, -1)} aria-label="decrease quantity" className="flex h-8 w-8 items-center justify-center rounded-xl bg-white dark:bg-[#1C1D24] text-base font-semibold text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    ">−</button>
+                            <span className="min-w-5 text-center text-sm font-bold text-[#17212B] dark:text-white">{inCart.qty}</span>
+                            <button type="button" onClick={() => changeQty(item._id, 1)} aria-label="increase quantity" className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-base font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out    ">+</button>
                           </div>
                         ) : (
-                          <button type="button" onClick={() => addToCart(item)} disabled={!available} className="flex w-[5rem] items-center justify-center rounded-2xl bg-[#FFD600] dark:bg-[#FF5E00] px-2 py-2 text-[13px] font-semibold text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50">
+                          <button type="button" onClick={() => addToCart(item)} disabled={!available} className="flex w-[5rem] items-center justify-center rounded-2xl bg-[#FF5E00] dark:bg-[#FF5E00] px-2 py-2 text-[13px] font-semibold text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-50">
                             {tx('add')}
                           </button>
                         )}
@@ -782,7 +782,7 @@ export default function MenuPage() {
           type="button"
           onClick={() => setCartOpen(true)}
           aria-label={tx('cart')}
-          className={`flex h-14 w-14 items-center justify-center rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none ${cartBump > 0 ? 'cart-bump' : ''}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none ${cartBump > 0 ? 'cart-bump' : ''}`}
         >
           <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
             <path d="M3 3h2l2.4 12.2a2 2 0 002 1.8h8.4a2 2 0 002-1.6L21 7H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -790,7 +790,7 @@ export default function MenuPage() {
             <circle cx="17.5" cy="20" r="1.4" fill="currentColor" />
           </svg>
           {cartCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-white dark:bg-white px-1 text-[11px] font-extrabold text-[#1E293B] shadow-sm border border-[#E2E8F0] dark:border-white">
+            <span className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-white dark:bg-white px-1 text-[11px] font-extrabold text-[#17212B] shadow-sm border border-[#E5E9EF] dark:border-white">
               {cartCount}
             </span>
           )}
@@ -801,7 +801,7 @@ export default function MenuPage() {
           type="button"
           onClick={() => setPayOpen(true)}
           aria-label={tx('paymentTitle')}
-          className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
+          className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.55)] transition-all duration-150 ease-out     active:shadow-inner focus:outline-none"
         >
           <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
             <rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
@@ -820,16 +820,16 @@ export default function MenuPage() {
           }}
         >
           <div
-            className="absolute inset-0 bg-[#1E293B]/30 dark:bg-[#12131A]/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#17212B]/30 dark:bg-[#12131A]/70 backdrop-blur-sm"
             onClick={() => setCartOpen(false)}
           />
-          <aside className="relative z-10 flex max-h-[85vh] w-full max-w-md   flex-col overflow-hidden rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
-              <h2 className="text-base font-bold text-[#1E293B] dark:text-white">{tx('cart')}</h2>
+          <aside className="relative z-10 flex max-h-[85vh] w-full max-w-md   flex-col overflow-hidden rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-between border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+              <h2 className="text-base font-bold text-[#17212B] dark:text-white">{tx('cart')}</h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#64748B] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
+                className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[#667085] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
               >
                 ✕
               </button>
@@ -837,34 +837,34 @@ export default function MenuPage() {
 
             <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
               {cartEntries.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{tx('empty')}</p>
+                <p className="py-10 text-center text-sm text-[#667085] dark:text-[#94A3B8]">{tx('empty')}</p>
               ) : (
                 cartEntries.map(({ item, qty }) => (
                   <div
                     key={`cart-${item._id}`}
-                    className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                    className="flex items-center gap-3 rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[#1E293B] dark:text-white">
+                      <p className="truncate text-sm font-semibold text-[#17212B] dark:text-white">
                         {localizedName(item, lang)}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">{priceOf(item.price)}</p>
+                      <p className="mt-0.5 text-xs text-[#667085] dark:text-[#94A3B8]">{priceOf(item.price)}</p>
                     </div>
-                    <div className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-1.5 py-1">
+                    <div className="flex items-center gap-1.5 rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-1.5 py-1">
                       <button
                         type="button"
                         onClick={() => changeQty(item._id, -1)}
                         aria-label="decrease quantity"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF] dark:border-[#2A2B36] shadow-sm transition-all duration-150 ease-out    "
                       >
                         −
                       </button>
-                      <span className="min-w-4 text-center text-sm font-bold text-[#1E293B] dark:text-white">{qty}</span>
+                      <span className="min-w-4 text-center text-sm font-bold text-[#17212B] dark:text-white">{qty}</span>
                       <button
                         type="button"
                         onClick={() => changeQty(item._id, 1)}
                         aria-label="increase quantity"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out    "
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out    "
                       >
                         +
                       </button>
@@ -873,7 +873,7 @@ export default function MenuPage() {
                       type="button"
                       onClick={() => removeFromCart(item._id)}
                       aria-label="remove item"
-                      className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] hover:text-[#DC2626] dark:hover:text-[#FF5E00]"
+                      className="text-xs font-semibold text-[#667085] dark:text-[#94A3B8] hover:text-[#DC2626] dark:hover:text-[#FF5E00]"
                     >
                       ✕
                     </button>
@@ -882,15 +882,15 @@ export default function MenuPage() {
               )}
             </div>
 
-            <div className="border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
+            <div className="border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-4">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#64748B] dark:text-[#94A3B8]">{tx('cart')}</span>
-                <span className="text-2xl font-extrabold text-[#1E293B] dark:text-white">{priceOf(cartTotal)}</span>
+                <span className="text-sm font-semibold text-[#667085] dark:text-[#94A3B8]">{tx('cart')}</span>
+                <span className="text-2xl font-extrabold text-[#17212B] dark:text-white">{priceOf(cartTotal)}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
+                className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8] transition-all duration-150 ease-out     active:shadow-inner"
               >
                 {tx('standBack')}
               </button>
@@ -902,21 +902,21 @@ export default function MenuPage() {
       {/* PAYMENT INFORMATION MODAL — inside frame on desktop */}
       {payOpen && (
         <div
-          className="fixed md:absolute inset-0 z-[70] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 p-4 backdrop-blur-sm"
+          className="fixed md:absolute inset-0 z-[70] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setPayOpen(false);
           }}
         >
-          <div className="w-full max-w-sm   overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] px-5 py-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] text-lg">
+          <div className="w-full max-w-sm   overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] px-5 py-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] text-lg">
                 💳
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-base font-extrabold text-[#1E293B] dark:text-white">
+                <h2 className="truncate text-base font-extrabold text-[#17212B] dark:text-white">
                   {tx('payInfoTitle')}
                 </h2>
-                <p className="truncate text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="truncate text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                   {priceOf(cartTotal)}
                 </p>
               </div>
@@ -924,7 +924,7 @@ export default function MenuPage() {
                 type="button"
                 onClick={() => setPayOpen(false)}
                 aria-label={tx('close')}
-                className="ml-auto rounded-lg p-2 text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631] hover:text-[#1E293B] dark:hover:text-white"
+                className="ml-auto rounded-lg p-2 text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631] hover:text-[#17212B] dark:hover:text-white"
               >
                 ✕
               </button>
@@ -934,47 +934,47 @@ export default function MenuPage() {
               {payLoading ? (
                 <div className="space-y-3">
                   {[0, 1].map((i) => (
-                    <div key={i} className="h-24 animate-pulse rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A]" />
+                    <div key={i} className="h-24 animate-pulse rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A]" />
                   ))}
                 </div>
               ) : paymentInfos.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">{tx('noPayment')}</p>
+                <p className="py-8 text-center text-sm text-[#667085] dark:text-[#94A3B8]">{tx('noPayment')}</p>
               ) : (
                 paymentInfos.map((p) => {
                   return (
                     <div
                       key={p._id}
-                      className="rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] p-4"
+                      className="rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] p-4"
                     >
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[#FFD600]/15 dark:bg-[#FF5E00]/15 border border-[#FFD600]/20 dark:border-[#FF5E00]/20 px-2.5 py-1 text-xs font-extrabold text-[#8A6D00] dark:text-[#FF8A3D]">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-[#FF5E00]/15 dark:bg-[#FF5E00]/15 border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 px-2.5 py-1 text-xs font-extrabold text-[#344054] dark:text-[#FF8A3D]">
                           {p.bankName}
                         </span>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(p.accountNumber, `all-${p._id}`)}
-                          className="flex items-center gap-1 rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-all duration-150 ease-out     active:shadow-inner"
+                          className="flex items-center gap-1 rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-1.5 text-xs font-bold text-white dark:text-white transition-all duration-150 ease-out     active:shadow-inner"
                         >
                           {copiedId === `all-${p._id}` ? tx('copied') : tx('copy')}
                         </button>
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">{tx('ownerName')}</span>
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">{tx('ownerName')}</span>
                           <button
                             type="button"
                             onClick={() => copyToClipboard(p.ownerName, `owner-${p._id}`)}
-                            className="text-xs font-semibold text-[#1E293B] dark:text-white transition-colors hover:text-[#FF5E00]"
+                            className="text-xs font-semibold text-[#17212B] dark:text-white transition-colors hover:text-[#FF5E00]"
                           >
                             {copiedId === `owner-${p._id}` ? `✓ ${tx('copied')}` : p.ownerName}
                           </button>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">{tx('accountNum')}</span>
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">{tx('accountNum')}</span>
                           <button
                             type="button"
                             onClick={() => copyToClipboard(p.accountNumber, `acc-${p._id}`)}
-                            className="text-xs font-semibold text-[#1E293B] dark:text-white transition-colors hover:text-[#FF5E00]"
+                            className="text-xs font-semibold text-[#17212B] dark:text-white transition-colors hover:text-[#FF5E00]"
                           >
                             {copiedId === `acc-${p._id}` ? `✓ ${tx('copied')}` : p.accountNumber}
                           </button>
@@ -988,7 +988,7 @@ export default function MenuPage() {
               <button
                 type="button"
                 onClick={() => setPayOpen(false)}
-                className="w-full rounded-xl py-2.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-[#F4F5F9] dark:hover:bg-[#252631]"
+                className="w-full rounded-xl py-2.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-[#F3F5F7] dark:hover:bg-[#252631]"
               >
                 {tx('cancel')}
               </button>

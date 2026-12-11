@@ -17,17 +17,17 @@ import MenuItemImage, { MENU_IMAGE_FALLBACK } from '@/app/components/MenuItemIma
 
 // Exact same pill & card constants as /manager/reports
 const PILL_ACTIVE =
-  'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
+  'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
 const PILL_INACTIVE =
-  'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
+  'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
 const CARD =
-  'rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner';
+  'rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner';
 const HEADER_CARD =
-  'rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6';
+  'rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6';
 const BTN_PRIMARY =
-  'flex h-10 items-center gap-1.5 rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-4 text-xs font-bold uppercase tracking-wide text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
+  'flex h-10 items-center gap-1.5 rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] px-4 text-xs font-bold uppercase tracking-wide text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
 const BTN_SECONDARY =
-  'flex h-10 items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner hover:bg-[#F8FAFC] dark:hover:bg-[#252631]';
+  'flex h-10 items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner hover:bg-[#F8FAFC] dark:hover:bg-[#252631]';
 
 const EMPTY_CATEGORY_FORM = { nameEn: '', nameAm: '', nameOm: '' };
 
@@ -52,8 +52,8 @@ function TogglePill({ checked, onChange, label }) {
       aria-pressed={checked}
       className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide transition-all ${checked ? PILL_ACTIVE : PILL_INACTIVE}`}
     >
-      <span className={`flex h-3 w-3 items-center justify-center rounded-full border-2 ${checked ? 'bg-[#FFD600] dark:bg-[#FF5E00] border-[#FFD600] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`}>
-        {checked && <span className="h-1.5 w-1.5 rounded-full bg-[#1E293B] dark:bg-white block" />}
+      <span className={`flex h-3 w-3 items-center justify-center rounded-full border-2 ${checked ? 'bg-[#FF5E00] dark:bg-[#FF5E00] border-[#FF5E00] dark:border-[#FF5E00]' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`}>
+        {checked && <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-white block" />}
       </span>
       {label}
     </button>
@@ -859,56 +859,56 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
   const itemForm = (
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Names — 3 languages */}
-          <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-3">{t('namesSection')}</p>
+          <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-3">{t('namesSection')}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langEnglish')} *</label>
-                <input value={form.nameEn} onChange={e => setForm(f => ({ ...f, nameEn: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'e.g. Jebena Buna' : activeTab === 'BARISTA' ? 'e.g. Macchiato' : 'e.g. Doro Wot'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langEnglish')} *</label>
+                <input value={form.nameEn} onChange={e => setForm(f => ({ ...f, nameEn: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'e.g. Jebena Buna' : activeTab === 'BARISTA' ? 'e.g. Macchiato' : 'e.g. Doro Wot'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
-                <input value={form.nameAm} onChange={e => setForm(f => ({ ...f, nameAm: e.target.value }))} placeholder={activeTab === 'BARISTA' ? 'e.g. ማክያቶ' : 'ዶሮ ወጥ'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
+                <input value={form.nameAm} onChange={e => setForm(f => ({ ...f, nameAm: e.target.value }))} placeholder={activeTab === 'BARISTA' ? 'e.g. ማክያቶ' : 'ዶሮ ወጥ'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
-                <input value={form.nameOm} onChange={e => setForm(f => ({ ...f, nameOm: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'e.g. Jebena Buna' : activeTab === 'BARISTA' ? 'e.g. Macchiato' : 'Doro Wot'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
+                <input value={form.nameOm} onChange={e => setForm(f => ({ ...f, nameOm: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'e.g. Jebena Buna' : activeTab === 'BARISTA' ? 'e.g. Macchiato' : 'Doro Wot'} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
               </div>
             </div>
           </div>
 
           {/* Descriptions — 3 languages */}
-          <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-3">{t('descriptionsSection')}</p>
+          <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-3">{t('descriptionsSection')}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langEnglish')}</label>
-                <textarea value={form.descriptionEn} onChange={e => setForm(f => ({ ...f, descriptionEn: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'Jebena Buna - traditional Ethiopian coffee...' : activeTab === 'BARISTA' ? 'Macchiato - rich espresso topped with velvety steamed milk...' : 'Spicy chicken stew...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langEnglish')}</label>
+                <textarea value={form.descriptionEn} onChange={e => setForm(f => ({ ...f, descriptionEn: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'Jebena Buna - traditional Ethiopian coffee...' : activeTab === 'BARISTA' ? 'Macchiato - rich espresso topped with velvety steamed milk...' : 'Spicy chicken stew...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
-                <textarea value={form.descriptionAm} onChange={e => setForm(f => ({ ...f, descriptionAm: e.target.value }))} placeholder={activeTab === 'BARISTA' ? 'የማክያቶ መግለጫ...' : 'የዶሮ ወጥ መግለጫ...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
+                <textarea value={form.descriptionAm} onChange={e => setForm(f => ({ ...f, descriptionAm: e.target.value }))} placeholder={activeTab === 'BARISTA' ? 'የማክያቶ መግለጫ...' : 'የዶሮ ወጥ መግለጫ...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
-                <textarea value={form.descriptionOm} onChange={e => setForm(f => ({ ...f, descriptionOm: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'Ibsa Jebena Buna...' : activeTab === 'BARISTA' ? 'Ibsa Maakiyaattoo...' : 'Ibsa Doro Wot...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
+                <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
+                <textarea value={form.descriptionOm} onChange={e => setForm(f => ({ ...f, descriptionOm: e.target.value }))} placeholder={activeTab === 'HOT_DRINK' ? 'Ibsa Jebena Buna...' : activeTab === 'BARISTA' ? 'Ibsa Maakiyaattoo...' : 'Ibsa Doro Wot...'} rows={3} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40 resize-none" />
               </div>
             </div>
           </div>
 
           {/* Price, Category, Image */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-              <label className="block text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-2">{t('priceLabel')} *</label>
+            <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+              <label className="block text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-2">{t('priceLabel')} *</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">ETB</span>
-                <input type="number" min="0" step="0.01" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="450" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] pl-12 pr-3 py-3 text-sm font-bold text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#667085] dark:text-[#94A3B8]">ETB</span>
+                <input type="number" min="0" step="0.01" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="450" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] pl-12 pr-3 py-3 text-sm font-bold text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-              <label className="block text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-2">{t('category')} *</label>
-              <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-3 text-sm text-[#1E293B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40">
+            <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+              <label className="block text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-2">{t('category')} *</label>
+              <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-3 text-sm text-[#17212B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40">
                 <option value="">{t('selectCategory')}</option>
                  {filteredCategories.map(cat => (
                    <option key={String(cat._id)} value={String(cat._id)}>{getLocalizedSingleString(cat.nameObj || cat.name, lang)} — {cat.slug}</option>
@@ -917,12 +917,12 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                   {filteredCategories.length === 0 && <p className="mt-1 text-xs font-semibold text-amber-600 dark:text-amber-400">{t('createCategoryFirst')}</p>}
             </div>
 
-            <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-              <label className="block text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-2">{t('imageUpload')}</label>
-              <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} className="block w-full text-xs text-[#64748B] dark:text-[#94A3B8] file:mr-3 file:rounded-full file:border-0 file:bg-[#FFD600] dark:file:bg-[#FF5E00] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#1E293B] dark:file:text-white hover:file:opacity-90 dark:hover:file:opacity-80 file:transition" />
-              <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#94A3B8]">{t('imageFormatHint')}</p>
+            <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+              <label className="block text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-2">{t('imageUpload')}</label>
+              <input ref={fileRef} type="file" accept="image/*" onChange={handleImageChange} className="block w-full text-xs text-[#667085] dark:text-[#94A3B8] file:mr-3 file:rounded-full file:border-0 file:bg-[#FF5E00] dark:file:bg-[#FF5E00] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white dark:file:text-white hover:file:opacity-90 dark:hover:file:opacity-80 file:transition" />
+              <p className="mt-1 text-[10px] text-[#667085] dark:text-[#94A3B8]">{t('imageFormatHint')}</p>
               {previewUrl && (
-                <div className="mt-3 relative h-24 w-full overflow-hidden rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A]">
+                <div className="mt-3 relative h-24 w-full overflow-hidden rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A]">
                   <MenuItemImage src={previewUrl} alt="Preview" className="h-full w-full object-cover" />
                 </div>
               )}
@@ -930,16 +930,16 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
           </div>
 
           {/* Inventory tracking — explicit on create; guarded Manager control on edit */}
-          <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-            <label className="block text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-2">
+          <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+            <label className="block text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-2">
               {t('inventoryPolicyLabel')}{!editingId ? ' *' : ''}
             </label>
             {editingId ? (
               <div>
-                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                   {t('inventoryPolicySavedLabel')}
                 </p>
-                <p className="text-sm font-semibold text-[#1E293B] dark:text-white mb-3">
+                <p className="text-sm font-semibold text-[#17212B] dark:text-white mb-3">
                   {savedPolicy === 'TRACKED'
                     ? t('inventoryPolicyTracked')
                     : savedPolicy === 'UNTRACKED'
@@ -956,11 +956,11 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                     onClick={() => setClassificationDraft('TRACKED')}
                     className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
                       classificationDraft === 'TRACKED'
-                        ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
-                        : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                        ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border-transparent shadow-sm'
+                        : 'bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF]/60 dark:border-[#2A2B36]'
                     }`}
                   >
-                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'TRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'TRACKED' ? 'bg-[#17212B] dark:bg-white border-[#17212B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
                     {t('inventoryPolicyTrackStock') || 'TRACK STOCK'}
                   </button>
                   <button
@@ -970,11 +970,11 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                     onClick={() => setClassificationDraft('UNTRACKED')}
                     className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
                       classificationDraft === 'UNTRACKED'
-                        ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
-                        : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                        ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border-transparent shadow-sm'
+                        : 'bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF]/60 dark:border-[#2A2B36]'
                     }`}
                   >
-                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'UNTRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                    <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${classificationDraft === 'UNTRACKED' ? 'bg-[#17212B] dark:bg-white border-[#17212B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
                     {t('inventoryPolicyUntracked') || 'DO NOT TRACK STOCK'}
                   </button>
                 </div>
@@ -990,7 +990,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                           type="button"
                           disabled={isPending || !classificationDraft}
                           onClick={handleSaveClassification}
-                          className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-[#1E293B] dark:text-white disabled:opacity-50"
+                          className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-white dark:text-white disabled:opacity-50"
                         >
                           {t('inventoryPolicySaveApplication') || 'Save Application'}
                         </button>
@@ -1000,7 +1000,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                           type="button"
                           disabled={isPending}
                           onClick={handleConfigureRecipe}
-                          className="flex-1 inline-flex items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50"
+                          className="flex-1 inline-flex items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-3 py-2 text-sm font-bold text-white dark:text-white shadow-sm disabled:opacity-50"
                         >
                           {t('inventoryPolicyConfigureRecipe') || 'Configure Recipe'}
                         </button>
@@ -1011,7 +1011,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                 <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
                   {t('inventoryPolicyReviewHint')}
                 </p>
-                <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="mt-1 text-xs text-[#667085] dark:text-[#94A3B8]">
                   {t('inventoryPolicyChangeHint')}
                 </p>
               </div>
@@ -1024,11 +1024,11 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                   onClick={() => setForm(f => ({ ...f, inventoryPolicy: 'TRACKED' }))}
                   className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
                     form.inventoryPolicy === 'TRACKED'
-                      ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
-                      : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                      ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border-transparent shadow-sm'
+                      : 'bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF]/60 dark:border-[#2A2B36]'
                   }`}
                 >
-                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'TRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'TRACKED' ? 'bg-[#17212B] dark:bg-white border-[#17212B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
                   {t('inventoryPolicyTrackStock') || 'TRACK STOCK'}
                 </button>
                 <button
@@ -1038,11 +1038,11 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                   onClick={() => setForm(f => ({ ...f, inventoryPolicy: 'UNTRACKED' }))}
                   className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold uppercase tracking-wide transition-all border ${
                     form.inventoryPolicy === 'UNTRACKED'
-                      ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border-transparent shadow-sm'
-                      : 'bg-white dark:bg-[#1C1D24] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0]/60 dark:border-[#2A2B36]'
+                      ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border-transparent shadow-sm'
+                      : 'bg-white dark:bg-[#1C1D24] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF]/60 dark:border-[#2A2B36]'
                   }`}
                 >
-                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'UNTRACKED' ? 'bg-[#1E293B] dark:bg-white border-[#1E293B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
+                  <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 ${form.inventoryPolicy === 'UNTRACKED' ? 'bg-[#17212B] dark:bg-white border-[#17212B] dark:border-white' : 'border-[#CBD5E1] dark:border-[#2A2B36]'}`} />
                   {t('inventoryPolicyUntracked') || 'DO NOT TRACK STOCK'}
                 </button>
               </div>
@@ -1050,8 +1050,8 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
           </div>
 
           {/* Toggles — pills */}
-          <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-3">{t('visibilitySection')}</p>
+          <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-3">{t('visibilitySection')}</p>
             <div className="flex flex-wrap gap-2">
               <TogglePill checked={form.isSpecial} onChange={v => setForm(f => ({ ...f, isSpecial: v }))} label={t('markSpecial')} />
               <TogglePill checked={form.isNew} onChange={v => setForm(f => ({ ...f, isNew: v }))} label={t('markNew')} />
@@ -1069,7 +1069,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
               <button type="submit" disabled={isPending} className={BTN_PRIMARY + ' flex-1 justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'}>
                 {isPending ? (
                   <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1E293B]/30 dark:border-white/30 border-t-[#1E293B] dark:border-t-white" />
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#17212B]/30 dark:border-white/30 border-t-[#17212B] dark:border-t-white" />
                     {t('creating')}
                   </>
                 ) : (
@@ -1080,7 +1080,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
               <button type="submit" disabled={isPending} className={BTN_PRIMARY + ' flex-1 justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'}>
                 {isPending ? (
                   <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#1E293B]/30 dark:border-white/30 border-t-[#1E293B] dark:border-t-white" />
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#17212B]/30 dark:border-white/30 border-t-[#17212B] dark:border-t-white" />
                     {t('updating')}
                   </>
                 ) : (
@@ -1102,15 +1102,15 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         {/* DESKTOP */}
         <div className="hidden md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-extrabold text-[#1E293B] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-extrabold text-[#17212B] dark:text-white sm:text-2xl">
               {t('menuManagement')}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1 rounded-full bg-[#F4F5F9] dark:bg-[#12131A] p-1 border border-[#E2E8F0]/60 dark:border-[#2A2B36]">
-              <button type="button" onClick={() => handleTabChange('KITCHEN')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'KITCHEN' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('food')}</button>
-              <button type="button" onClick={() => handleTabChange('BARISTA')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'BARISTA' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('drink')}</button>
-              <button type="button" onClick={() => handleTabChange('HOT_DRINK')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'HOT_DRINK' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('hotDrinkPortal')}</button>
+            <div className="flex items-center gap-1 rounded-full bg-[#F3F5F7] dark:bg-[#12131A] p-1 border border-[#E5E9EF]/60 dark:border-[#2A2B36]">
+              <button type="button" onClick={() => handleTabChange('KITCHEN')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'KITCHEN' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('food')}</button>
+              <button type="button" onClick={() => handleTabChange('BARISTA')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'BARISTA' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('drink')}</button>
+              <button type="button" onClick={() => handleTabChange('HOT_DRINK')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'HOT_DRINK' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]'}`}>{t('hotDrinkPortal')}</button>
             </div>
             <ManagerTopControls />
           </div>
@@ -1118,15 +1118,15 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         {/* MOBILE */}
         <div className="flex flex-col gap-2 md:hidden">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-base font-extrabold text-[#1E293B] dark:text-white">
+            <h1 className="text-base font-extrabold text-[#17212B] dark:text-white">
               {t('menuManagement')}
             </h1>
             <ManagerTopControls />
           </div>
-          <div className="flex items-center justify-center gap-1 rounded-full bg-[#F4F5F9] dark:bg-[#12131A] p-1 border border-[#E2E8F0]/60 dark:border-[#2A2B36] self-center">
-            <button type="button" onClick={() => handleTabChange('KITCHEN')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'KITCHEN' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36]'}`}>{t('food')}</button>
-            <button type="button" onClick={() => handleTabChange('BARISTA')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'BARISTA' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36]'}`}>{t('drink')}</button>
-            <button type="button" onClick={() => handleTabChange('HOT_DRINK')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'HOT_DRINK' ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white/80 border border-[#E2E8F0]/60 dark:border-[#2A2B36]'}`}>{t('hotDrinkPortal')}</button>
+          <div className="flex items-center justify-center gap-1 rounded-full bg-[#F3F5F7] dark:bg-[#12131A] p-1 border border-[#E5E9EF]/60 dark:border-[#2A2B36] self-center">
+            <button type="button" onClick={() => handleTabChange('KITCHEN')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'KITCHEN' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36]'}`}>{t('food')}</button>
+            <button type="button" onClick={() => handleTabChange('BARISTA')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'BARISTA' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36]'}`}>{t('drink')}</button>
+            <button type="button" onClick={() => handleTabChange('HOT_DRINK')} className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide transition-all ${activeTab === 'HOT_DRINK' ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white/80 border border-[#E5E9EF]/60 dark:border-[#2A2B36]'}`}>{t('hotDrinkPortal')}</button>
           </div>
         </div>
       </header>
@@ -1134,29 +1134,29 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
       {/* Stats — filtered by active tab */}
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className={CARD + ' p-4'}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{t('statCategories')}</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">{filteredCategories.length}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{t('statCategories')}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">{filteredCategories.length}</p>
         </div>
         <div className={CARD + ' p-4'}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{t('statMenuItems')}</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">{filteredItems.length}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{t('statMenuItems')}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">{filteredItems.length}</p>
         </div>
         <div className={CARD + ' p-4'}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{t('available')}</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">{filteredItems.filter(i => i.isAvailable).length}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{t('available')}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">{filteredItems.filter(i => i.isAvailable).length}</p>
         </div>
         <div className={CARD + ' p-4'}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{t('special')}</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">{filteredItems.filter(i => i.isSpecial).length}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{t('special')}</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">{filteredItems.filter(i => i.isSpecial).length}</p>
         </div>
       </div>
 
       {/* Category Manager — filtered by Foods/Drinks tab */}
       <section className={`${CARD} mt-4 p-4 sm:p-5`}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-[#1E293B] dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-extrabold text-[#17212B] dark:text-white flex items-center gap-2">
             {t('categories')}
-            <span className="ml-1 rounded-full bg-[#F4F5F9] dark:bg-[#252631] px-2 py-0.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">{filteredCategories.length}</span>
+            <span className="ml-1 rounded-full bg-[#F3F5F7] dark:bg-[#252631] px-2 py-0.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">{filteredCategories.length}</span>
           </h2>
           <button type="button" onClick={() => setShowCategoryManager(v => !v)} className={showCategoryManager ? BTN_SECONDARY + ' !h-9' : BTN_PRIMARY + ' !h-9'}>
             {showCategoryManager ? t('hide') : t('manage')}
@@ -1166,22 +1166,22 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         {showCategoryManager && (
           <div className="mt-4 space-y-4">
             <form onSubmit={handleSubmitCategory} className="space-y-3">
-              <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-3">
+              <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-3">
                   {editingCategoryId ? t('edit') : t('newCategoryName')} · {t('namesSection')}
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langEnglish')} *</label>
-                    <input value={categoryForm.nameEn} onChange={e => setCategoryForm(f => ({ ...f, nameEn: e.target.value }))} placeholder="e.g. Coffee" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                    <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langEnglish')} *</label>
+                    <input value={categoryForm.nameEn} onChange={e => setCategoryForm(f => ({ ...f, nameEn: e.target.value }))} placeholder="e.g. Coffee" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
-                    <input value={categoryForm.nameAm} onChange={e => setCategoryForm(f => ({ ...f, nameAm: e.target.value }))} placeholder="ቡና" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                    <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langAmharic')}</label>
+                    <input value={categoryForm.nameAm} onChange={e => setCategoryForm(f => ({ ...f, nameAm: e.target.value }))} placeholder="ቡና" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
-                    <input value={categoryForm.nameOm} onChange={e => setCategoryForm(f => ({ ...f, nameOm: e.target.value }))} placeholder="Buna" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                    <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('langOromo')}</label>
+                    <input value={categoryForm.nameOm} onChange={e => setCategoryForm(f => ({ ...f, nameOm: e.target.value }))} placeholder="Buna" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                   </div>
                 </div>
               </div>
@@ -1197,18 +1197,18 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCategories.map(cat => (
-                <div key={String(cat._id)} className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-4 py-3">
+                <div key={String(cat._id)} className="flex items-center justify-between gap-2 rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-4 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#1E293B] dark:text-white">{getLocalizedSingleString(cat.nameObj || cat.name, lang)}</p>
-                    <p className="truncate text-xs text-[#64748B] dark:text-[#94A3B8]">{cat.slug} • {cat.type}</p>
+                    <p className="truncate text-sm font-bold text-[#17212B] dark:text-white">{getLocalizedSingleString(cat.nameObj || cat.name, lang)}</p>
+                    <p className="truncate text-xs text-[#667085] dark:text-[#94A3B8]">{cat.slug} • {cat.type}</p>
                   </div>
                     <div className="flex shrink-0 gap-1.5">
-                      <button type="button" onClick={() => handleEditCategory(cat)} className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
+                      <button type="button" onClick={() => handleEditCategory(cat)} className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
                       <button type="button" onClick={() => handleDeleteCategory(String(cat._id), getLocalizedSingleString(cat.nameObj || cat.name, lang))} className="rounded-full bg-white dark:bg-[#1C1D24] border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 px-3 py-1.5 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/30 transition">{t('delete')}</button>
                     </div>
                 </div>
               ))}
-              {filteredCategories.length === 0 && <p className="text-sm text-[#64748B] dark:text-[#94A3B8] col-span-full">{t('noCategories')}</p>}
+              {filteredCategories.length === 0 && <p className="text-sm text-[#667085] dark:text-[#94A3B8] col-span-full">{t('noCategories')}</p>}
             </div>
           </div>
         )}
@@ -1216,9 +1216,9 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         {!showCategoryManager && (
           <div className="mt-3 flex flex-wrap gap-2">
             {filteredCategories.slice(0, 8).map(cat => (
-              <span key={String(cat._id)} className="rounded-full bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-1 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">{getLocalizedSingleString(cat.nameObj || cat.name, lang)}</span>
+              <span key={String(cat._id)} className="rounded-full bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-1 text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">{getLocalizedSingleString(cat.nameObj || cat.name, lang)}</span>
             ))}
-            {filteredCategories.length > 8 && <span className="rounded-full bg-[#FFD600]/15 dark:bg-[#FF5E00]/15 border border-[#FFD600]/20 dark:border-[#FF5E00]/20 px-3 py-1 text-xs font-bold text-[#8A6D00] dark:text-[#FF8A3D]">+{filteredCategories.length - 8} more</span>}
+            {filteredCategories.length > 8 && <span className="rounded-full bg-[#FF5E00]/15 dark:bg-[#FF5E00]/15 border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 px-3 py-1 text-xs font-bold text-[#344054] dark:text-[#FF8A3D]">+{filteredCategories.length - 8} more</span>}
           </div>
         )}
       </section>
@@ -1228,7 +1228,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
       {!editingId && (
         <section className={`${CARD} mt-4 p-4 sm:p-5`}>
           <div className="mb-5">
-            <h2 className="text-lg font-extrabold text-[#1E293B] dark:text-white">{t('createMenuBtn')}</h2>
+            <h2 className="text-lg font-extrabold text-[#17212B] dark:text-white">{t('createMenuBtn')}</h2>
           </div>
           {itemForm}
         </section>
@@ -1237,9 +1237,9 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
       {/* PAYMENT INFORMATION MANAGER */}
       <section className={`${CARD} mt-4 p-4 sm:p-5`}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-[#1E293B] dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-extrabold text-[#17212B] dark:text-white flex items-center gap-2">
             {t('paymentInformation')}
-            <span className="ml-1 rounded-full bg-[#F4F5F9] dark:bg-[#252631] px-2 py-0.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">{paymentInfos.length}</span>
+            <span className="ml-1 rounded-full bg-[#F3F5F7] dark:bg-[#252631] px-2 py-0.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">{paymentInfos.length}</span>
           </h2>
           <button type="button" onClick={() => setShowPaymentManager(v => !v)} className={showPaymentManager ? BTN_SECONDARY + ' !h-9' : BTN_PRIMARY + ' !h-9'}>
             {showPaymentManager ? t('hide') : t('manage')}
@@ -1248,22 +1248,22 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
 
         {showPaymentManager && (
           <div className="mt-4 space-y-4">
-            <form onSubmit={editingPayId ? handleUpdatePayment : handleCreatePayment} className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-1">
+            <form onSubmit={editingPayId ? handleUpdatePayment : handleCreatePayment} className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-1">
                 {editingPayId ? t('editBankDetail') : t('addBankDetail')}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('bankName')} *</label>
-                  <input value={payForm.bankName} onChange={e => setPayForm(f => ({ ...f, bankName: e.target.value }))} placeholder="e.g. Commercial Bank of Ethiopia" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                  <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('bankName')} *</label>
+                  <input value={payForm.bankName} onChange={e => setPayForm(f => ({ ...f, bankName: e.target.value }))} placeholder="e.g. Commercial Bank of Ethiopia" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('ownerName')} *</label>
-                  <input value={payForm.ownerName} onChange={e => setPayForm(f => ({ ...f, ownerName: e.target.value }))} placeholder="e.g. I Hope Cafe" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                  <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('ownerName')} *</label>
+                  <input value={payForm.ownerName} onChange={e => setPayForm(f => ({ ...f, ownerName: e.target.value }))} placeholder="e.g. I Hope Cafe" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('accountNumber')} *</label>
-                  <input value={payForm.accountNumber} onChange={e => setPayForm(f => ({ ...f, accountNumber: e.target.value }))} placeholder="e.g. 1000123456789" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm font-bold text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                  <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('accountNumber')} *</label>
+                  <input value={payForm.accountNumber} onChange={e => setPayForm(f => ({ ...f, accountNumber: e.target.value }))} placeholder="e.g. 1000123456789" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm font-bold text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -1283,21 +1283,21 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
 
             <div className="grid grid-cols-1 gap-2">
               {paymentInfos.map(p => (
-                <div key={String(p._id)} className="flex flex-col gap-2 rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div key={String(p._id)} className="flex flex-col gap-2 rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-bold text-[#1E293B] dark:text-white">{p.bankName}</p>
+                      <p className="truncate text-sm font-bold text-[#17212B] dark:text-white">{p.bankName}</p>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${p.isActive ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300' : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900 text-red-600 dark:text-red-300'}`}>{p.isActive ? t('active') : t('inactive')}</span>
                     </div>
-                    <p className="truncate text-xs text-[#64748B] dark:text-[#94A3B8]">{p.ownerName} • {p.accountNumber}</p>
+                    <p className="truncate text-xs text-[#667085] dark:text-[#94A3B8]">{p.ownerName} • {p.accountNumber}</p>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <button type="button" onClick={() => handleEditPayment(p)} className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
+                    <button type="button" onClick={() => handleEditPayment(p)} className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
                     <button type="button" onClick={() => handleDeletePayment(p)} className="rounded-full bg-white dark:bg-[#1C1D24] border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 px-3 py-1.5 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/30 transition">{t('delete')}</button>
                   </div>
                 </div>
               ))}
-              {paymentInfos.length === 0 && <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">{t('noPaymentInfo')}</p>}
+              {paymentInfos.length === 0 && <p className="text-sm text-[#667085] dark:text-[#94A3B8]">{t('noPaymentInfo')}</p>}
             </div>
           </div>
         )}
@@ -1306,7 +1306,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
       {/* HOTEL BRANDING SETTINGS */}
       <section className={`${CARD} mt-4 p-4 sm:p-5`}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-[#1E293B] dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-extrabold text-[#17212B] dark:text-white flex items-center gap-2">
             {t('brandingSettings')}
           </h2>
           <button type="button" onClick={() => setShowBrandingManager(v => !v)} className={showBrandingManager ? BTN_SECONDARY + ' !h-9' : BTN_PRIMARY + ' !h-9'}>
@@ -1316,29 +1316,29 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
 
         {showBrandingManager && (
           <div className="mt-4 space-y-4">
-            <form onSubmit={handleSaveBranding} className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] p-4 space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8] mb-1">
+            <form onSubmit={handleSaveBranding} className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] p-4 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8] mb-1">
                 {t('updateBrand')}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('brandName')} *</label>
-                  <input value={brandForm.name} onChange={e => setBrandForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. I Hope Cafe" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white placeholder:text-[#64748B]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40" />
+                  <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('brandName')} *</label>
+                  <input value={brandForm.name} onChange={e => setBrandForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. I Hope Cafe" className="w-full rounded-xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-3 py-2.5 text-sm text-[#17212B] dark:text-white placeholder:text-[#667085]/60 dark:placeholder:text-[#94A3B8]/60 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#64748B] dark:text-[#94A3B8] mb-1">{t('chooseLocalDevice')}</label>
+                  <label className="block text-xs font-bold text-[#667085] dark:text-[#94A3B8] mb-1">{t('chooseLocalDevice')}</label>
                   <input
                     ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     onChange={handleLogoFileChange}
-                    className="w-full cursor-pointer rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-2.5 text-sm text-[#1E293B] dark:text-white file:mr-3 file:rounded-full file:border-0 file:bg-[#FFD600] dark:file:bg-[#FF5E00] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#1E293B] dark:file:text-white hover:file:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FFD600]/40 dark:focus:ring-[#FF5E00]/40"
+                    className="w-full cursor-pointer rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-3 py-2.5 text-sm text-[#17212B] dark:text-white file:mr-3 file:rounded-full file:border-0 file:bg-[#FF5E00] dark:file:bg-[#FF5E00] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white dark:file:text-white hover:file:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/40"
                   />
                 </div>
               </div>
 
               {(logoPreview || brandForm.logoPath) && (
-                <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A]">
+                <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A]">
                   <img src={logoPreview || brandForm.logoPath} alt="Logo preview" className="h-full w-full object-contain" />
                 </div>
               )}
@@ -1358,12 +1358,12 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
 
       {/* Data Table — existing items (filtered by Foods/Drinks) */}
       <section className={`${CARD} mt-4 overflow-hidden`}>
-        <div className="px-5 py-4 sm:px-6 flex items-center justify-between gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9]/50 dark:bg-[#252631]/50">
-          <h3 className="text-sm font-extrabold uppercase tracking-widest text-[#1E293B] dark:text-white">{t('menuItemsTitle')} • {filteredItems.length}</h3>
+        <div className="px-5 py-4 sm:px-6 flex items-center justify-between gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7]/50 dark:bg-[#252631]/50">
+          <h3 className="text-sm font-extrabold uppercase tracking-widest text-[#17212B] dark:text-white">{t('menuItemsTitle')} • {filteredItems.length}</h3>
         </div>
 
         {/* Fasting / Non-Fasting filter — uses existing per-item dietary fields */}
-        <div className="flex flex-wrap gap-2 px-5 py-3 sm:px-6 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36]">
+        <div className="flex flex-wrap gap-2 px-5 py-3 sm:px-6 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36]">
           {[
             { key: 'all', label: t('all') },
             { key: 'fasting', label: t('fasting') },
@@ -1375,8 +1375,8 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
               onClick={() => setDietFilter(opt.key)}
               className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                 dietFilter === opt.key
-                  ? 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white'
-                  : 'bg-[#F4F5F9] dark:bg-[#252631] text-[#64748B] dark:text-[#94A3B8] hover:brightness-105'
+                  ? 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white'
+                  : 'bg-[#F3F5F7] dark:bg-[#252631] text-[#667085] dark:text-[#94A3B8] hover:brightness-105'
               }`}
             >
               {opt.label}
@@ -1387,15 +1387,15 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
         {filteredItems.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-4xl mb-3">🍽️</p>
-            <p className="text-sm font-bold text-[#1E293B] dark:text-white">{t('noMenuItems')}</p>
-            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{t('createFirstItem')}</p>
+            <p className="text-sm font-bold text-[#17212B] dark:text-white">{t('noMenuItems')}</p>
+            <p className="text-xs text-[#667085] dark:text-[#94A3B8]">{t('createFirstItem')}</p>
           </div>
         ) : (
           <>
             {/* Desktop table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-[11px] uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+                <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-[11px] uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
                   <tr>
                     <th className="px-4 py-3">{t('colImage')}</th>
                     <th className="px-4 py-3">{t('colName')}</th>
@@ -1405,45 +1405,45 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
                     <th className="px-4 py-3 text-right">{t('colActions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                <tbody className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                   {sortedItems.map(item => {
                     const isEditingThis = String(editingId) === String(item._id);
                     return (
                       <Fragment key={String(item._id)}>
-                        <tr className="hover:bg-[#F4F5F9]/60 dark:hover:bg-[#252631]/60 transition">
+                        <tr className="hover:bg-[#F3F5F7]/60 dark:hover:bg-[#252631]/60 transition">
                       <td className="px-4 py-3">
-                        <div className="h-12 w-12 overflow-hidden rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] shrink-0">
+                        <div className="h-12 w-12 overflow-hidden rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] shrink-0">
                           <MenuItemImage src={item.imageUrl} alt="" className="h-full w-full object-cover" />
                         </div>
                       </td>
                       <td className="px-4 py-3 min-w-[200px]">
-                        <p className="font-bold text-[#1E293B] dark:text-white">{item.nameEn || item.name?.en}</p>
-                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{item.nameAm || item.name?.am} {item.nameOm ? `• ${item.nameOm}` : ''}</p>
-                        <p className="mt-1 line-clamp-1 text-xs text-[#64748B] dark:text-[#94A3B8]">{item.descriptionEn || item.description?.en || ''}</p>
+                        <p className="font-bold text-[#17212B] dark:text-white">{item.nameEn || item.name?.en}</p>
+                        <p className="text-xs text-[#667085] dark:text-[#94A3B8]">{item.nameAm || item.name?.am} {item.nameOm ? `• ${item.nameOm}` : ''}</p>
+                        <p className="mt-1 line-clamp-1 text-xs text-[#667085] dark:text-[#94A3B8]">{item.descriptionEn || item.description?.en || ''}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex rounded-full bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-2.5 py-1 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">{item.categoryName || '—'}</span>
+                        <span className="inline-flex rounded-full bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-2.5 py-1 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">{item.categoryName || '—'}</span>
                       </td>
-                      <td className="px-4 py-3 font-black text-[#1E293B] dark:text-white">ETB {Number(item.price).toLocaleString()}</td>
+                      <td className="px-4 py-3 font-black text-[#17212B] dark:text-white">ETB {Number(item.price).toLocaleString()}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1 max-w-[180px]">
-                          {item.isSpecial && <span className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white px-2 py-0.5 text-[10px] font-bold border border-[#E2E8F0]/60 dark:border-[#2A2B36]">{t('special')}</span>}
-                          {item.isNew && <span className="rounded-full bg-[#FFD600]/15 dark:bg-[#FF5E00]/15 border border-[#FFD600]/20 dark:border-[#FF5E00]/20 text-[#8A6D00] dark:text-[#FF8A3D] px-2 py-0.5 text-[10px] font-bold">{t('new')}</span>}
+                          {item.isSpecial && <span className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white px-2 py-0.5 text-[10px] font-bold border border-[#E5E9EF]/60 dark:border-[#2A2B36]">{t('special')}</span>}
+                          {item.isNew && <span className="rounded-full bg-[#FF5E00]/15 dark:bg-[#FF5E00]/15 border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 text-[#344054] dark:text-[#FF8A3D] px-2 py-0.5 text-[10px] font-bold">{t('new')}</span>}
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${item.isAvailable ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300' : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900 text-red-600 dark:text-red-300'}`}>{item.isAvailable ? t('available') : t('hidden')}</span>
-                          {item.isFasting && <span className="rounded-full bg-emerald-500 text-white px-2 py-0.5 text-[10px] font-bold">{t('fasting')}</span>}
-                          {item.isNonFasting && <span className="rounded-full bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] text-[#64748B] dark:text-[#94A3B8] px-2 py-0.5 text-[10px] font-bold">{t('nonFShort')}</span>}
+                          {item.isFasting && <span className="rounded-full bg-emerald-700 text-white px-2 py-0.5 text-[10px] font-bold">{t('fasting')}</span>}
+                          {item.isNonFasting && <span className="rounded-full bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] text-[#667085] dark:text-[#94A3B8] px-2 py-0.5 text-[10px] font-bold">{t('nonFShort')}</span>}
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex gap-1.5">
-                          <button onClick={() => handleEditItem(item)} className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
+                          <button onClick={() => handleEditItem(item)} className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white px-3 py-1.5 text-xs font-bold border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm hover:brightness-105 transition">{t('edit')}</button>
                           <button onClick={() => handleDelete(item)} className="rounded-full bg-white dark:bg-[#1C1D24] border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 px-3 py-1.5 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-950/30 transition">{t('delete')}</button>
                         </div>
                       </td>
                     </tr>
                     {isEditingThis && (
                       <tr>
-                        <td colSpan={6} className="bg-[#F4F5F9]/60 dark:bg-[#252631]/60 px-4 py-4">
+                        <td colSpan={6} className="bg-[#F3F5F7]/60 dark:bg-[#252631]/60 px-4 py-4">
                           {itemForm}
                         </td>
                       </tr>
@@ -1456,38 +1456,38 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
             </div>
 
             {/* Mobile cards */}
-            <div className="md:hidden divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+            <div className="md:hidden divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
               {sortedItems.map(item => {
                 const isEditingThis = String(editingId) === String(item._id);
                 return (
                   <div key={String(item._id)} className="p-4">
                     <div className="flex gap-3">
-                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A]">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A]">
                     <MenuItemImage src={item.imageUrl} alt="" className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-[#1E293B] dark:text-white truncate">{item.nameEn}</p>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">{item.nameAm}</p>
-                    <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-1">{item.descriptionEn}</p>
+                    <p className="font-bold text-[#17212B] dark:text-white truncate">{item.nameEn}</p>
+                    <p className="text-xs text-[#667085] dark:text-[#94A3B8] truncate">{item.nameAm}</p>
+                    <p className="mt-1 text-xs text-[#667085] dark:text-[#94A3B8] line-clamp-1">{item.descriptionEn}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-black text-[#1E293B] dark:text-white">ETB {Number(item.price).toLocaleString()}</span>
-                      <span className="rounded-full bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] px-2 py-0.5 text-[10px] text-[#64748B] dark:text-[#94A3B8]">{item.categoryName}</span>
+                      <span className="text-xs font-black text-[#17212B] dark:text-white">ETB {Number(item.price).toLocaleString()}</span>
+                      <span className="rounded-full bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] px-2 py-0.5 text-[10px] text-[#667085] dark:text-[#94A3B8]">{item.categoryName}</span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {item.isSpecial && <span className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white px-1.5 py-0.5 text-[10px] font-bold">S</span>}
-                      {item.isNew && <span className="rounded-full bg-[#FFD600]/15 dark:bg-[#FF5E00]/15 border border-[#FFD600]/20 dark:border-[#FF5E00]/20 text-[#8A6D00] dark:text-[#FF8A3D] px-1.5 py-0.5 text-[10px] font-bold">N</span>}
+                      {item.isSpecial && <span className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white px-1.5 py-0.5 text-[10px] font-bold">S</span>}
+                      {item.isNew && <span className="rounded-full bg-[#FF5E00]/15 dark:bg-[#FF5E00]/15 border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 text-[#344054] dark:text-[#FF8A3D] px-1.5 py-0.5 text-[10px] font-bold">N</span>}
                       <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold border ${item.isAvailable ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300' : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900 text-red-600 dark:text-red-300'}`}>{item.isAvailable ? 'Av' : 'Hi'}</span>
-                      {item.isFasting && <span className="rounded-full bg-emerald-500 text-white px-1.5 py-0.5 text-[10px]">F</span>}
-                      {item.isNonFasting && <span className="rounded-full bg-[#F4F5F9] dark:bg-[#252631] border border-[#E2E8F0]/60 dark:border-[#2A2B36] text-[#64748B] dark:text-[#94A3B8] px-1.5 py-0.5 text-[10px]">NF</span>}
+                      {item.isFasting && <span className="rounded-full bg-emerald-700 text-white px-1.5 py-0.5 text-[10px]">F</span>}
+                      {item.isNonFasting && <span className="rounded-full bg-[#F3F5F7] dark:bg-[#252631] border border-[#E5E9EF]/60 dark:border-[#2A2B36] text-[#667085] dark:text-[#94A3B8] px-1.5 py-0.5 text-[10px]">NF</span>}
                     </div>
                     <div className="mt-3 flex gap-2">
-                      <button onClick={() => handleEditItem(item)} className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white py-2 text-xs font-bold border border-[#E2E8F0]/60 dark:border-[#2A2B36]">{t('edit')}</button>
+                      <button onClick={() => handleEditItem(item)} className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white py-2 text-xs font-bold border border-[#E5E9EF]/60 dark:border-[#2A2B36]">{t('edit')}</button>
                       <button onClick={() => handleDelete(item)} className="flex-1 rounded-xl bg-white dark:bg-[#1C1D24] border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 py-2 text-xs font-bold">{t('delete')}</button>
                     </div>
                     </div>
                     </div>
                     {isEditingThis && (
-                      <div className="mt-3 border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] pt-3">
+                      <div className="mt-3 border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] pt-3">
                         {itemForm}
                       </div>
                     )}
@@ -1498,7 +1498,7 @@ export default function MenuCrudClient({ initialCategories, initialItems, source
           </>
         )}
 
-        <div className="px-5 py-3 bg-[#F4F5F9]/50 dark:bg-[#252631]/50 border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+        <div className="px-5 py-3 bg-[#F3F5F7]/50 dark:bg-[#252631]/50 border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] text-center text-xs text-[#667085] dark:text-[#94A3B8]">
           {t('instantSync')}
         </div>
       </section>

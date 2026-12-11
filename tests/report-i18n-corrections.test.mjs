@@ -11,7 +11,10 @@ const src = (f) => readFileSync(join(root, f), 'utf8');
 function tKeysOf(file) {
   const s = src(file);
   const out = new Set();
-  for (const m of s.matchAll(/t\(['"`]([A-Za-z0-9_]+)['"`]\)/g)) out.add(m[1]);
+  // Require a real `t(...)` call, not a method ending in `t` such as
+  // `params.get('tab')`. Without the lookbehind, `get('tab')` was misread as a
+  // translation key.
+  for (const m of s.matchAll(/(?<![A-Za-z0-9_$])t\(['"`]([A-Za-z0-9_]+)['"`]\)/g)) out.add(m[1]);
   return out;
 }
 

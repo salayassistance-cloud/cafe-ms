@@ -22,30 +22,35 @@ const requestHookSource = read("app/components/hotel/useHotelRequest.js");
 const roomTypesSource = read("app/components/hotel/RoomTypesPanel.jsx");
 
 describe("Room Management route", () => {
-  test("is a Hotel-only dynamic route rendering RoomsUI outside the POS guard", () => {
+  test("is a MANAGER-only Hotel route rendering RoomsUI behind the POS session guard", () => {
     assert.match(pageSource, /export const dynamic = "force-dynamic"/);
     assert.match(pageSource, /import RoomsUI from "@\/app\/components\/hotel\/RoomsUI"/);
-    for (const forbidden of ["PinGuard", "PinLoginModal", "PinKeypad", "getPortalSession"]) {
+    assert.match(pageSource, /getPortalSession\("MANAGER"\)/);
+    assert.match(pageSource, /<PinGuard role="MANAGER" next="\/hotel\/rooms" \/>/);
+    for (const forbidden of ["HotelLoginGate", "HotelSessionProvider", "HotelUser"]) {
       assert.ok(!pageSource.includes(forbidden), `route must not use ${forbidden}`);
     }
   });
 });
 
 describe("Room Management auth shell", () => {
-  test("reuses the layout PIN gate and the shared verified-session request wrapper", () => {
+  test("reuses the Manager shell and the shared Hotel request wrapper", () => {
     assert.match(roomsUiSource, /import \{ useHotelRequest \} from "\.\/useHotelRequest"/);
     assert.match(roomsUiSource, /const request = useHotelRequest\(\)/);
     assert.ok(!roomsUiSource.includes("/api/hotel/auth/me"));
     assert.ok(!roomsUiSource.includes("ReceptionLogin"));
-    assert.match(roomsUiSource, /import HotelTopBar from "\.\/HotelTopBar"/);
-    assert.ok(!roomsUiSource.includes("Sign out"), "the shared Hotel bar has no visible sign-out");
+    assert.match(roomsUiSource, /import ManagerSidebar from "@\/app\/components\/ManagerSidebar"/);
+    assert.match(roomsUiSource, /import ManagerTopControls from "@\/app\/components\/ManagerTopControls"/);
+    assert.ok(!roomsUiSource.includes("Sign out"), "the shell has no visible sign-out");
     assert.ok(!roomsUiSource.includes("localStorage"));
     assert.ok(!roomsUiSource.includes("sessionStorage"));
   });
 
-  test("holds the CSRF token only in memory and forwards it through hotelRequest", () => {
-    assert.match(requestHookSource, /useHotelSession\(\)/);
-    assert.match(requestHookSource, /csrfToken: session\?\.csrfToken \|\| null/);
+  test("the Hotel request wrapper delegates to hotelRequest without storing a CSRF token", () => {
+    assert.match(requestHookSource, /import \{ hotelRequest \} from "\.\/hotelApi"/);
+    assert.match(requestHookSource, /return useCallback\(/);
+    assert.match(requestHookSource, /hotelRequest\(path, options\)/);
+    assert.ok(!requestHookSource.includes("csrfToken"), "no token is retained in the hook");
     assert.ok(!requestHookSource.includes("HOTEL_CSRF_HEADER"), "header handling stays inside hotelApi");
   });
 
@@ -232,48 +237,20 @@ describe("Room Management scope boundaries", () => {
   });
 });
 
-describe("Portal-aware login and Rooms navigation", () => {
-  test("Rooms Reception link targets the Reception route with a reception icon", () => {
-    const source = read("app/components/hotel/RoomsUI.jsx");
-    assert.ok(source.includes('href="/hotel/reception"'));
-    assert.ok(source.includes("IconDoorEnter"));
-    assert.ok(source.includes('href="/hotel/management"'));
+describe("Room Management portal scope", () => {
+  test("Rooms is MANAGER-only and renders inside the Manager shell", () => {
+    assert.match(roomsUiSource, /const role = "MANAGER"/);
+    assert.match(roomsUiSource, /<ManagerSidebar \/>/);
+    assert.match(
+      roomsUiSource,
+      /<RoomsPanel request=\{request\} notify=\{notify\} role=\{role\} \/>/
+    );
   });
 
-  test("login gate is a centered, dimmed-overlay modal and scopes identities to the portal", () => {
-    const gate = read("app/components/hotel/HotelLoginGate.jsx");
-    const portals = read("lib/hotel/ui/portals.js");
-    // Portal-aware filtering and no opposite-role button/label. Portal choice
-    // now comes from the shared pure routing module, not an inline path test.
-    assert.ok(gate.includes("resolveHotelPortal(pathname)"));
-    assert.ok(gate.includes('@/lib/hotel/ui/portals'));
-    assert.ok(gate.includes("filterIdentitiesForRole"));
-    assert.ok(gate.includes("RECEPTIONIST") && gate.includes("MANAGER"));
-    assert.ok(portals.includes("login.receptionTitle"));
-    assert.ok(portals.includes("login.roomsTitle"));
-    assert.ok(gate.includes("login.enterPinFour"));
-    assert.ok(!gate.includes("Hotel Manager"));
-    assert.ok(!gate.includes("session.roleManager"));
-    assert.ok(!gate.includes("session.roleReceptionist"));
-    // POS-style modal presentation: blurred portal context behind the card.
-    assert.ok(gate.includes("blur-[2px]"));
-    assert.ok(gate.includes("animate-fade-up"));
-    assert.ok(gate.includes("max-w-[360px]"));
-    assert.ok(portals.includes('"/hotel/reception"'));
-    assert.ok(portals.includes('"/hotel/rooms"'));
-    // The keypad is enabled for entry and the Verify control has one predicate.
-    assert.ok(gate.includes("keypadDisabled"));
-    assert.ok(gate.includes("disabled={!ready}"));
-    assert.ok(gate.includes("canSubmitPin"));
-    assert.ok(gate.includes("HotelPinKeypad"));
-    // The missing-Receptionist state is explicit rather than a dead keypad.
-    assert.ok(gate.includes("login.noReceptionist"));
-    assert.ok(gate.includes("login.retryDirectory"));
-  });
-
-  test("Rooms Reception navigation uses a reception icon and reception portal", () => {
-    const source = read("app/components/hotel/RoomsUI.jsx");
-    assert.ok(source.includes('href="/hotel/reception"'));
-    assert.ok(source.includes("IconDoorEnter"));
+  test("there is no separate Hotel login gate or HotelUser identity scoping", () => {
+    assert.ok(!roomsUiSource.includes("HotelLoginGate"));
+    assert.ok(!roomsUiSource.includes("resolveHotelPortal"));
+    assert.ok(!roomsUiSource.includes("filterIdentitiesForRole"));
+    assert.ok(!roomsUiSource.includes("RECEPTIONIST"));
   });
 });

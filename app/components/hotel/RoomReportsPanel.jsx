@@ -88,7 +88,7 @@ const BAR_TONES = {
   amber: "bg-[#D97706] dark:bg-[#FBBF24]",
   red: "bg-[#DC2626] dark:bg-[#F87171]",
   purple: "bg-[#7C3AED] dark:bg-[#A78BFA]",
-  slate: "bg-[#64748B] dark:bg-[#94A3B8]",
+  slate: "bg-[#667085] dark:bg-[#94A3B8]",
 };
 
 const COUNT_FORMAT = new Intl.NumberFormat("en-US");
@@ -157,9 +157,9 @@ function LocalDateCell({ ymd }) {
 const STAY_TABLE_PAGE_SIZE = 10;
 
 const NAV_PILL_ACTIVE =
-  "bg-[#FFD600] dark:bg-[#FF5500] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]";
+  "bg-[#FF5E00] dark:bg-[#FF5500] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]";
 const NAV_PILL_INACTIVE =
-  "bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]";
+  "bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#F8FAFC] dark:hover:bg-[#252631]";
 
 const PRESET_LABEL_KEYS = Object.freeze({
   TODAY: "reports.presetToday",
@@ -473,7 +473,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
         </h2>
         <nav
           aria-label={t("reports.reportDates")}
-          className="rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out sm:px-6"
+          className="rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out sm:px-6"
         >
           <div className="flex flex-wrap items-center gap-3">
             {/* Quick range presets in main navbar (matching Manager Reports) */}
@@ -497,7 +497,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             </div>
 
             {/* Divider */}
-            <div className="hidden h-6 w-px bg-[#E2E8F0] dark:bg-[#2A2B36] sm:block" />
+            <div className="hidden h-6 w-px bg-[#E5E9EF] dark:bg-[#2A2B36] sm:block" />
 
             {/* Custom Ethiopian Calendar range picker (presets disabled inside popup) */}
             <div className="flex flex-wrap items-center gap-2">
@@ -550,7 +550,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="reports-financial-heading"
-            className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
+            className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]"
           >
             {t("reports.financialSummaryHeading")}
           </h2>
@@ -558,7 +558,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             <span
               role="status"
               aria-live="polite"
-              className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]"
+              className="flex items-center gap-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]"
             >
               <Spinner className="h-3 w-3" />
               {t("common.refreshing")}
@@ -606,7 +606,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
           title={t("reports.stayTableTitle")}
           action={
             <label className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-[#64748B] dark:text-[#94A3B8]">{t("reports.sortLabel")}</span>
+              <span className="font-bold text-[#667085] dark:text-[#94A3B8]">{t("reports.sortLabel")}</span>
               <select
                 value={staySort}
                 onChange={(e) => {
@@ -614,7 +614,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
                   setStayPage(1);
                 }}
                 aria-label={t("reports.sortLabel")}
-                className="h-8 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#1E293B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white"
+                className="h-8 rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#17212B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white"
               >
                 <option value="CHECKED_IN_DESC">{t("reports.sortCheckedInDesc")}</option>
                 <option value="TOTAL_CHARGES_DESC">{t("reports.sortTotalChargesDesc")}</option>
@@ -646,7 +646,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
               >
                 <caption className="sr-only">{t("reports.stayTableTitle")}</caption>
                 <thead>
-                  <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                  <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                     <th scope="col" className="px-3 pb-2">{t("reports.stayColRoom")}</th>
                     <th scope="col" className="px-3 pb-2">{t("reports.stayColGuest")}</th>
                     <th scope="col" className="px-3 pb-2">{t("reports.stayColArrival")}</th>
@@ -666,8 +666,8 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
                     <SkeletonRows rows={3} cols={12} />
                   ) : pagedStayRows.length > 0 ? (
                     pagedStayRows.map((row) => (
-                      <tr key={row.stayId} className="border-t border-[#E2E8F0] dark:border-[#2A2B36]">
-                        <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white whitespace-nowrap">
+                      <tr key={row.stayId} className="border-t border-[#E5E9EF] dark:border-[#2A2B36]">
+                        <td className="px-3 py-2.5 font-extrabold text-[#17212B] dark:text-white whitespace-nowrap">
                           {row.roomNumber || "—"}
                         </td>
                         <td className="px-3 py-2.5 font-semibold">
@@ -694,7 +694,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
                         <td className="px-3 py-2.5 text-right font-medium tabular-nums">
                           {formatMoney(row.otherChargesMinor)}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#1E293B] dark:text-white">
+                        <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#17212B] dark:text-white">
                           {formatMoney(row.totalChargesMinor)}
                         </td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#16A34A] dark:text-[#4ADE80]">
@@ -722,28 +722,28 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             {/* Mobile Cards */}
             <div className="mt-3 space-y-3 md:hidden">
               {loading && pagedStayRows.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#64748B]">{t("common.refreshing")}</div>
+                <div className="py-6 text-center text-xs text-[#667085]">{t("common.refreshing")}</div>
               ) : pagedStayRows.length > 0 ? (
                 pagedStayRows.map((row) => (
                   <div
                     key={row.stayId}
-                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-2 dark:border-[#2A2B36] dark:bg-[#252631]"
+                    className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] p-3 text-xs space-y-2 dark:border-[#2A2B36] dark:bg-[#252631]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-extrabold text-[#1E293B] dark:text-white">
+                      <span className="font-extrabold text-[#17212B] dark:text-white">
                         {t("reports.stayColRoom")}: {row.roomNumber || "—"}
                       </span>
                       <span className="font-semibold text-[#475569] dark:text-[#CBD5E1]">
                         {row.guestName || t("common.guestDetailsUnavailable")}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#667085] dark:text-[#94A3B8]">
                       <div>{t("reports.stayColArrival")}: <StayLocalDate iso={row.arrivalDate} /></div>
                       <div>{t("reports.stayColDeparture")}: <StayLocalDate iso={row.departureDate} /></div>
                       <div>{t("reports.stayColCheckedIn")}: {row.checkedInAt ? formatDateTime(row.checkedInAt, lang) : t("reports.notCheckedIn")}</div>
                       <div>{t("reports.stayColCheckedOut")}: {row.checkedOutAt ? formatDateTime(row.checkedOutAt, lang) : t("reports.notCheckedOut")}</div>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] dark:border-[#2A2B36]">
+                    <div className="grid grid-cols-2 gap-1.5 border-t border-[#E5E9EF] pt-2 text-[11px] dark:border-[#2A2B36]">
                       <div>{t("reports.stayColRoomCharge")}: <strong className="tabular-nums">{formatMoney(row.roomChargesMinor)}</strong></div>
                       <div>{t("reports.stayColServiceCharge")}: <strong className="tabular-nums">{formatMoney(row.serviceChargesMinor)}</strong></div>
                       <div>{t("reports.stayColOtherCharge")}: <strong className="tabular-nums">{formatMoney(row.otherChargesMinor)}</strong></div>
@@ -762,7 +762,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             </div>
 
             {sortedStayRows.length > STAY_TABLE_PAGE_SIZE ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B] dark:border-[#2A2B36] dark:text-[#94A3B8]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E9EF] pt-3 text-xs text-[#667085] dark:border-[#2A2B36] dark:text-[#94A3B8]">
                 <span>
                   {t("reports.pageOf", {
                     page: safeStayPage,
@@ -804,7 +804,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
           <div className="min-w-0">
             <h2
               id="reports-live-heading"
-              className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
+              className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]"
             >
               {t("reports.liveSnapshot")}
             </h2>
@@ -818,7 +818,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
             <span
               role="status"
               aria-live="polite"
-              className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]"
+              className="flex items-center gap-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]"
             >
               <Spinner className="h-3 w-3" />
               {t("common.refreshing")}
@@ -871,7 +871,7 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
         <div>
           <h2
             id="reports-activity-heading"
-            className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
+            className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]"
           >
             {t("reports.activityTitle")}
           </h2>
@@ -897,9 +897,9 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
           renderRow={(reservation) => (
             <tr
               key={reservation.id}
-              className="border-t border-[#E2E8F0] dark:border-[#2A2B36]"
+              className="border-t border-[#E5E9EF] dark:border-[#2A2B36]"
             >
-              <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white">
+              <td className="px-3 py-2.5 font-extrabold text-[#17212B] dark:text-white">
                 {reservation.reservationNumber || "—"}
               </td>
               <td className="px-3 py-2.5 font-semibold">{guestNameOf(reservation, t)}</td>
@@ -936,8 +936,8 @@ export default function RoomReportsPanel({ request, today, onExportReady }) {
           emptyTitle={t("reports.checkInsEmpty")}
           emptyDescription={t("reports.checkInsEmptyBody")}
           renderRow={(stay) => (
-            <tr key={stay.id} className="border-t border-[#E2E8F0] dark:border-[#2A2B36]">
-              <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white">
+            <tr key={stay.id} className="border-t border-[#E5E9EF] dark:border-[#2A2B36]">
+              <td className="px-3 py-2.5 font-extrabold text-[#17212B] dark:text-white">
                 {stay.reservationNumber || "—"}
               </td>
               <td className="px-3 py-2.5 font-semibold">{guestNameOf(stay, t)}</td>
@@ -963,18 +963,18 @@ function ReportCard({ label, value, sublabel = null, busy, Icon = null }) {
     <Card className="p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {label}
           </p>
           {busy ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+            <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
           ) : (
             <>
-              <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
+              <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">
                 {value}
               </p>
               {sublabel ? (
-                <p className="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                <p className="mt-0.5 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                   {sublabel}
                 </p>
               ) : null}
@@ -1015,7 +1015,7 @@ function DailyTable({ days, loading, summaryLoaded }) {
       >
         <caption className="sr-only">{tableLabel}</caption>
         <thead>
-          <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+          <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
             {columns.map((column, index) => (
               <th key={DAILY_COLUMN_KEYS[index]} scope="col" className="px-3 pb-2">
                 {column}
@@ -1030,9 +1030,9 @@ function DailyTable({ days, loading, summaryLoaded }) {
             activeDays.map((day) => (
               <tr
                 key={day.date}
-                className="border-t border-[#E2E8F0] dark:border-[#2A2B36]"
+                className="border-t border-[#E5E9EF] dark:border-[#2A2B36]"
               >
-                <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white">
+                <td className="px-3 py-2.5 font-extrabold text-[#17212B] dark:text-white">
                   <LocalDateCell ymd={day.date} />
                 </td>
                 <td className="px-3 py-2.5 font-semibold tabular-nums">
@@ -1097,7 +1097,7 @@ function StatusBars({ statuses, loading }) {
         <span className="sr-only">{t("status.loadingCounts")}</span>
         {ROOM_STATUSES.map((status) => (
           <div key={status} className="space-y-1.5">
-            <div className="h-3 w-32 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+            <div className="h-3 w-32 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
             <div className="h-2.5 w-full animate-pulse rounded-full bg-[#F1F5F9] dark:bg-[#252631]" />
           </div>
         ))}
@@ -1149,10 +1149,10 @@ function StatusBars({ statuses, loading }) {
         return (
           <li key={status}>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-bold text-[#1E293B] dark:text-white">
+              <span className="text-xs font-bold text-[#17212B] dark:text-white">
                 {statusLabel(status, t)}
               </span>
-              <span className="text-xs font-black tabular-nums text-[#1E293B] dark:text-white">
+              <span className="text-xs font-black tabular-nums text-[#17212B] dark:text-white">
                 {formatCount(total)}
               </span>
             </div>
@@ -1197,7 +1197,7 @@ function ActivityTable({
         subtitle={subtitle}
         action={
           data && data.total !== null ? (
-            <span className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+            <span className="text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
               {t("reports.showingOf", {
                 count: items.length,
                 total: formatCount(data.total),
@@ -1226,7 +1226,7 @@ function ActivityTable({
           >
             <caption className="sr-only">{ariaLabel}</caption>
             <thead>
-              <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+              <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                 {columns.map((column, index) => (
                   <th key={columnKeys[index]} scope="col" className="px-3 pb-2">
                     {column}

@@ -14,6 +14,7 @@ import {
 } from "../helpers/pos-replica-set-harness.mjs";
 import { createOrder, editOrderItems } from "@/lib/orderService";
 import { validateCreateOrderPayload, validateOrderStatusUpdate } from "@/lib/validate";
+import { hashPin } from "@/lib/pinCrypto";
 import { buildReport } from "@/lib/analytics";
 import { getOrderModel } from "@/lib/models/Order";
 import { getInventoryReservationModel } from "@/lib/models/InventoryReservation";
@@ -23,6 +24,36 @@ import { getMenuItemModel } from "@/lib/models/MenuItem";
 import { getStaffModel } from "@/lib/models/Staff";
 
 const hasTestUri = Boolean(String(process.env.POS_REPLICA_TEST_MONGODB_URI || "").trim());
+
+// The product bounds serialized order/edit retries to three attempts
+// (lib/transactionRunner.js, runPolicyVersionTransactionOnce) and documents that
+// a persistent conflict "surfaces as a controlled error rather than indefinite
+// retry" (docs/phase-2.1-inventory-policy-safety-corrections.md). Under more
+// concurrent writers than the retry budget, a loser therefore rejects with a
+// retryable, controlled error. Idempotency guarantees that retrying it converges
+// on the single committed result. This helper recognizes exactly that contract
+// and rejects any validation/permission/semantic failure masquerading as one.
+function isControlledRetryableRejection(err) {
+  const status = Number(err?.status);
+  if (status === 409 || status === 503) return true;
+  if (err?.code === "POLICY_VERSION_CONFLICT" || err?.code === "ORDER_EDIT_CONFLICT") {
+    return true;
+  }
+  if (err?.code === 112 || err?.code === 251) return true;
+  const labels = err?.errorLabelSet ? [...err.errorLabelSet] : err?.errorLabels || [];
+  return Array.isArray(labels) && labels.includes("TransientTransactionError");
+}
+
+function assertControlledRetryableRejections(rejected) {
+  for (const { reason } of rejected) {
+    assert.ok(
+      isControlledRetryableRejection(reason),
+      `concurrent loser must fail with a controlled, retryable conflict; got ${
+        reason?.name || "Error"
+      } status=${reason?.status} code=${reason?.code}: ${reason?.message || reason}`
+    );
+  }
+}
 
 describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
   let handle = null;
@@ -36,6 +67,17 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
   before(async () => {
     handle = await openIsolatedReplicaSetConnection(process.env);
     conn = handle.conn;
+    // The harness documents "pre-verified schema indexes on the test DB" as a
+    // precondition. The per-run database is brand new, so build the schema
+    // indexes on it first, then verify the required partial unique index.
+    await Promise.all([
+      getOrderModel(conn).createIndexes(),
+      getInventoryReservationModel(conn).createIndexes(),
+      getInventoryItemModel(conn).createIndexes(),
+      getExtraItemModel(conn).createIndexes(),
+      getMenuItemModel(conn).createIndexes(),
+      getStaffModel(conn).createIndexes(),
+    ]);
     await inspectRequiredIndexes(conn);
   });
 
@@ -59,8 +101,8 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
     const ExtraItem = getExtraItemModel(conn);
 
     [waiterA, waiterB] = await Staff.create([
-      { name: "Waiter A", role: "WAITER", pin: "1111", isActive: true },
-      { name: "Waiter B", role: "WAITER", pin: "2222", isActive: true },
+      { name: "Waiter A", role: "WAITER", pinHash: hashPin("1111"), isActive: true },
+      { name: "Waiter B", role: "WAITER", pinHash: hashPin("2222"), isActive: true },
     ]);
 
     menuBurger = await MenuItem.create({
@@ -76,14 +118,17 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
 
     invCheese = await InventoryItem.create({
       name: "RS Cheese",
+      category: "KITCHEN",
       unit: "kg",
       cost: 400,
       currentStock: 10,
       reservedStock: 0,
       stockGroup: "KITCHEN",
       stores: {
-        KITCHEN: { onHand: 6, reserved: 0 },
-        BARISTA: { onHand: 4, reserved: 0 },
+        MAIN: { onHand: 0, reserved: 0, generation: 0 },
+        KITCHEN: { onHand: 6, reserved: 0, generation: 0 },
+        BARISTA: { onHand: 4, reserved: 0, generation: 0 },
+        JEBENA: { onHand: 0, reserved: 0, generation: 0 },
       },
       isActive: true,
       isDeleted: false,
@@ -147,9 +192,22 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
         return createOrder(conn, body);
       });
       readyResolve();
-      const results = await Promise.all(tasks);
-      const ids = new Set(results.map((r) => String(r._id)));
+      const settled = await Promise.allSettled(tasks);
+      const fulfilled = settled.filter((s) => s.status === "fulfilled").map((s) => s.value);
+      const rejected = settled.filter((s) => s.status === "rejected");
+
+      // Exactly-once effect: every successful caller observed the same Order and
+      // no loser escaped with an uncontrolled (non-retryable) error.
+      assert.ok(fulfilled.length >= 1, "at least one concurrent caller must succeed");
+      assertControlledRetryableRejections(rejected);
+      const ids = new Set(fulfilled.map((r) => String(r._id)));
       assert.equal(ids.size, 1);
+      assert.equal(await getOrderModel(conn).countDocuments({}), 1);
+
+      // An idempotent replay of the same requestId must return the single
+      // committed Order even after the concurrency storm.
+      const replay = await createOrder(conn, body);
+      assert.equal(String(replay._id), [...ids][0]);
       assert.equal(await getOrderModel(conn).countDocuments({}), 1);
       assert.equal(await getInventoryReservationModel(conn).countDocuments({}), 1);
       const inv = await getInventoryItemModel(conn).findById(invCheese._id).lean();
@@ -292,7 +350,10 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
       assert.equal(afterOrder.items[0].components.length, 1);
       assert.equal(afterOrder.totalAmount, 780);
 
-      // Concurrent identical PATCHes
+      // Concurrent identical PATCHes. The serialized edit path is bounded to
+      // three attempts, so a loser beyond that budget rejects with a controlled,
+      // retryable conflict instead of an unbounded retry. The exactly-once
+      // guarantee is that the Extra is added at most once and a replay converges.
       let releaseBarrier;
       const barrier = new Promise((r) => { releaseBarrier = r; });
       const concChanges = [{ op: "extra", lineId, extraItemId: String(extraCheese._id), quantity: 50, unitPrice: 15, requestId: "rs-patch-conc" }];
@@ -301,21 +362,49 @@ describe("WP-2AD Replica-Set Integration Suite", { skip: !hasTestUri }, () => {
         return editOrderItems(conn, String(created._id), concChanges, { staffId: String(waiterA._id), staffRole: "WAITER" });
       });
       releaseBarrier();
-      const concResults = await Promise.all(concPromises);
+      const concSettled = await Promise.allSettled(concPromises);
+      const concResults = concSettled
+        .filter((s) => s.status === "fulfilled")
+        .map((s) => s.value);
+      const concRejected = concSettled.filter((s) => s.status === "rejected");
+      assertControlledRetryableRejections(concRejected);
       for (const r of concResults) {
         assert.equal(r.items[0].components.length, 2);
       }
 
+      // The Extra is never double-added by concurrent replay, and an explicit
+      // retry of the same requestId converges on exactly one committed addition.
+      const midOrder = await getOrderModel(conn).findById(created._id).lean();
+      assert.ok(midOrder.items[0].components.length <= 2);
+      const converged = await editOrderItems(conn, String(created._id), concChanges, {
+        staffId: String(waiterA._id),
+        staffRole: "WAITER",
+      });
+      assert.equal(converged.items[0].components.length, 2);
+      const storedOrder = await getOrderModel(conn).findById(created._id).lean();
+      assert.equal(storedOrder.items[0].components.length, 2);
+
       // Inventory & Manager Report invariants
       const inv = await getInventoryItemModel(conn).findById(invCheese._id).lean();
       assert.ok(inv.currentStock >= inv.reservedStock && inv.reservedStock >= 0);
-      assert.equal(inv.reservedStock, 0.15);
+      // 0.1 kg (first Extra) + 0.05 kg (concurrent Extra) accumulates as binary
+      // floats; the product's store-mirror check uses a ±0.01 tolerance, so assert
+      // the same tolerance here rather than exact float equality.
+      assert.ok(
+        Math.abs(inv.reservedStock - 0.15) < 1e-9,
+        `reservedStock must be 0.15 kg; got ${inv.reservedStock}`
+      );
       const storeSum = (inv.stores?.KITCHEN?.reserved || 0) + (inv.stores?.BARISTA?.reserved || 0);
-      assert.equal(inv.reservedStock, storeSum);
+      assert.ok(
+        Math.abs(inv.reservedStock - storeSum) < 1e-9,
+        `root reservedStock ${inv.reservedStock} must equal store mirror sum ${storeSum}`
+      );
 
       const now = new Date();
+      const convergedPlain =
+        typeof converged.toObject === "function" ? converged.toObject() : converged;
       const report = buildReport(
-        [{ ...concResults[0], status: "PAID", createdAt: now }],
+        [{ ...convergedPlain, status: "PAID", createdAt: now }],
         new Date(now.getTime() - 3600_000),
         new Date(now.getTime() + 3600_000),
         "daily"

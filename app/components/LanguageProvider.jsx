@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
@@ -52,6 +53,12 @@ function getServerLang() {
 export function LanguageProvider({ children }) {
   // One source of truth — no duplicate local language state, no timeouts.
   const lang = useSyncExternalStore(subscribe, readPersistedLang, getServerLang);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
 
   const setLang = useCallback((next) => {
     const value = SUPPORTED_LANGS.includes(next) ? next : defaultLang;

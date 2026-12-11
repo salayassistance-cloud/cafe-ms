@@ -22,7 +22,7 @@ import {
 // Phase 3 — Manager Time-Interval Reporting Dashboard.
 // Consumes GET /api/manager/analytics and renders executive KPIs, interval
 // breakdowns, top-seller velocity bars, waiter performance and kitchen speed.
-// Exact palette: Slate #12131A / Vivid Orange #FF5500 unified — light #F4F5F9
+// Exact palette: Slate #12131A / Vivid Orange #FF5500 unified — light #F3F5F7
 
 
 
@@ -376,11 +376,11 @@ function activeRangeLabel(from, to, lang, t) {
 }
 
 const PILL_ACTIVE =
-  'bg-[#FFD600] dark:bg-[#FF5500] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
+  'bg-[#FF5E00] dark:bg-[#FF5500] text-white dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
 const PILL_INACTIVE =
-  'bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
+  'bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner';
 const CARD =
-  'rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner';
+  'rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner';
 
 export default function ManagerReports() {
   const { t, lang } = useLanguage();
@@ -564,14 +564,14 @@ export default function ManagerReports() {
   const selectedRangeLabel = activeRangeLabel(from, to, lang, t);
 
   return (
-    <div className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F3F5F7] dark:bg-[#12131A] flex flex-col lg:flex-row">
       <ManagerSidebar onExportCsv={exportCSV} onExportPdf={exportPDF} hideCashier />
-      <div className="flex-1 min-w-0 p-4 text-[#1E293B] dark:text-white sm:p-6 overflow-x-hidden">
+      <div className="flex-1 min-w-0 p-4 text-[#17212B] dark:text-white sm:p-6 overflow-x-hidden">
         {/* ============ TIER 1: TOP HEADER BAR — transparent in dark ============ */}
-      <header className="relative rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6">
+      <header className="relative rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-extrabold text-[#1E293B] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-extrabold text-[#17212B] dark:text-white sm:text-2xl">
               {t('managerReports')}
             </h1>
           </div>
@@ -580,7 +580,7 @@ export default function ManagerReports() {
       </header>
 
       {/* ============ TIER 2: FILTER & VIEW CONTROL BAR ============ */}
-      <div className="mt-4 rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6">
+      <div className="mt-4 rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:px-6">
         {/* Row 1: Date Presets & Range */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Quick range presets */}
@@ -607,7 +607,7 @@ export default function ManagerReports() {
           </div>
 
           {/* Divider */}
-          <div className="hidden h-6 w-px bg-[#E2E8F0] dark:bg-[#2A2B36] sm:block" />
+          <div className="hidden h-6 w-px bg-[#E5E9EF] dark:bg-[#2A2B36] sm:block" />
 
           {/* Ethiopian Calendar range picker — single clean pill (no duplicate) */}
           <div className="flex flex-wrap items-center gap-2">
@@ -623,7 +623,7 @@ export default function ManagerReports() {
 
           <p
             aria-live="polite"
-            className="w-full text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] sm:w-auto"
+            className="w-full text-xs font-semibold text-[#667085] dark:text-[#94A3B8] sm:w-auto"
           >
             <span className="mr-1 uppercase tracking-wide">{t('activeRange')}:</span>
             {selectedRangeLabel}
@@ -651,7 +651,7 @@ export default function ManagerReports() {
       <main className="mt-4 space-y-6">
         {loading && <ReportsSkeleton />}
         {error && (
-          <div className="rounded-2xl bg-white dark:bg-[#1C1D24] p-6 text-center text-sm font-bold text-[#FFD600] dark:text-[#FF5500] border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:shadow-inner">
+          <div className="rounded-2xl bg-white dark:bg-[#1C1D24] p-6 text-center text-sm font-bold text-[#FF5E00] dark:text-[#FF5500] border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:shadow-inner">
             <p>{error}</p>
             <button type="button" onClick={() => fetchReports()} className={`mt-3 h-9 rounded-full px-4 text-xs ${PILL_INACTIVE}`}>
               {t('retry')}
@@ -717,17 +717,17 @@ export default function ManagerReports() {
 
             <Section title={itemPerf.title}>
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
                   {itemPerf.scopeNote}
                 </p>
                 {data.completedItemsDetailMeta?.truncated ? (
-                  <p className="text-xs font-semibold text-[#FFD600] dark:text-[#FF5500]">
+                  <p className="text-xs font-semibold text-[#FF5E00] dark:text-[#FF5500]">
                     {t('completedItemsLimited').replace('{limit}', data.completedItemsDetailMeta.limit)}
                   </p>
                 ) : null}
               </div>
               {menuItemPerformance.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                   {itemPerf.noItems}
                 </p>
               ) : (
@@ -772,35 +772,35 @@ export default function ManagerReports() {
               <div className="min-w-0">
             <Section title={t('completedItems')}>
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
                   {(kpis.completedItems ?? 0).toLocaleString()} {t('completedItems')}
                 </p>
                 {data.completedItemsDetailMeta?.truncated ? (
-                  <p className="text-xs font-semibold text-[#FFD600] dark:text-[#FF5500]">
+                  <p className="text-xs font-semibold text-[#FF5E00] dark:text-[#FF5500]">
                     {t('completedItemsLimited').replace('{limit}', data.completedItemsDetailMeta.limit)}
                   </p>
                 ) : null}
               </div>
               {data.completedItemsDetail.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                   {t('noCompletedItems')}
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+                <div className="overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
                   <table className="min-w-[960px] w-full text-sm">
-                    <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-left text-xs uppercase text-[#64748B] dark:text-[#94A3B8]">
+                    <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-left text-xs uppercase text-[#667085] dark:text-[#94A3B8]">
                       <tr>
                         <th className="px-3 py-2">{t('item')}</th><th className="px-3 py-2">{t('type')}</th><th className="px-3 py-2 text-right">{t('qty')}</th><th className="px-3 py-2 text-right">{t('unitPrice')}</th><th className="px-3 py-2">{t('extras')}</th><th className="px-3 py-2">{t('reportWaiter')}</th><th className="px-3 py-2">{t('reportPaymentMethod')}</th><th className="px-3 py-2">{t('orderTable')}</th><th className="px-3 py-2">{t('eventTime')}</th><th className="px-3 py-2">{t('status')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.completedItemsDetail.map((item) => (
-                        <tr key={item.rowKey} className="border-t border-[#E2E8F0] align-top dark:border-[#2A2B36]">
-                          <td className="px-3 py-3 font-semibold text-[#1E293B] dark:text-white">{item.name || '—'}</td><td className="px-3 py-3 text-[#64748B] dark:text-[#94A3B8]">{item.type || '—'}</td><td className="px-3 py-3 text-right text-[#1E293B] dark:text-white">{item.quantity ?? '—'}</td><td className="px-3 py-3 text-right text-[#1E293B] dark:text-white">{item.unitPrice == null ? '—' : fmtETB(item.unitPrice)}</td>
-                          <td className="px-3 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">{item.components.length === 0 ? '—' : item.components.map((component, index) => <div key={component.componentId || `${item.rowKey}-component-${index}`} className="mb-1 last:mb-0">{component.kind === 'PRICED_COMPONENT' ? `${component.name || '—'}${component.quantity != null ? ` × ${component.quantity}` : ''}${component.unitPrice != null ? ` · ${fmtETB(component.unitPrice)}` : ''}${component.lineSum != null ? ` (${fmtETB(component.lineSum)})` : ''}` : component.note || component.name || '—'}</div>)}</td>
-                          <td className="px-3 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">{item.waiterName || t('cashierUnavailable')}</td><td className="px-3 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">{paymentMethodLabel(item.paymentMethod, t)}</td>
-                          <td className="px-3 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]"><span className="block font-mono">{item.orderNumber || item.orderId || '—'}</span><span>{t('table')} {item.tableNumber ?? '—'}</span></td>
-                          <td className="px-3 py-3 text-xs text-[#64748B] dark:text-[#94A3B8]">{item.eventAt ? <><span className="block">{eventLabel(item.eventKind, t)}</span>{formatOrderDateTime(item.eventAt, lang)}</> : '—'}</td><td className="px-3 py-3 text-xs font-bold text-[#1E293B] dark:text-white">{item.fulfillmentStatus}</td>
+                        <tr key={item.rowKey} className="border-t border-[#E5E9EF] align-top dark:border-[#2A2B36]">
+                          <td className="px-3 py-3 font-semibold text-[#17212B] dark:text-white">{item.name || '—'}</td><td className="px-3 py-3 text-[#667085] dark:text-[#94A3B8]">{item.type || '—'}</td><td className="px-3 py-3 text-right text-[#17212B] dark:text-white">{item.quantity ?? '—'}</td><td className="px-3 py-3 text-right text-[#17212B] dark:text-white">{item.unitPrice == null ? '—' : fmtETB(item.unitPrice)}</td>
+                          <td className="px-3 py-3 text-xs text-[#667085] dark:text-[#94A3B8]">{item.components.length === 0 ? '—' : item.components.map((component, index) => <div key={component.componentId || `${item.rowKey}-component-${index}`} className="mb-1 last:mb-0">{component.kind === 'PRICED_COMPONENT' ? `${component.name || '—'}${component.quantity != null ? ` × ${component.quantity}` : ''}${component.unitPrice != null ? ` · ${fmtETB(component.unitPrice)}` : ''}${component.lineSum != null ? ` (${fmtETB(component.lineSum)})` : ''}` : component.note || component.name || '—'}</div>)}</td>
+                          <td className="px-3 py-3 text-xs text-[#667085] dark:text-[#94A3B8]">{item.waiterName || t('cashierUnavailable')}</td><td className="px-3 py-3 text-xs text-[#667085] dark:text-[#94A3B8]">{paymentMethodLabel(item.paymentMethod, t)}</td>
+                          <td className="px-3 py-3 text-xs text-[#667085] dark:text-[#94A3B8]"><span className="block font-mono">{item.orderNumber || item.orderId || '—'}</span><span>{t('table')} {item.tableNumber ?? '—'}</span></td>
+                          <td className="px-3 py-3 text-xs text-[#667085] dark:text-[#94A3B8]">{item.eventAt ? <><span className="block">{eventLabel(item.eventKind, t)}</span>{formatOrderDateTime(item.eventAt, lang)}</> : '—'}</td><td className="px-3 py-3 text-xs font-bold text-[#17212B] dark:text-white">{item.fulfillmentStatus}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -812,21 +812,21 @@ export default function ManagerReports() {
               <div className="min-w-0">
                 <Section title={t('cancelledItems')}>
                   <div className="mb-3 flex items-baseline gap-2">
-                    <p className="text-2xl font-extrabold text-[#1E293B] dark:text-white">
+                    <p className="text-2xl font-extrabold text-[#17212B] dark:text-white">
                       {(kpis.cancelledItems ?? 0).toLocaleString()}
                     </p>
-                    <p className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
                       {t('cancelledItems')}
                     </p>
                   </div>
                   {(!data.cancelledItemsDetail || data.cancelledItemsDetail.length === 0) ? (
-                    <p className="py-4 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="py-4 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                       {t('noSales')}
                     </p>
                   ) : (
                     <div className="overflow-x-auto rounded-2xl">
                       <table className="w-full text-sm">
-                        <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-left text-xs uppercase text-[#64748B] dark:text-[#94A3B8]">
+                        <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-left text-xs uppercase text-[#667085] dark:text-[#94A3B8]">
                           <tr>
                             <th className="px-3 py-2">{t('item')}</th>
                             <th className="px-3 py-2 text-right">{t('qty')}</th>
@@ -838,27 +838,27 @@ export default function ManagerReports() {
                         <tbody>
                           {data.cancelledItemsDetail.map((c, idx) => (
                             <tr key={`cancelled-${c.orderNumber || 'na'}-${c.name}-${idx}`}>
-                              <td className="px-3 py-2 font-semibold text-[#1E293B] dark:text-white">
+                              <td className="px-3 py-2 font-semibold text-[#17212B] dark:text-white">
                                 {c.name}
                                 {c.note ? (
-                                  <span className="block text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                                  <span className="block text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                                     {c.note}
                                   </span>
                                 ) : null}
-                                <span className="block text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                                <span className="block text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                                   {c.orderNumber} {c.at ? formatOrderDateTime(c.at, lang) : ''}
                                 </span>
                               </td>
-                              <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">
+                              <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">
                                 {c.quantity}
                               </td>
-                              <td className="px-3 py-2 text-[#64748B] dark:text-[#94A3B8]">
+                              <td className="px-3 py-2 text-[#667085] dark:text-[#94A3B8]">
                                 {c.station || c.type || '—'}
                               </td>
-                              <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">
+                              <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">
                                 {c.tableNumber ?? '—'}
                               </td>
-                              <td className="px-3 py-2 text-right font-bold text-[#FFD600] dark:text-[#FF5500]">
+                              <td className="px-3 py-2 text-right font-bold text-[#FF5E00] dark:text-[#FF5500]">
                                 {c.quantity}
                               </td>
                             </tr>
@@ -875,7 +875,7 @@ export default function ManagerReports() {
             {interval === 'hourly' && (
               <Section title={t('hourlyTitle')}>
                 {data.hourly.every((h) => h.orders === 0) ? (
-                  <p className="py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                     {t('noSales')}
                   </p>
                 ) : (
@@ -891,9 +891,9 @@ export default function ManagerReports() {
                   {data.shifts.map((s) => (
                     <div
                       key={`shift-${s.name}`}
-                      className="rounded-2xl bg-[#F4F5F9] dark:bg-[#252631] p-4"
+                      className="rounded-2xl bg-[#F3F5F7] dark:bg-[#252631] p-4"
                     >
-                      <h3 className="font-extrabold text-[#1E293B] dark:text-white">{localizeShiftName(s.name, lang)}</h3>
+                      <h3 className="font-extrabold text-[#17212B] dark:text-white">{localizeShiftName(s.name, lang)}</h3>
                       <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                         <Stat label={t('orders')} value={s.orders} />
                         <Stat label={t('revenue')} value={fmtETB(s.revenue)} />
@@ -977,42 +977,42 @@ export default function ManagerReports() {
             >
               <div className="space-y-3">
                 {filteredTop.length === 0 && (
-                  <p className="py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
                     {t('noSales')}
                   </p>
                 )}
                 {filteredTop.map((i) => (
                   <div
                     key={`top-${i.category}-${i.title}`}
-                    className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] p-3"
+                    className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] p-3"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-bold text-[#1E293B] dark:text-white">
+                        <p className="truncate font-bold text-[#17212B] dark:text-white">
                           {i.title}
                         </p>
                         <span
                           className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             i.category === 'FOOD'
-                              ? 'bg-[var(--hms-glow-a)] text-[#FFD600] dark:text-[#FF5500]'
-                              : 'bg-[var(--hms-badge-bg)] text-[#1E293B] dark:text-white'
+                              ? 'bg-[var(--hms-glow-a)] text-[#FF5E00] dark:text-[#FF5500]'
+                              : 'bg-[var(--hms-badge-bg)] text-[#17212B] dark:text-white'
                           }`}
                         >
                           {i.category}
                         </span>
                       </div>
                       <div className="text-right">
-                        <p className="font-extrabold text-[#1E293B] dark:text-white">
+                        <p className="font-extrabold text-[#17212B] dark:text-white">
                           {i.qty} pcs
                         </p>
-                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                           {fmtETB(i.revenue)}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E2E8F0] dark:bg-[#2A2B36]">
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E5E9EF] dark:bg-[#2A2B36]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#FFD600] to-[#FFD600] dark:from-[#FF5500] dark:to-[#FF5500]"
+                        className="h-full rounded-full bg-gradient-to-r from-[#FF5E00] to-[#FF5E00] dark:from-[#FF5500] dark:to-[#FF5500]"
                         style={{ width: `${i.velocityPct}%` }}
                       />
                     </div>
@@ -1022,12 +1022,12 @@ export default function ManagerReports() {
 
               {data.slowItems.length > 0 && (
                 <div className="mt-4">
-                  <h4 className="mb-2 text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">
+                  <h4 className="mb-2 text-sm font-bold text-[#667085] dark:text-[#94A3B8]">
                     {t('slowMoving')}
                   </h4>
                   <div className="overflow-hidden rounded-2xl">
                     <table className="w-full text-sm">
-                      <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-left text-xs uppercase text-[#64748B] dark:text-[#94A3B8]">
+                      <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-left text-xs uppercase text-[#667085] dark:text-[#94A3B8]">
                         <tr>
                           <th className="px-3 py-2">{t('item')}</th>
                           <th className="px-3 py-2">{t('type')}</th>
@@ -1037,21 +1037,21 @@ export default function ManagerReports() {
                       <tbody>
                         {data.slowItems.map((i) => (
                           <tr key={`slow-${i.category}-${i.title}`} className="">
-                            <td className="px-3 py-2 font-semibold text-[#1E293B] dark:text-white">
+                            <td className="px-3 py-2 font-semibold text-[#17212B] dark:text-white">
                               {i.title}
                             </td>
                             <td className="px-3 py-2">
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   i.category === 'FOOD'
-                                    ? 'bg-[var(--hms-glow-a)] text-[#FFD600] dark:text-[#FF5500]'
-                                    : 'bg-[var(--hms-badge-bg)] text-[#1E293B] dark:text-white'
+                                    ? 'bg-[var(--hms-glow-a)] text-[#FF5E00] dark:text-[#FF5500]'
+                                    : 'bg-[var(--hms-badge-bg)] text-[#17212B] dark:text-white'
                                 }`}
                               >
                                 {i.category}
                               </span>
                             </td>
-                            <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">
+                            <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">
                               {i.qty}
                             </td>
                           </tr>
@@ -1067,7 +1067,7 @@ export default function ManagerReports() {
             <Section title={t('waiterPerf')}>
               <div className="overflow-hidden rounded-2xl">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-left text-xs uppercase text-[#64748B] dark:text-[#94A3B8]">
+                  <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-left text-xs uppercase text-[#667085] dark:text-[#94A3B8]">
                     <tr>
                       <th className="px-3 py-2">{t('waiter')}</th>
                       <th className="px-3 py-2 text-right">{t('orders')}</th>
@@ -1080,7 +1080,7 @@ export default function ManagerReports() {
                       <tr className="">
                         <td
                           colSpan={4}
-                          className="px-3 py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+                          className="px-3 py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]"
                         >
                           {t('noWaiter')}
                         </td>
@@ -1091,16 +1091,16 @@ export default function ManagerReports() {
                           key={w.waiterId ? `w-${w.waiterId}` : `w-${w.waiter}-${index}`}
                           className=""
                         >
-                          <td className="px-3 py-2 font-semibold text-[#1E293B] dark:text-white">
+                          <td className="px-3 py-2 font-semibold text-[#17212B] dark:text-white">
                             {w.waiter}
                           </td>
-                          <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">
+                          <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">
                             {w.orders}
                           </td>
-                          <td className="px-3 py-2 text-right font-bold text-[#FFD600] dark:text-[#FF5500]">
+                          <td className="px-3 py-2 text-right font-bold text-[#FF5E00] dark:text-[#FF5500]">
                             {fmtETB(w.revenue)}
                           </td>
-                          <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">
+                          <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">
                             {fmtDur(w.avgFulfillmentSec)}
                           </td>
                         </tr>
@@ -1117,15 +1117,15 @@ export default function ManagerReports() {
                 {(data.paymentBreakdown || []).map((p) => (
                   <div
                     key={`pay-${p.key || p.method}`}
-                    className="rounded-2xl bg-[#F4F5F9] dark:bg-[#252631] p-4"
+                    className="rounded-2xl bg-[#F3F5F7] dark:bg-[#252631] p-4"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                       {paymentRevenueLabel(p, t)}
                     </p>
-                    <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">
+                    <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">
                       {fmtETB(p.amount)}
                     </p>
-                    <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="mt-1 text-xs text-[#667085] dark:text-[#94A3B8]">
                       {kpis.revenue > 0
                         ? `${Math.round((p.amount / kpis.revenue) * 100)}% of revenue`
                         : '0% of revenue'}
@@ -1140,7 +1140,7 @@ export default function ManagerReports() {
               <Section title={t('transferByAccount')}>
                 <div className="overflow-hidden rounded-2xl">
                   <table className="w-full text-sm">
-                    <thead className="bg-[#F4F5F9] dark:bg-[#252631] text-left text-xs uppercase text-[#64748B] dark:text-[#94A3B8]">
+                    <thead className="bg-[#F3F5F7] dark:bg-[#252631] text-left text-xs uppercase text-[#667085] dark:text-[#94A3B8]">
                       <tr>
                         <th className="px-3 py-2">{t('transferBank')}</th>
                         <th className="px-3 py-2">{t('transferOwner')}</th>
@@ -1152,11 +1152,11 @@ export default function ManagerReports() {
                     <tbody>
                       {data.transferByAccount.map((a) => (
                         <tr key={`tr-${a.paymentAccountId || a.accountNumber || a.bankName}`} className="">
-                          <td className="px-3 py-2 font-semibold text-[#1E293B] dark:text-white">{a.bankName || t('transferUnknown')}</td>
-                          <td className="px-3 py-2 text-[#1E293B] dark:text-white">{a.ownerName || "—"}</td>
-                          <td className="px-3 py-2 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">{a.accountNumber ? `${a.accountNumber.slice(0,4)}****${a.accountNumber.slice(-2)}` : "—"}</td>
-                          <td className="px-3 py-2 text-right text-[#1E293B] dark:text-white">{a.count}</td>
-                          <td className="px-3 py-2 text-right font-bold text-[#FFD600] dark:text-[#FF5500]">{fmtETB(a.amount)}</td>
+                          <td className="px-3 py-2 font-semibold text-[#17212B] dark:text-white">{a.bankName || t('transferUnknown')}</td>
+                          <td className="px-3 py-2 text-[#17212B] dark:text-white">{a.ownerName || "—"}</td>
+                          <td className="px-3 py-2 font-mono text-xs text-[#667085] dark:text-[#94A3B8]">{a.accountNumber ? `${a.accountNumber.slice(0,4)}****${a.accountNumber.slice(-2)}` : "—"}</td>
+                          <td className="px-3 py-2 text-right text-[#17212B] dark:text-white">{a.count}</td>
+                          <td className="px-3 py-2 text-right font-bold text-[#FF5E00] dark:text-[#FF5500]">{fmtETB(a.amount)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1185,7 +1185,7 @@ export default function ManagerReports() {
                   value={fmtDur(data.kitchen.hotDrinkAvgSec)}
                 />
               </div>
-              <p className="mt-3 text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-3 text-xs text-[#667085] dark:text-[#94A3B8]">
                 {t('basedOn')} {data.kitchen.measuredOrders}{' '}
                 {t('measuredOrdersUnit')} ({t('prepReady')}).
               </p>
@@ -1294,17 +1294,17 @@ function ReportsSkeleton() {
         {[0, 1, 2, 3].map((i) => (
           <div
             key={`kpi-sk-${i}`}
-            className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
+            className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
           >
-            <div className="h-3 w-24 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+            <div className="h-3 w-24 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
             <div className="mt-3 h-8 w-32 animate-pulse rounded bg-white dark:bg-[#1C1D24]" />
-            <div className="mt-2 h-3 w-20 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]/60" />
+            <div className="mt-2 h-3 w-20 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]/60" />
           </div>
         ))}
       </div>
-      <div className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
-        <div className="mb-4 h-4 w-56 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
-        <div className="h-64 animate-pulse rounded-xl bg-[#F4F5F9] dark:bg-[#252631]" />
+      <div className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
+        <div className="mb-4 h-4 w-56 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
+        <div className="h-64 animate-pulse rounded-xl bg-[#F3F5F7] dark:bg-[#252631]" />
       </div>
     </div>
   );
@@ -1315,41 +1315,41 @@ function KpiCard({ label, value, delta, suffix, sub, index = 0 }) {
   return (
     <div
       style={{ '--stagger-index': index }}
-      className="  rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
+      className="  rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner"
     >
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
         {label}
       </p>
-      <p className="mt-2 text-2xl font-extrabold text-[#1E293B] dark:text-white">{value}</p>
+      <p className="mt-2 text-2xl font-extrabold text-[#17212B] dark:text-white">{value}</p>
       {delta != null && (
         <p
           className={`mt-1 text-xs font-bold ${
-            up ? 'text-[#1E293B] dark:text-white' : 'text-[#FFD600] dark:text-[#FF5500]'
+            up ? 'text-[#17212B] dark:text-white' : 'text-[#FF5E00] dark:text-[#FF5500]'
           }`}
         >
           {up ? '▲' : '▼'} {Math.abs(delta)}
           {suffix}
         </p>
       )}
-      {sub && <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">{sub}</p>}
+      {sub && <p className="mt-1 text-xs text-[#667085] dark:text-[#94A3B8]">{sub}</p>}
     </div>
   );
 }
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631] p-3">
-      <p className="text-xs font-semibold uppercase text-[#64748B] dark:text-[#94A3B8]">{label}</p>
-      <p className="mt-1 text-lg font-extrabold text-[#1E293B] dark:text-white">{value}</p>
+    <div className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631] p-3">
+      <p className="text-xs font-semibold uppercase text-[#667085] dark:text-[#94A3B8]">{label}</p>
+      <p className="mt-1 text-lg font-extrabold text-[#17212B] dark:text-white">{value}</p>
     </div>
   );
 }
 
 function Section({ title, action, children }) {
   return (
-    <section className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
+    <section className="rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1E293B] dark:text-white">{title}</h2>
+        <h2 className="text-lg font-extrabold text-[#17212B] dark:text-white">{title}</h2>
         {action}
       </div>
       {children}
@@ -1364,23 +1364,23 @@ function MenuItemPerformanceList({ items, offset = 0, itemPerf, expandedKey, onT
         const expanded = expandedKey === item.key;
         const panelId = `menu-item-perf-${offset + index}`;
         return (
-          <li key={item.key} className="rounded-xl bg-[#F4F5F9] dark:bg-[#252631]">
+          <li key={item.key} className="rounded-xl bg-[#F3F5F7] dark:bg-[#252631]">
             <button
               type="button"
               onClick={() => onToggle(expanded ? null : item.key)}
               aria-expanded={expanded}
               aria-controls={panelId}
-              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl p-3 text-left transition-colors hover:bg-[#EEF0F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] dark:hover:bg-[#2A2B36] dark:focus-visible:ring-[#FF5500]"
+              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl p-3 text-left transition-colors hover:bg-[#EEF0F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E00] dark:hover:bg-[#2A2B36] dark:focus-visible:ring-[#FF5500]"
             >
               <span className="min-w-0">
-                <span className="block truncate font-bold text-[#1E293B] dark:text-white">
+                <span className="block truncate font-bold text-[#17212B] dark:text-white">
                   {item.name}
                 </span>
                 <span
                   className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     item.category === 'FOOD'
-                      ? 'bg-[var(--hms-glow-a)] text-[#FFD600] dark:text-[#FF5500]'
-                      : 'bg-[var(--hms-badge-bg)] text-[#1E293B] dark:text-white'
+                      ? 'bg-[var(--hms-glow-a)] text-[#FF5E00] dark:text-[#FF5500]'
+                      : 'bg-[var(--hms-badge-bg)] text-[#17212B] dark:text-white'
                   }`}
                 >
                   {item.category}
@@ -1388,31 +1388,31 @@ function MenuItemPerformanceList({ items, offset = 0, itemPerf, expandedKey, onT
               </span>
               <span className="flex flex-wrap items-center gap-4 text-right sm:gap-6">
                 <span className="min-w-[68px]">
-                  <span className="block text-sm font-extrabold text-[#1E293B] dark:text-white">
+                  <span className="block text-sm font-extrabold text-[#17212B] dark:text-white">
                     {item.units.toLocaleString()}
                   </span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                     {itemPerf.units}
                   </span>
                 </span>
                 <span className="min-w-[68px]">
-                  <span className="block text-sm font-extrabold text-[#1E293B] dark:text-white">
+                  <span className="block text-sm font-extrabold text-[#17212B] dark:text-white">
                     {item.orderCount.toLocaleString()}
                   </span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                     {itemPerf.orders}
                   </span>
                 </span>
                 <span className="min-w-[92px]">
-                  <span className="block text-sm font-extrabold text-[#FFD600] dark:text-[#FF5500]">
+                  <span className="block text-sm font-extrabold text-[#FF5E00] dark:text-[#FF5500]">
                     {fmtETB(item.revenue)}
                   </span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                     {itemPerf.paidRevenue}
                   </span>
                 </span>
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#1E293B] dark:bg-[#1C1D24] dark:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#17212B] dark:bg-[#1C1D24] dark:text-white"
                   aria-hidden="true"
                 >
                   <svg
@@ -1433,13 +1433,13 @@ function MenuItemPerformanceList({ items, offset = 0, itemPerf, expandedKey, onT
             <div
               id={panelId}
               hidden={!expanded}
-              className="border-t border-[#E2E8F0] px-3 pb-3 pt-2 dark:border-[#2A2B36]"
+              className="border-t border-[#E5E9EF] px-3 pb-3 pt-2 dark:border-[#2A2B36]"
             >
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
                   {itemPerf.orderTimes}
                 </p>
-                <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-[10px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                   {itemPerf.base} {fmtETB(item.baseRevenue)} · {itemPerf.extras}{' '}
                   {fmtETB(item.extrasRevenue)}
                 </p>
@@ -1450,15 +1450,15 @@ function MenuItemPerformanceList({ items, offset = 0, itemPerf, expandedKey, onT
                     key={`${item.key}-${order.key}`}
                     className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-white px-2.5 py-2 text-xs dark:bg-[#1C1D24]"
                   >
-                    <span className="font-mono font-semibold text-[#1E293B] dark:text-white">
+                    <span className="font-mono font-semibold text-[#17212B] dark:text-white">
                       {order.orderNumber}
                     </span>
-                    <span className="text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="text-[#667085] dark:text-[#94A3B8]">
                       {order.eventAt
                         ? `${eventLabel(order.eventKind, t)} · ${formatOrderDateTime(order.eventAt, lang)}`
                         : itemPerf.noTime}
                     </span>
-                    <span className="font-semibold text-[#1E293B] dark:text-white">
+                    <span className="font-semibold text-[#17212B] dark:text-white">
                       {order.units.toLocaleString()} {itemPerf.unitsShort}{' '}
                       {order.isPaid
                         ? `· ${fmtETB(order.revenue)}`
@@ -1481,18 +1481,18 @@ const HourlyBars = memo(function HourlyBars({ hourly, lang }) {
     <div className="space-y-2">
           {hourly.map((h) => (
             <div key={`hr-${h.hour}`} className="flex items-center gap-3">
-              <span className="w-28 shrink-0 text-sm font-semibold text-[#1E293B] dark:text-white">
+              <span className="w-28 shrink-0 text-sm font-semibold text-[#17212B] dark:text-white">
                 {toAMPM(h.label, lang)}
               </span>
-          <div className="h-6 flex-1 overflow-hidden rounded-lg bg-[#F4F5F9] dark:bg-[#252631]">
+          <div className="h-6 flex-1 overflow-hidden rounded-lg bg-[#F3F5F7] dark:bg-[#252631]">
             <div
-              className="flex h-full items-center justify-end rounded-lg bg-gradient-to-r from-[#FFD600] to-[#FFD600] dark:from-[#FF5500] dark:to-[#FF5500] pr-2 text-[10px] font-bold text-[#1E293B] dark:text-white"
+              className="flex h-full items-center justify-end rounded-lg bg-gradient-to-r from-[#FF5E00] to-[#FF5E00] dark:from-[#FF5500] dark:to-[#FF5500] pr-2 text-[10px] font-bold text-white dark:text-white"
               style={{ width: `${(h.revenue / max) * 100}%` }}
             >
               {h.revenue > 0 ? fmtETB(h.revenue) : ''}
             </div>
           </div>
-          <span className="w-12 text-right text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <span className="w-12 text-right text-xs text-[#667085] dark:text-[#94A3B8]">
             {h.orders}
           </span>
         </div>
@@ -1516,7 +1516,7 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
   if (!topItems || topItems.length === 0) {
     return (
       <div className={`p-6 rounded-2xl border ${isDark ? 'bg-[#1C1D24] border-[#2A2B36] text-white' : 'bg-white border-gray-100 text-gray-800'}`}>
-        <p className="py-6 text-center text-sm text-gray-400">{t('noDataRange')}</p>
+        <p className="py-6 text-center text-sm text-[#667085] dark:text-gray-400">{t('noDataRange')}</p>
       </div>
     );
   }
@@ -1533,7 +1533,7 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
 
   const FOOD_COLOR = isDark ? "#FF5500" : "#F59E0B";
   const DRINK_COLOR = isDark ? "#3B82F6" : "#06B6D4";
-  const HOT_DRINK_COLOR = isDark ? "#F97316" : "#EA580C";
+  const HOT_DRINK_COLOR = isDark ? "#F97316" : "#FF5E00";
 
   const categories = Object.entries(catMap).sort((a, b) => b[1].revenue - a[1].revenue);
   const foodEntry = categories.find(([c]) => c === 'FOOD');
@@ -1567,11 +1567,11 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
       <div className={`p-6 rounded-2xl border ${isDark ? 'bg-[#1C1D24] border-[#2A2B36] text-white' : 'bg-white border-gray-100 text-gray-800'}`}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-xs font-semibold tracking-wider text-gray-400 uppercase">{t('categoryPerformance')}</h3>
+              <h3 className="text-xs font-semibold tracking-wider text-[#667085] dark:text-gray-400 uppercase">{t('categoryPerformance')}</h3>
               <p className="text-lg font-bold">{t('salesDistribution')}</p>
             </div>
           </div>
-        <p className="py-6 text-center text-sm text-gray-400">{t('noDataRange')}</p>
+        <p className="py-6 text-center text-sm text-[#667085] dark:text-gray-400">{t('noDataRange')}</p>
       </div>
     );
   }
@@ -1580,7 +1580,7 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
     <div className={`p-6 rounded-2xl border ${isDark ? 'bg-[#1C1D24] border-[#2A2B36] text-white' : 'bg-white border-gray-100 text-gray-800'} shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]`}>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-xs font-semibold tracking-wider text-gray-400 uppercase">{t('categoryPerformance')}</h3>
+          <h3 className="text-xs font-semibold tracking-wider text-[#667085] dark:text-gray-400 uppercase">{t('categoryPerformance')}</h3>
           <p className="text-lg font-bold">{t('salesDistribution')}</p>
         </div>
       </div>
@@ -1600,11 +1600,11 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
 
         {/* Absolute Center Text Overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span className="text-xs font-medium text-gray-400">{t('totalSales')}</span>
+          <span className="text-xs font-medium text-[#667085] dark:text-gray-400">{t('totalSales')}</span>
               <span className="text-xl font-extrabold tracking-tight mt-0.5">
                 ETB {totalRevenue.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-gray-400 mt-0.5">{totalUnits} {t('unitsSold')}</span>
+              <span className="text-[11px] font-medium text-[#667085] dark:text-gray-400 mt-0.5">{totalUnits} {t('unitsSold')}</span>
         </div>
       </div>
 
@@ -1618,7 +1618,7 @@ const CategoryBreakdownChart = memo(function CategoryBreakdownChart({ topItems, 
               <span className="text-sm font-bold tracking-tight">
                 ETB {item.value.toLocaleString()}
               </span>
-              <span className="text-xs text-gray-400 font-medium">
+              <span className="text-xs text-[#667085] dark:text-gray-400 font-medium">
                 {item.name} ({item.count} {t('itemsUnit')})
               </span>
             </div>
@@ -1673,13 +1673,13 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
     o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => o.disconnect();
   }, []);
-  const chartAccent = isDarkChart ? '#FF5500' : '#FFD600';
-  const chartAccentDim = isDarkChart ? 'rgba(255,85,0,0.4)' : 'rgba(255,214,0,0.45)';
+  const chartAccent = isDarkChart ? '#FF5500' : '#FF5E00';
+  const chartAccentDim = isDarkChart ? 'rgba(255,85,0,0.4)' : 'rgba(255,94,0,0.45)';
 
   if (!rows || rows.length === 0) {
     return (
-      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
-        <p className="py-6 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
+        <p className="py-6 text-center text-sm text-[#667085] dark:text-[#94A3B8]">
           {t('noDataRange')}
         </p>
       </div>
@@ -1723,7 +1723,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
+    <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1C1D24] p-4 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner sm:p-5">
       {/* ambient glow accents */}
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[var(--hms-glow-a)] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-[var(--hms-glow-b)] blur-3xl" />
@@ -1731,23 +1731,23 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
       {/* header row */}
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#FFD600] dark:text-[#FF5500]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#FF5E00] dark:text-[#FF5500]">
                 {t('revenueOrderVelocity')}
           </p>
-          <p className="mt-0.5 text-sm font-extrabold text-[#1E293B] dark:text-white">
+          <p className="mt-0.5 text-sm font-extrabold text-[#17212B] dark:text-white">
             {ethShortLabel(rows[0], lang)} {ethShortLabel(rows[n - 1], lang)}
-            <span className="ml-2 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+            <span className="ml-2 text-xs font-semibold text-[#667085] dark:text-[#94A3B8]">
               {n} {n === 1 ? t('day') : t('days')}
             </span>
           </p>
         </div>
-        <div className="flex items-center gap-4 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-          <span className="flex items-center gap-1.5 text-[#64748B] dark:text-[#94A3B8]">
-            <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-b from-[#FFD600] to-[#FFD600] dark:from-[#FF5500] dark:to-[#FF5500]" />
+        <div className="flex items-center gap-4 text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
+          <span className="flex items-center gap-1.5 text-[#667085] dark:text-[#94A3B8]">
+            <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-b from-[#FF5E00] to-[#FF5E00] dark:from-[#FF5500] dark:to-[#FF5500]" />
             {t('revenue')} (ETB)
           </span>
-          <span className="flex items-center gap-1.5 text-[#64748B] dark:text-[#94A3B8]">
-              <span className="h-0.5 w-4 rounded bg-[#FFD600] dark:bg-[#FF5500]" />
+          <span className="flex items-center gap-1.5 text-[#667085] dark:text-[#94A3B8]">
+              <span className="h-0.5 w-4 rounded bg-[#FF5E00] dark:bg-[#FF5500]" />
               {t('orders')}
           </span>
         </div>
@@ -1783,7 +1783,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
                   x2={W - PAD_R}
                   y1={y}
                   y2={y}
-                  className="stroke-[#E2E8F0] dark:stroke-[#2A2B36]"
+                  className="stroke-[#E5E9EF] dark:stroke-[#2A2B36]"
                   strokeOpacity="0.8"
                   strokeDasharray={gi === gridLines ? '0' : '3 4'}
                 />
@@ -1791,7 +1791,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
                   x={PAD_L - 8}
                   y={y + 3}
                   textAnchor="end"
-                  className="text-[10px] font-semibold fill-[#64748B] dark:fill-[#94A3B8]"
+                  className="text-[10px] font-semibold fill-[#667085] dark:fill-[#94A3B8]"
                 >
                   {fmtCompact(revVal)}
                 </text>
@@ -1799,7 +1799,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
                   x={W - PAD_R + 8}
                   y={y + 3}
                   textAnchor="start"
-                  className="text-[10px] font-semibold fill-[#1E293B] dark:fill-white"
+                  className="text-[10px] font-semibold fill-[#17212B] dark:fill-white"
                 >
                   {fmtCompact(ordVal)}
                 </text>
@@ -1811,7 +1811,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
             y={12}
             textAnchor="end"
             letterSpacing="0.15em"
-            className="text-[9px] font-bold fill-[#64748B] dark:fill-[#94A3B8]"
+            className="text-[9px] font-bold fill-[#667085] dark:fill-[#94A3B8]"
           >
             ETB
           </text>
@@ -1820,7 +1820,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
             y={12}
             textAnchor="start"
             letterSpacing="0.15em"
-            className="text-[9px] font-bold fill-[#1E293B] dark:fill-white"
+            className="text-[9px] font-bold fill-[#17212B] dark:fill-white"
           >
             {t('orders')}
           </text>
@@ -1831,7 +1831,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
               x2={xFor(activeIdx)}
               y1={PAD_T}
               y2={PAD_T + plotH}
-              stroke="#FF5500"
+              stroke={chartAccent}
               strokeOpacity="0.35"
               strokeWidth="1"
             />
@@ -1862,7 +1862,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
               .map((r, i) => `${xFor(i)},${yFor(r.orders, maxOrd)}`)
               .join(' ')}
               fill="none"
-              className="stroke-[#FFD600] dark:stroke-[#FF5500]"
+              className="stroke-[#FF5E00] dark:stroke-[#FF5500]"
               strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -1876,7 +1876,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
               r={i === activeIdx ? 5 : 3.5}
                 style={{ fill: i === activeIdx ? chartAccent : 'var(--hms-surface)' }}
                 stroke={i === activeIdx ? chartAccent : undefined}
-                className={i === activeIdx ? 'stroke-[#FFD600] dark:stroke-[#FF5500]' : 'stroke-[#FFD600] dark:stroke-[#FF5500]'}
+                className={i === activeIdx ? 'stroke-[#FF5E00] dark:stroke-[#FF5500]' : 'stroke-[#FF5E00] dark:stroke-[#FF5500]'}
                 strokeWidth={i === activeIdx ? 2.5 : 1.5}
             />
           ))}
@@ -1889,7 +1889,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
                 y={H - 8}
                 textAnchor="middle"
                 className={`text-[10px] font-semibold ${
-                  i === activeIdx ? 'fill-[#FFD600] dark:fill-[#FF5500]' : 'fill-[#64748B] dark:fill-[#94A3B8]'
+                  i === activeIdx ? 'fill-[#FF5E00] dark:fill-[#FF5500]' : 'fill-[#667085] dark:fill-[#94A3B8]'
                 }`}
               >
                 {ethShortLabel(r, lang)}
@@ -1902,7 +1902,7 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
             x2={W - PAD_R}
             y1={PAD_T + plotH}
             y2={PAD_T + plotH}
-            className="stroke-[#E2E8F0] dark:stroke-[#2A2B36]"
+            className="stroke-[#E5E9EF] dark:stroke-[#2A2B36]"
             strokeWidth="1.5"
           />
         </svg>
@@ -1910,17 +1910,17 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
         {activeRow && (
           <div
             style={{ left: `${tipPct}%` }}
-            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl bg-white dark:bg-[#1C1D24] px-3.5 py-2.5 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner backdrop-blur"
+            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl bg-white dark:bg-[#1C1D24] px-3.5 py-2.5 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner backdrop-blur"
           >
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
               {(() => { try { const start = addisYMDToUTCStart(activeRow.key); if (!start) return activeRow.label; return `${formatEthiopianDate(start, lang === 'en' ? 'en' : 'am')} (EC)`; } catch { return activeRow.label; } })()}
             </p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm font-extrabold text-[#FFD600] dark:text-[#FF5500]">
-              <span className="h-2 w-2 rounded-full bg-[#FFD600] dark:bg-[#FF5500]" />
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-extrabold text-[#FF5E00] dark:text-[#FF5500]">
+              <span className="h-2 w-2 rounded-full bg-[#FF5E00] dark:bg-[#FF5500]" />
               {fmtETB(activeRow.revenue)}
             </p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-[#1E293B] dark:text-white">
-              <span className="h-2 w-2 rounded-full bg-[#FFD600] dark:bg-[#FF5500]" />
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs font-bold text-[#17212B] dark:text-white">
+              <span className="h-2 w-2 rounded-full bg-[#FF5E00] dark:bg-[#FF5500]" />
               {activeRow.orders} {t('completed')}
             </p>
           </div>
@@ -1928,30 +1928,30 @@ const TrendChart = memo(function TrendChart({ rows, t, lang }) {
       </div>
 
       {/* summary footer */}
-      <div className="relative mt-4 grid grid-cols-1 divide-y divide-[#E2E8F0] dark:divide-[#2A2B36] rounded-xl bg-[#F4F5F9] dark:bg-[#252631] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="relative mt-4 grid grid-cols-1 divide-y divide-[#E5E9EF] dark:divide-[#2A2B36] rounded-xl bg-[#F3F5F7] dark:bg-[#252631] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {t('totalRevenue')}
           </p>
-            <p className="mt-0.5 text-lg font-extrabold text-[#FFD600] dark:text-[#FF5500]">
+            <p className="mt-0.5 text-lg font-extrabold text-[#FF5E00] dark:text-[#FF5500]">
               {fmtETB(sumRev)}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {t('totalOrders')}
           </p>
-          <p className="mt-0.5 text-lg font-extrabold text-[#1E293B] dark:text-white">
+          <p className="mt-0.5 text-lg font-extrabold text-[#17212B] dark:text-white">
             {sumOrd.toLocaleString()}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {t('peakDay')}
           </p>
-          <p className="mt-0.5 text-lg font-extrabold text-[#1E293B] dark:text-white">
+          <p className="mt-0.5 text-lg font-extrabold text-[#17212B] dark:text-white">
                 {ethShortLabel(peak, lang)}
-            <span className="ml-2 text-sm font-bold text-[#FFD600] dark:text-[#FF5500]">
+            <span className="ml-2 text-sm font-bold text-[#FF5E00] dark:text-[#FF5500]">
               {fmtETB(peak.revenue)}
             </span>
           </p>

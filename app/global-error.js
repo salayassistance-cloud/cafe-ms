@@ -13,19 +13,19 @@ export default function GlobalError({ error, retry }) {
           flexDirection: "column",
           gap: "1rem",
           margin: 0,
-          background: "#F4F5F9",
-          color: "#1E293B",
+          background: "#F3F5F7",
+          color: "#17212B",
         }}
       >
-        <h2 style={{ color: "#1E293B" }}>Something went wrong.</h2>
-        <p style={{ color: "#64748B" }}>
+        <h2 style={{ color: "#17212B" }}>Something went wrong.</h2>
+        <p style={{ color: "#667085" }}>
           {error?.message || "An unexpected error occurred."}
         </p>
         <button
           onClick={() => retry()}
           style={{
-            background: "#FFD600",
-            color: "#1E293B",
+            background: "#FF5E00",
+            color: "#17212B",
             border: "1px solid rgba(226,232,240,0.6)",
             padding: "0.75rem 1.5rem",
             borderRadius: "0.75rem",

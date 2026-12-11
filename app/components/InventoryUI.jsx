@@ -551,7 +551,7 @@ const EMPTY_EXTRA_FORM = {
 
 function statusCls(status) {
   const s = String(status).toLowerCase();
-  if (s === 'low stock') return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[rgba(255,214,0,0.14)] dark:text-[#FF8A3D] dark:border-[#FFD600]/20';
+  if (s === 'low stock') return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[rgba(255,94,0,0.14)] dark:text-[#FF8A3D] dark:border-[#FFD600]/20';
   if (s === 'out of stock') return 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA] dark:bg-[#2A2B36] dark:text-[#FCA5A5] dark:border-[#2A2B36]';
   return 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-[rgba(16,185,129,0.12)] dark:text-[#6EE7B7] dark:border-[#10B981]/20';
 }
@@ -1902,7 +1902,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   onClick={() => setActiveTab(tab.key)}
                   aria-selected={active}
                   className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-black uppercase tracking-wide border transition-all duration-150 ease-out active:shadow-inner inline-flex items-center gap-1.5 ${
-                    active ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
+                    active ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                   }`}
                 >
                   <span>{{ stock: t('invStock'), extras: t('invExtras'), movements: t('invMovements'), suppliers: t('invSuppliers'), recipes: t('invRecipes'), reports: t('invReports') }[tab.key] || tab.label}</span>
@@ -1932,7 +1932,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-colors ${
                       active
-                        ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                        ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm'
                         : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                     }`}
                   >
@@ -1948,7 +1948,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   aria-pressed={stockGroupFilter === 'UNASSIGNED'}
                   className={`ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                     stockGroupFilter === 'UNASSIGNED'
-                      ? 'bg-amber-500 text-white border-transparent shadow-sm'
+                      ? 'bg-amber-500 text-[#17212B] border-transparent shadow-sm'
                       : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60 hover:bg-amber-100'
                   }`}
                   title={t('invUnassignedTriage')}
@@ -2061,7 +2061,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-2.5 py-1 text-[11px] font-bold text-[var(--c-muted)]">{loadingItems ? '…' : `${visibleItems.length} ${t('invItems')}`}</span>
-                  <button type="button" onClick={toggleAddForm} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm">{showAdd ? t('close') : getContextualAddButtonLabel()}</button>
+                  <button type="button" onClick={toggleAddForm} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm">{showAdd ? t('close') : getContextualAddButtonLabel()}</button>
                   <button type="button" onClick={fetchItems} className="hidden sm:inline-flex h-8 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)] shadow-sm">{t('invRefresh')}</button>
                 </div>
               </div>
@@ -2164,7 +2164,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       <input type="number" min="0" step="0.01" value={addForm.cost} onChange={(e) => setAddForm({ ...addForm, cost: e.target.value })} placeholder="850" className="h-9 w-full rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-sm font-medium text-[var(--c-text)] focus:outline-none focus:ring-2 focus:ring-[var(--c-accent)]/30" />
                     </label>
                     <div className="sm:col-span-3 flex items-center gap-2">
-                      <button type="submit" disabled={addBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{addBusy ? t('invSaving') : t('invCreateItem')}</button>
+                      <button type="submit" disabled={addBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{addBusy ? t('invSaving') : t('invCreateItem')}</button>
                       {addError && <span className="text-xs font-semibold text-[#DC2626]">{addError}</span>}
                     </div>
                   </form>
@@ -2201,7 +2201,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       aria-pressed={stockStatusFilter === opt.key}
                       className={`h-8 rounded-xl px-2.5 text-[11px] font-bold border ${
                         stockStatusFilter === opt.key
-                          ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                          ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm'
                           : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                       }`}
                     >
@@ -2243,7 +2243,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                     <button
                       type="button"
                       onClick={toggleAddForm}
-                      className="mt-3 inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm"
+                      className="mt-3 inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm"
                     >
                       {getContextualAddButtonLabel()}
                     </button>
@@ -2282,7 +2282,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                             <td className="px-4 py-3.5"><span className="inline-flex rounded-full bg-[var(--c-bg)] border border-[var(--c-border-soft)] px-2.5 py-1 text-xs font-bold text-[var(--c-muted)]">{row.category}</span></td>
                             <td className="px-4 py-3.5">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="inline-flex rounded-full bg-[#F4F5F9] dark:bg-[#12131A] border border-[var(--c-border-soft)] px-2.5 py-1 text-xs font-bold text-[var(--c-muted)]">{stockGroupLabel(row.stockGroup) || t('invUnassigned')}</span>
+                                <span className="inline-flex rounded-full bg-[#F3F5F7] dark:bg-[#12131A] border border-[var(--c-border-soft)] px-2.5 py-1 text-xs font-bold text-[var(--c-muted)]">{stockGroupLabel(row.stockGroup) || t('invUnassigned')}</span>
                                 {isSharedStockBadgeVisible(row) && (
                                   <span className="inline-flex rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                                     {t('invStockAccessSharedBadge')}
@@ -2435,7 +2435,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
 
             {/* Enable Stores Confirmation Modal (WP-3.9.1 / OD-02) */}
             {enableStoresModalItem && (
-              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
                 <div className="w-full max-w-md rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <h3 className="text-sm font-black text-[var(--c-text)]">Enable Store Tracking</h3>
@@ -2518,7 +2518,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
 
             {/* Edit Item Modal */}
             {editItem && (
-              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
                 <div className="w-full max-w-lg rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <h3 className="text-sm font-black text-[var(--c-text)]">{t('invEditItem')} {editItem.name}</h3>
@@ -2605,7 +2605,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       </select>
                     </label>
                     <div className="sm:col-span-2 flex items-center gap-2">
-                      <button type="submit" disabled={editBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{editBusy ? t('invSaving') : t('invSave')}</button>
+                      <button type="submit" disabled={editBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{editBusy ? t('invSaving') : t('invSave')}</button>
                       <button type="button" onClick={() => setEditItem(null)} className="inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('invCancel')}</button>
                       {editError && <span className="text-xs font-semibold text-[#DC2626]">{editError}</span>}
                     </div>
@@ -2628,7 +2628,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   <button
                     type="button"
                     onClick={() => setShowExtraAdd((v) => !v)}
-                    className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm"
+                    className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm"
                   >
                     {showExtraAdd ? t('close') : `+ ${t('invAddExtra')}`}
                   </button>
@@ -2738,7 +2738,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                             <button
                               type="submit"
                               disabled={extraBusy}
-                              className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50"
+                              className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50"
                             >
                               {extraBusy ? t('invSaving') : t('invCreateExtra')}
                             </button>
@@ -2862,7 +2862,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
 
                     {/* Edit Extra Designation modal */}
                     {editExtra && (
-                      <div role="dialog" aria-modal="true" aria-labelledby="edit-extra-modal-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+                      <div role="dialog" aria-modal="true" aria-labelledby="edit-extra-modal-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
                         <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
                           <div className="flex items-center justify-between gap-3 mb-4">
                             <h3 id="edit-extra-modal-title" className="text-sm font-black text-[var(--c-text)]">
@@ -2877,7 +2877,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                           <form onSubmit={handleEditExtra} className="grid gap-3 sm:grid-cols-2">
                             {renderExtraFields(editExtraForm, setEditExtraForm, { isEdit: true, currentExtraId: editExtra._id || editExtra.id })}
                             <div className="sm:col-span-2 flex flex-wrap items-center gap-2">
-                              <button type="submit" disabled={editExtraBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{editExtraBusy ? t('invSaving') : t('invSave')}</button>
+                              <button type="submit" disabled={editExtraBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{editExtraBusy ? t('invSaving') : t('invSave')}</button>
                               <button type="button" onClick={() => setEditExtra(null)} className="inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('invCancel')}</button>
                               {editExtraError && <span role="alert" className="text-xs font-semibold text-[#DC2626]">{editExtraError}</span>}
                             </div>
@@ -2903,7 +2903,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                     onClick={() => setMovementSubTab('movements')}
                     className={`rounded-lg px-2.5 py-1 transition-all ${
                       movementSubTab === 'movements'
-                        ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                        ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                         : 'text-[var(--c-muted)] hover:text-[var(--c-text)]'
                     }`}
                   >
@@ -2914,7 +2914,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                     onClick={() => setMovementSubTab('audits')}
                     className={`rounded-lg px-2.5 py-1 transition-all ${
                       movementSubTab === 'audits'
-                        ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                        ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                         : 'text-[var(--c-muted)] hover:text-[var(--c-text)]'
                     }`}
                   >
@@ -3174,7 +3174,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="inline-flex rounded-full border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-2.5 py-1 text-[11px] font-bold text-[var(--c-muted)]">{loadingSuppliers ? '…' : `${suppliers.length} ${t('invSuppliersCount')}`}</span>
-                <button type="button" onClick={() => setShowSupAdd((v) => !v)} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm">{showSupAdd ? t('close') : `+ ${t('invAddSupplier')}`}</button>
+                <button type="button" onClick={() => setShowSupAdd((v) => !v)} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm">{showSupAdd ? t('close') : `+ ${t('invAddSupplier')}`}</button>
                 <button type="button" onClick={fetchSuppliers} className="hidden sm:inline-flex h-8 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)]">{t('invRefresh')}</button>
               </div>
             </div>
@@ -3208,7 +3208,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       </select>
                     </label>
                     <div className="sm:col-span-2 flex items-center gap-2">
-                      <button type="submit" disabled={supBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{supBusy ? t('invSaving') : t('invCreateSupplier')}</button>
+                      <button type="submit" disabled={supBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{supBusy ? t('invSaving') : t('invCreateSupplier')}</button>
                     {supError && <span className="text-xs font-semibold text-[#DC2626]">{supError}</span>}
                   </div>
                 </form>
@@ -3243,7 +3243,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
               </div>
             )}
             {editSup && (
-              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
                 <div className="w-full max-w-lg rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)]">
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <h3 className="text-sm font-black text-[var(--c-text)]">{t('invEditSupplier')} {editSup.name}</h3>
@@ -3270,7 +3270,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       </select>
                     </label>
                     <div className="sm:col-span-2 flex items-center gap-2">
-                      <button type="submit" disabled={editSupBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{editSupBusy ? t('invSaving') : t('invSave')}</button>
+                      <button type="submit" disabled={editSupBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{editSupBusy ? t('invSaving') : t('invSave')}</button>
                       <button type="button" onClick={() => setEditSup(null)} className="inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('invCancel')}</button>
                       {editSupError && <span className="text-xs font-semibold text-[#DC2626]">{editSupError}</span>}
                     </div>
@@ -3288,7 +3288,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
               <div className="flex items-center gap-2">
                 <span className="inline-flex rounded-full border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-2.5 py-1 text-[11px] font-bold text-[var(--c-muted)]">{loadingRecipes ? '…' : `${scopedRecipes.length} ${t('invRecipesCount')}`}</span>
                 {(stockGroupFilter === 'ALL' || isPreparationStationScope(stockGroupFilter)) && (
-                  <button type="button" onClick={() => setShowRecipeAdd((v) => !v)} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm">{showRecipeAdd ? t('close') : `+ ${t('invAddRecipe')}`}</button>
+                  <button type="button" onClick={() => setShowRecipeAdd((v) => !v)} className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm">{showRecipeAdd ? t('close') : `+ ${t('invAddRecipe')}`}</button>
                 )}
                 <button type="button" onClick={() => { fetchRecipes(); fetchMenu(); }} className="hidden sm:inline-flex h-8 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)]">{t('invRefresh')}</button>
               </div>
@@ -3306,7 +3306,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   <button
                     type="button"
                     onClick={() => handleWorkspaceChange('ALL')}
-                    className="inline-flex h-8 items-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase text-[#1E293B] dark:text-white"
+                    className="inline-flex h-8 items-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase text-white dark:text-white"
                   >
                     Switch to All Stock
                   </button>
@@ -3323,7 +3323,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   onClick={() => setRecipeClassificationFilter('ALL')}
                   className={`rounded-xl px-3 py-1 font-bold transition-all ${
                     recipeClassificationFilter === 'ALL'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)] bg-white dark:bg-[#12131A] border border-[var(--c-border-soft)]'
                   }`}
                 >
@@ -3334,7 +3334,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   onClick={() => setRecipeClassificationFilter('TRACKED')}
                   className={`rounded-xl px-3 py-1 font-bold transition-all ${
                     recipeClassificationFilter === 'TRACKED'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)] bg-white dark:bg-[#12131A] border border-[var(--c-border-soft)]'
                   }`}
                 >
@@ -3348,7 +3348,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   onClick={() => setRecipeClassificationFilter('UNTRACKED')}
                   className={`rounded-xl px-3 py-1 font-bold transition-all ${
                     recipeClassificationFilter === 'UNTRACKED'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)] bg-white dark:bg-[#12131A] border border-[var(--c-border-soft)]'
                   }`}
                 >
@@ -3362,7 +3362,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                   onClick={() => setRecipeClassificationFilter('UNKNOWN')}
                   className={`rounded-xl px-3 py-1 font-bold transition-all ${
                     recipeClassificationFilter === 'UNKNOWN'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)] bg-white dark:bg-[#12131A] border border-[var(--c-border-soft)]'
                   }`}
                 >
@@ -3417,7 +3417,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                           aria-pressed={recipeForm.type === opt.key}
                           className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition-all ${
                             recipeForm.type === opt.key
-                              ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                              ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm'
                               : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                           }`}
                         >
@@ -3483,7 +3483,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <button type="submit" disabled={recipeBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{recipeBusy ? t('invSaving') : t('invCreateRecipe')}</button>
+                    <button type="submit" disabled={recipeBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{recipeBusy ? t('invSaving') : t('invCreateRecipe')}</button>
                     {returnToUrl && (
                       <a
                         href={returnToUrl}
@@ -3524,7 +3524,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
 
             {/* Edit Recipe Modal */}
             {editRecipe && (
-              <div role="dialog" aria-modal="true" aria-label={t('invEditRecipe')} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md overflow-y-auto">
+              <div role="dialog" aria-modal="true" aria-label={t('invEditRecipe')} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/30 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md overflow-y-auto">
                 <div className="w-full max-w-xl rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)] my-auto">
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <h3 className="text-sm font-black text-[var(--c-text)]">{t('invEditRecipe')} {safeManagerText(editRecipe.menuItem ? getMenuDisplayName(editRecipe.menuItem, lang, t('invUnavailable') || 'Unavailable') : null, t('invUnavailable') || 'Unavailable', [editRecipe.menuItemId, editRecipe.menuItem?._id, editRecipe.menuItem?.id])}</h3>
@@ -3574,7 +3574,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                             aria-pressed={editRecipeForm.type === opt.key}
                             className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition-all ${
                               editRecipeForm.type === opt.key
-                                ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm'
+                                ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm'
                                 : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                             }`}
                           >
@@ -3638,7 +3638,7 @@ export default function InventoryUI({ menuPolicies = {} }) {
                       <span className="text-xs font-bold text-[var(--c-muted)]">{t('uiActive')}</span>
                     </label>
                     <div className="flex items-center gap-2">
-                      <button type="submit" disabled={editRecipeBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{editRecipeBusy ? t('invSaving') : t('invSave')}</button>
+                      <button type="submit" disabled={editRecipeBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{editRecipeBusy ? t('invSaving') : t('invSave')}</button>
                       <button type="button" onClick={() => setEditRecipe(null)} className="inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('invCancel')}</button>
                       {editRecipeError && <span role="alert" className="text-xs font-semibold text-[#DC2626]">{editRecipeError}</span>}
                     </div>

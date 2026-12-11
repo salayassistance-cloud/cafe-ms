@@ -172,7 +172,7 @@ describe("WP-2E reservation station extraction", () => {
     assert.equal(b.station, "BARISTA");
   });
 
-  test("conflicting provenance fails closed", async () => {
+  test("multi-station provenance stays station-scoped instead of collapsing", async () => {
     const conn = fakeConn([]);
     const order = {
       _id: ORDER_ID,
@@ -186,7 +186,12 @@ describe("WP-2E reservation station extraction", () => {
       ] },
     };
     const raw = await calculateRawRequirements(conn, order);
-    assert.ok(raw.unresolved.some((w) => /Conflicting station requirements/.test(w)));
+    // Policy A: each station keeps its own bounded requirement. The two rows are
+    // never silently merged into one station, and provenance is never dropped.
+    const rows = raw.requirements.filter((r) => r.inventoryItemId === INVENTORY_ID);
+    assert.equal(rows.length, 2);
+    assert.deepEqual(rows.map((r) => r.station).sort(), ["BARISTA", "KITCHEN"]);
+    assert.equal(rows.every((r) => r.station != null), true);
   });
 
   test("invalid provenance fails closed", async () => {

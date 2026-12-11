@@ -268,7 +268,7 @@ export default function StationReportPanel({ itemType = 'FOOD', stationName: _st
                   type="button"
                   onClick={() => selectPreset(option.key)}
                   aria-pressed={active}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-all duration-150 ease-out active:shadow-inner ${active ? 'border-transparent bg-[var(--c-accent)] text-[#1E293B] shadow-sm dark:text-white' : 'border-[var(--c-border-soft)] bg-white text-[var(--c-muted)] dark:bg-[#1C1D24]'}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-all duration-150 ease-out active:shadow-inner ${active ? 'border-transparent bg-[var(--c-accent)] text-white shadow-sm dark:text-white' : 'border-[var(--c-border-soft)] bg-white text-[var(--c-muted)] dark:bg-[#1C1D24]'}`}
                 >
                   {t(option.labelKey)}
                 </button>

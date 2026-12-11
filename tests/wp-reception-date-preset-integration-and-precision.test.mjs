@@ -38,14 +38,13 @@ const SUNDAY = new Date("2026-12-13T10:00:00+03:00");
 const MONDAY = new Date("2026-12-14T10:00:00+03:00");
 
 describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
-  test("maps the six presets to their exact Addis civil ranges and keeps preset + bounds together", () => {
+  test("maps the five presets to their exact Addis civil ranges and keeps preset + bounds together", () => {
     assert.deepEqual([...RECEPTION_DATE_PRESETS], [
       "lastWeek",
       "yesterday",
       "today",
       "tomorrow",
       "thisWeek",
-      "nextWeek",
     ]);
 
     const expected = {
@@ -54,7 +53,6 @@ describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
       today: { from: "2026-12-09", to: "2026-12-09" },
       thisWeek: { from: "2026-12-07", to: "2026-12-13" },
       tomorrow: { from: "2026-12-10", to: "2026-12-10" },
-      nextWeek: { from: "2026-12-14", to: "2026-12-20" },
     };
 
     for (const preset of RECEPTION_DATE_PRESETS) {
@@ -108,7 +106,7 @@ describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
     });
   });
 
-  test("uses complete Monday–Sunday weeks for Last Week, This Week, and Next Week", () => {
+  test("uses complete Monday–Sunday weeks for Last Week and This Week", () => {
     const sunday = getReceptionPresetFilter("thisWeek", SUNDAY);
     assert.deepEqual(sunday, {
       preset: "thisWeek",
@@ -118,10 +116,6 @@ describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
     assert.deepEqual(getReceptionDatePresetRange("lastWeek", SUNDAY), {
       from: "2026-11-30",
       to: "2026-12-06",
-    });
-    assert.deepEqual(getReceptionDatePresetRange("nextWeek", SUNDAY), {
-      from: "2026-12-14",
-      to: "2026-12-20",
     });
 
     const monday = getReceptionPresetFilter("thisWeek", MONDAY);
@@ -134,21 +128,14 @@ describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
       from: "2026-12-07",
       to: "2026-12-13",
     });
-    assert.deepEqual(getReceptionDatePresetRange("nextWeek", MONDAY), {
-      from: "2026-12-21",
-      to: "2026-12-27",
-    });
 
     // Last Week is a complete calendar week, not a rolling seven-day window.
     assert.notDeepEqual(getReceptionDatePresetRange("lastWeek", WEDNESDAY), {
       from: "2026-12-03",
       to: "2026-12-09",
     });
-    // Next Week is a complete calendar week, not the next seven days.
-    assert.notDeepEqual(getReceptionDatePresetRange("nextWeek", WEDNESDAY), {
-      from: "2026-12-10",
-      to: "2026-12-16",
-    });
+    // Next Week was removed from the Reception presets entirely.
+    assert.equal(getReceptionDatePresetRange("nextWeek", WEDNESDAY), null);
   });
 
   test("retains explicit preset identity even when bounds coincide", () => {
@@ -399,10 +386,12 @@ describe("WP-RECEPTION-DATE-PRESET-INTEGRATION-AND-PRECISION", () => {
     const dateFilter = readRepoFile(
       "app/components/hotel/ReceptionDateFilter.jsx"
     );
-    assert.match(dateFilter, /role="status"/);
-    assert.match(dateFilter, /aria-live="polite"/);
+    // The visible Refreshing label and its status slot are removed from the
+    // date preset/Clear area; loading is still signalled via aria-busy.
+    assert.doesNotMatch(dateFilter, /role="status"/);
+    assert.doesNotMatch(dateFilter, /aria-live="polite"/);
+    assert.doesNotMatch(dateFilter, /common\.refreshing/);
     assert.match(dateFilter, /aria-busy=\{busy \|\| undefined\}/);
-    assert.match(dateFilter, /common\.refreshing/);
   });
 
   test("provides EN and AM labels for every preset and no All dates state", () => {

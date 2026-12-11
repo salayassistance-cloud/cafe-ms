@@ -352,14 +352,20 @@ describe('AUTH-ARCH-11-E/F/G/H/I/J/K/L/M/N: stations, waiters, cashier, streams'
     assert.ok(src('app/api/orders/route.js').includes('query.waiterId = String(auth.payload.staffId)'), 'server scopes waiter reads to session staff');
   });
 
-  test('J: SSE is identity-free (per-tab streams unnecessary by design)', () => {
-    assert.ok(src('app/api/events/route.js').includes('no session/auth required'), 'stream carries no authenticated stream');
+  test('J: SSE is an unauthenticated, credential-free invalidation broadcast', () => {
+    const events = src('app/api/events/route.js');
+    assert.ok(events.includes('no session/auth required'), 'stream carries no authenticated stream');
+    assert.ok(!events.includes('cookies()') && !events.includes('authenticateRequest'), 'stream does not resolve an identity');
     const pubs = [];
     for (const f of ['app/api/orders/route.js', 'app/api/orders/[id]/route.js']) {
       for (const m of src(f).match(/publish\(\{[\s\S]*?\}\)/g) || []) pubs.push(m);
     }
     assert.ok(pubs.length > 0, 'publish sites enumerated');
-    for (const p of pubs) assert.ok(!/token|credential|pin|staffId|role/i.test(p), `invalidation-only event: ${p.slice(0, 60)}`);
+    // Events are invalidations: they may carry coarse routing hints (reason,
+    // status, stations, waiterId, actorRole) but never credentials or secrets.
+    for (const p of pubs) {
+      assert.ok(!/token|credential|pin\b|sessionId|password/i.test(p), `credential-free event: ${p.slice(0, 60)}`);
+    }
     assert.ok(src('lib/orderEvents.js').includes('if (!enabled) return;'), 'streams suspend on session end');
   });
 

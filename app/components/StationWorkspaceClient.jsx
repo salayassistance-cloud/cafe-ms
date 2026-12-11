@@ -379,7 +379,7 @@ function invStatusBadge(status) {
     return 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA] dark:bg-[#2A2B36] dark:text-[#FCA5A5] dark:border-[#3F2A2E]';
   }
   if (s === 'low stock') {
-    return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[rgba(255,214,0,0.14)] dark:text-[#FF8A3D] dark:border-[#FFD600]/20';
+    return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[rgba(255,94,0,0.14)] dark:text-[#FF8A3D] dark:border-[#FFD600]/20';
   }
   return 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-[rgba(16,185,129,0.12)] dark:text-[#6EE7B7] dark:border-[#10B981]/20';
 }
@@ -518,16 +518,16 @@ function useCursorResource(endpoint, onSessionEnded) {
 }
 
 const BONO_CARD =
-  'rounded-2xl border border-[#E2E8F0]/70 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]';
+  'rounded-2xl border border-[#E5E9EF]/70 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]';
 const BONO_BTN_PRIMARY =
-  'tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#FFD600] px-4 text-xs font-extrabold text-[#1E293B] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#FFC800] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FF5E00] dark:text-white dark:hover:bg-[#F97316] dark:focus:ring-[#FF5E00]/60';
+  'tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#FF5E00] px-4 text-xs font-extrabold text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#FF5E00]/90 focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FF5E00] dark:text-white dark:hover:bg-[#F97316] dark:focus:ring-[#FF5E00]/60';
 const BONO_BTN_SECONDARY =
-  'tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#1E293B] transition-colors hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631] dark:focus:ring-[#FF5E00]/60';
+  'tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#E5E9EF] bg-white px-4 text-xs font-bold text-[#17212B] transition-colors hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631] dark:focus:ring-[#FF5E00]/60';
 
 function PaginationFooter({ resource, c }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/60 px-4 py-3 text-xs">
-      <div className="flex items-center gap-2 text-[#64748B] dark:text-[#94A3B8] font-semibold">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/60 px-4 py-3 text-xs">
+      <div className="flex items-center gap-2 text-[#667085] dark:text-[#94A3B8] font-semibold">
         <span>
           {c.pageLabel} {resource.pageNumber} · {resource.items.length} {c.itemsCount}
         </span>
@@ -695,7 +695,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
     lang === 'am' ? titleSet.am : lang === 'om' ? titleSet.om : titleSet.en;
 
   return (
-    <div className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] text-[#1E293B] dark:text-white">
+    <div className="min-h-screen bg-[#F3F5F7] dark:bg-[#12131A] text-[#17212B] dark:text-white">
       {sessionEnded && (
         <div
           role="dialog"
@@ -703,14 +703,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
           aria-label={c.sessionEndedTitle}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 shadow-2xl text-center">
+          <div className="w-full max-w-md rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 shadow-2xl text-center">
             <IconAlertTriangleFilled size={32} className="mx-auto text-amber-500 mb-3" aria-hidden="true" />
             <h2 className="text-base font-black">{c.sessionEndedTitle}</h2>
-            <p className="mt-2 text-xs text-[#64748B] dark:text-[#94A3B8]">{c.sessionEndedDesc}</p>
+            <p className="mt-2 text-xs text-[#667085] dark:text-[#94A3B8]">{c.sessionEndedDesc}</p>
             <button
               type="button"
               onClick={handleSignInAgain}
-              className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] px-5 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm"
+              className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] px-5 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm"
             >
               {c.signInAgain}
             </button>
@@ -727,7 +727,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   <IconArrowLeft size={14} aria-hidden="true" />
                   {c.backToKds}
                 </Link>
-                <h1 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-white sm:text-2xl">
+                <h1 className="text-xl font-black tracking-tight text-[#17212B] dark:text-white sm:text-2xl">
                   {stationTitle}
                 </h1>
               </div>
@@ -766,10 +766,10 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
               },
             ].map(({ key, label, Icon, count }) => {
               const active = activeTab === key;
-              const tabClass = `tactile inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-extrabold transition-colors focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60 ${
+              const tabClass = `tactile inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-extrabold transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60 ${
                 active
-                  ? 'border-[#FFD600] bg-[#FFD600] text-[#1E293B] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.3)] dark:border-[#FF5E00] dark:bg-[#FF5E00] dark:text-white'
-                  : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]'
+                  ? 'border-[#FF5E00] bg-[#FF5E00] text-white shadow-[0_8px_18px_-8px_rgba(0,0,0,0.3)] dark:border-[#FF5E00] dark:bg-[#FF5E00] dark:text-white'
+                  : 'border-[#E5E9EF] bg-white text-[#17212B] hover:bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]'
               }`;
               return (
                 <button
@@ -825,7 +825,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                 <button
                   type="button"
                   onClick={dashboardRes.refresh}
-                  className="rounded-xl bg-[#1E293B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
+                  className="rounded-xl bg-[#17212B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
                 >
                   {c.retry}
                 </button>
@@ -833,7 +833,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
             ) : dashboardRes.loading && !dash ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-24 animate-pulse rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E2E8F0] dark:border-[#2A2B36]" />
+                  <div key={i} className="h-24 animate-pulse rounded-2xl bg-white dark:bg-[#1C1D24] border border-[#E5E9EF] dark:border-[#2A2B36]" />
                 ))}
               </div>
             ) : (
@@ -841,11 +841,11 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                 {/* B1. Inventory Overview */}
                 <div className={`${BONO_CARD} p-4 sm:p-5 space-y-3`}>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+                    <h2 className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
                       {c.dashInvOverview}
                     </h2>
                     {dash?.inventory?.summary?.statusConflictCount > 0 && (
-                      <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[10px] font-bold text-[#64748B] dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-[#94A3B8]">
+                      <span className="rounded-full border border-[#E5E9EF] bg-[#F8FAFC] px-2.5 py-0.5 text-[10px] font-bold text-[#667085] dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-[#94A3B8]">
                         {c.dashStatusConflicts}: {dash.inventory.summary.statusConflictCount}
                       </span>
                     )}
@@ -858,38 +858,38 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                       <button
                         type="button"
                         onClick={() => openInventoryFiltered('ALL')}
-                        className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                        className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                       >
-                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashTotalInv}</p>
-                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.inventory.summary.totalItems}</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashTotalInv}</p>
+                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.inventory.summary.totalItems}</p>
                       </button>
                       <button
                         type="button"
                         onClick={() => openInventoryFiltered('OUT_OF_STOCK')}
-                        className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                        className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                       >
-                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashZeroAvail}</p>
-                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.inventory.summary.zeroAvailableCount}</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashZeroAvail}</p>
+                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.inventory.summary.zeroAvailableCount}</p>
                       </button>
                       <button
                         type="button"
                         onClick={() => openInventoryFiltered('LOW_STOCK')}
-                        className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                        className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                       >
-                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashLowStock}</p>
-                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.inventory.summary.lowStockCount}</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashLowStock}</p>
+                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.inventory.summary.lowStockCount}</p>
                       </button>
                       <button
                         type="button"
                         onClick={() => openInventoryFiltered('IN_STOCK')}
-                        className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                        className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                       >
-                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashInStock}</p>
-                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.inventory.summary.inStockCount}</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashInStock}</p>
+                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.inventory.summary.inStockCount}</p>
                       </button>
-                      <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
-                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashPositiveAvail}</p>
-                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.inventory.summary.positiveAvailableCount}</p>
+                      <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
+                        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashPositiveAvail}</p>
+                        <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.inventory.summary.positiveAvailableCount}</p>
                       </div>
                     </div>
                   )}
@@ -897,13 +897,13 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
 
                 {/* B2. Inventory Attention List */}
                 {dash?.inventory && (
-                  <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-[#1E293B] dark:text-white">
+                  <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-[#17212B] dark:text-white">
                         {c.dashInvAttention} ({dash.inventory.summary.attentionCount})
                       </h3>
                       {dash.inventory.attentionTruncated && (
-                        <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">{c.dashTruncatedList}</span>
+                        <span className="text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">{c.dashTruncatedList}</span>
                       )}
                     </div>
                     {dash.inventory.attentionItems.length === 0 ? (
@@ -911,14 +911,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         {c.dashNoInvAttention}
                       </p>
                     ) : (
-                      <div className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                      <div className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                         {dash.inventory.attentionItems.map((it) => {
                           const att = formatStationAttentionItemDisplay(it, c);
                           return (
                           <div key={it.itemId} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <p className="text-sm font-black">{att.name}</p>
-                              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                                 {it.reasons.includes('ZERO_AVAILABLE') && c.dashReasonZero}
                                 {it.reasons.includes('BELOW_MINIMUM') && c.dashReasonLow}
                                 {it.reasons.includes('STATUS_CONFLICT') &&
@@ -943,7 +943,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
 
                 {/* B3. MenuItem & Recipe Coverage Overview */}
                 <div className={`${BONO_CARD} p-4 sm:p-5 space-y-3`}>
-                  <h2 className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+                  <h2 className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
                     {c.dashCovOverview}
                   </h2>
 
@@ -955,26 +955,26 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <button
                           type="button"
                           onClick={() => openMenuFiltered('ALL')}
-                          className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                          className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                         >
-                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashTotalMenu}</p>
-                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.coverage.summary.totalMenuItems}</p>
+                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashTotalMenu}</p>
+                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.coverage.summary.totalMenuItems}</p>
                         </button>
-                        <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
-                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashTrackedMenu}</p>
-                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.coverage.summary.trackedCount}</p>
+                        <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
+                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashTrackedMenu}</p>
+                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.coverage.summary.trackedCount}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.COVERED)}
-                          className="tactile rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:focus:ring-[#FF5E00]/60"
+                          className="tactile rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left transition-colors hover:bg-white dark:hover:bg-[#1C1D24] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:focus:ring-[#FF5E00]/60"
                         >
-                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.covCovered}</p>
-                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.coverage.summary.coveredCount}</p>
+                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.covCovered}</p>
+                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.coverage.summary.coveredCount}</p>
                         </button>
-                        <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
-                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{c.dashNeedsRecipeAttn}</p>
-                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">{dash.coverage.summary.needsRecipeAttentionCount}</p>
+                        <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] p-3.5 sm:p-4 text-left">
+                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{c.dashNeedsRecipeAttn}</p>
+                          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">{dash.coverage.summary.needsRecipeAttentionCount}</p>
                         </div>
                       </div>
 
@@ -982,41 +982,41 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.MISSING_RECIPE)}
-                          className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
+                          className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#17212B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
                         >
                           {c.covMissing}: {dash.coverage.summary.missingRecipeCount}
                         </button>
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.INACTIVE_RECIPE)}
-                          className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
+                          className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#17212B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
                         >
                           {c.covInactive}: {dash.coverage.summary.inactiveRecipeCount}
                         </button>
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.INVALID_RECIPE)}
-                          className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
+                          className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#17212B] dark:text-white transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
                         >
                           {c.covInvalid}: {dash.coverage.summary.invalidRecipeCount}
                         </button>
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.UNTRACKED)}
-                          className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
+                          className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
                         >
                           {c.covUntracked}: {dash.coverage.summary.untrackedCount}
                         </button>
                         <button
                           type="button"
                           onClick={() => openMenuFiltered(RECIPE_COVERAGE.UNKNOWN_POLICY)}
-                          className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
+                          className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#12131A] px-3 py-1.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8] transition-colors hover:bg-white dark:hover:bg-[#1C1D24]"
                         >
                           {c.covUnknown}: {dash.coverage.summary.unknownPolicyCount}
                         </button>
                       </div>
                       {dash.coverage.summary.invalidRecipeCount > 0 && (
-                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                           {c.covInvalidQualifier}
                         </p>
                       )}
@@ -1026,9 +1026,9 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
 
                 {/* B4. Recipe Attention List */}
                 {dash?.coverage && (
-                  <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
-                    <div className="border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-[#1E293B] dark:text-white">
+                  <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
+                    <div className="border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-[#17212B] dark:text-white">
                         {c.dashRecipeAttention}
                       </h3>
                     </div>
@@ -1037,7 +1037,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         {c.dashNoRecipeAttention}
                       </p>
                     ) : (
-                      <div className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                      <div className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                         {[
                           ...dash.coverage.attention.missingRecipeItems,
                           ...dash.coverage.attention.inactiveRecipeItems,
@@ -1055,14 +1055,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                                     {coverageLabel(item.recipeCoverage, c)}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                                <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">
                                   {menuDisp.category}
                                   {menuDisp.policyLabel ? ` · ${menuDisp.policyLabel}` : ''}
                                 </p>
                               </div>
                               <Link
                                 href={isUnknown ? managerMenuPolicyHref() : managerRecipeSetupHref(item.id)}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold"
                                 title={c.mgrAuthRequiredHint}
                               >
                                 {isUnknown ? c.reviewPolicyMgr : c.setupRecipeMgr}
@@ -1082,18 +1082,18 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
 
         {/* TAB 1: STATION INVENTORY */}
         {activeTab === 'inventory' && (
-          <section className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
+          <section className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
               <div className="flex flex-wrap items-center gap-2 flex-1">
                 <div className="relative flex-1 min-w-[200px] max-w-md">
-                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" aria-hidden="true" />
                   <input
                     type="search"
                     value={invSearch}
                     onChange={(e) => setInvSearch(e.target.value)}
                     placeholder={c.searchPlaceholderInv}
                     aria-label={c.searchPlaceholderInv}
-                    className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD600] dark:focus:ring-[#FF5E00]"
+                    className="h-9 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FF5E00] dark:focus:ring-[#FF5E00]"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
@@ -1109,8 +1109,8 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                       onClick={() => setInvStatusFilter(opt.key)}
                       className={`h-9 rounded-xl px-2.5 text-xs font-bold border ${
                         invStatusFilter === opt.key
-                          ? 'bg-[#1E293B] dark:bg-[#FF5E00] text-white border-transparent'
-                          : 'bg-white dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]'
+                          ? 'bg-[#17212B] dark:bg-[#FF5E00] text-white border-transparent'
+                          : 'bg-white dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]'
                       }`}
                     >
                       {opt.label}
@@ -1120,7 +1120,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
               </div>
               <div className="flex items-center gap-2">
                 {inventoryRes.pageInfo.hasMore && invSearch.trim() && (
-                  <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                     {c.searchPageScopeNote} ({inventoryRes.items.length})
                   </span>
                 )}
@@ -1145,7 +1145,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   <button
                     type="button"
                     onClick={inventoryRes.refresh}
-                    className="rounded-xl bg-[#1E293B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
+                    className="rounded-xl bg-[#17212B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
                   >
                     {c.retry}
                   </button>
@@ -1153,7 +1153,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                     <button
                       type="button"
                       onClick={inventoryRes.resetToFirst}
-                      className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
+                      className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
                     >
                       {c.resetPage}
                     </button>
@@ -1163,22 +1163,22 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
             ) : inventoryRes.loading ? (
               <div className="p-6 space-y-3">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 animate-pulse rounded-xl bg-[#F4F5F9] dark:bg-[#2A2B36]/50" />
+                  <div key={i} className="h-12 animate-pulse rounded-xl bg-[#F3F5F7] dark:bg-[#2A2B36]/50" />
                 ))}
               </div>
             ) : inventoryRes.items.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.emptyInventory}</p>
+                <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.emptyInventory}</p>
               </div>
             ) : visibleInventory.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.noResults}</p>
+                <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.noResults}</p>
               </div>
             ) : (
               <>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F8FAFC] dark:bg-[#12131A] text-[11px] uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+                    <thead className="bg-[#F8FAFC] dark:bg-[#12131A] text-[11px] uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                       <tr>
                         <th className="px-4 py-3 font-black">{c.colItem}</th>
                         <th className="px-4 py-3 font-black">{c.colCategory}</th>
@@ -1189,22 +1189,22 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <th className="px-4 py-3 text-right font-black">{c.colStatus}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                    <tbody className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                       {visibleInventory.map((item) => {
                         const invDisp = formatStationInventoryDisplay(item, c);
                         return (
                         <tr key={item.id || item._id} className="hover:bg-[#F8FAFC] dark:hover:bg-[#12131A]/40">
                           <td className="px-4 py-3 font-bold text-sm">{invDisp.name}</td>
-                          <td className="px-4 py-3 text-[#64748B] dark:text-[#94A3B8]">{invDisp.category}</td>
+                          <td className="px-4 py-3 text-[#667085] dark:text-[#94A3B8]">{invDisp.category}</td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-black uppercase">
+                            <span className="inline-flex rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-black uppercase">
                               {item.stockGroup}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right font-black tabular-nums">
                             {item.availableStock ?? 0} {invDisp.unit}
                           </td>
-                          <td className="px-4 py-3 text-right text-[#64748B] dark:text-[#94A3B8] tabular-nums">
+                          <td className="px-4 py-3 text-right text-[#667085] dark:text-[#94A3B8] tabular-nums">
                             {item.minimumStock ?? 0} {invDisp.unit}
                           </td>
                           <td className="px-4 py-3">
@@ -1216,7 +1216,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                                   return (
                                     <span
                                       key={st}
-                                      className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-1.5 py-0.5 text-[10px] font-semibold"
+                                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-1.5 py-0.5 text-[10px] font-semibold"
                                       title={`${st}: ${c.onHand} ${bal.onHand}, ${c.reserved} ${bal.reserved}, ${c.availShort} ${bal.available}`}
                                     >
                                       <span className="font-black">{st}:</span> {bal.available}
@@ -1225,7 +1225,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                                 })}
                               </div>
                             ) : (
-                              <span className="text-[#94A3B8]">—</span>
+                              <span className="text-[#667085] dark:text-[#94A3B8]">—</span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -1240,7 +1240,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   </table>
                 </div>
                 {/* Mobile cards */}
-                <div className="md:hidden divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                <div className="md:hidden divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                   {visibleInventory.map((item) => {
                     const invDisp = formatStationInventoryDisplay(item, c);
                     return (
@@ -1248,7 +1248,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-black">{invDisp.name}</p>
-                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                             {invDisp.category} · {item.stockGroup}
                           </p>
                         </div>
@@ -1260,7 +1260,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <span>
                           {c.colAvailable}: <strong>{item.availableStock ?? 0} {invDisp.unit}</strong>
                         </span>
-                        <span className="text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="text-[#667085] dark:text-[#94A3B8]">
                           {c.colMin}: {item.minimumStock ?? 0} {invDisp.unit}
                         </span>
                       </div>
@@ -1272,7 +1272,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                             return (
                               <span
                                 key={st}
-                                className="inline-flex rounded-md border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-1.5 py-0.5 text-[10px] font-semibold"
+                                className="inline-flex rounded-md border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-1.5 py-0.5 text-[10px] font-semibold"
                               >
                                 {st}: {bal.available}
                               </span>
@@ -1295,9 +1295,9 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
         {activeTab === 'menu' && (
           <section className="space-y-4">
             {/* Coverage Summary Bar (loaded page counts, no misleading percentages) */}
-            <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-sm space-y-3">
+            <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+                <p className="text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
                   {c.covCountsNote}
                 </p>
                 {menuRes.pageInfo.hasMore && (
@@ -1312,8 +1312,8 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   onClick={() => setCoverageFilter('ALL')}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition-all ${
                     coverageFilter === 'ALL'
-                      ? 'bg-[#1E293B] dark:bg-[#FF5E00] text-white border-transparent'
-                      : 'bg-[#F8FAFC] dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]'
+                      ? 'bg-[#17212B] dark:bg-[#FF5E00] text-white border-transparent'
+                      : 'bg-[#F8FAFC] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]'
                   }`}
                 >
                   {c.covAll} ({coverageCounts.total})
@@ -1325,8 +1325,8 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                     onClick={() => setCoverageFilter(statusKey)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition-all ${
                       coverageFilter === statusKey
-                        ? 'bg-[#1E293B] dark:bg-[#FF5E00] text-white border-transparent'
-                        : 'bg-[#F8FAFC] dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]'
+                        ? 'bg-[#17212B] dark:bg-[#FF5E00] text-white border-transparent'
+                        : 'bg-[#F8FAFC] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]'
                     }`}
                   >
                     {coverageLabel(statusKey, c)} ({coverageCounts[statusKey] || 0})
@@ -1335,22 +1335,22 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
+            <div className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
                 <div className="relative flex-1 min-w-[220px] max-w-md">
-                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" aria-hidden="true" />
                   <input
                     type="search"
                     value={menuSearch}
                     onChange={(e) => setMenuSearch(e.target.value)}
                     placeholder={c.searchPlaceholderMenu}
                     aria-label={c.searchPlaceholderMenu}
-                    className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD600] dark:focus:ring-[#FF5E00]"
+                    className="h-9 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FF5E00] dark:focus:ring-[#FF5E00]"
                   />
                 </div>
                 <div className="flex items-center gap-2">
                   {menuRes.pageInfo.hasMore && menuSearch.trim() && (
-                    <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                       {c.searchPageScopeNote} ({menuRes.items.length})
                     </span>
                   )}
@@ -1375,7 +1375,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                     <button
                       type="button"
                       onClick={menuRes.refresh}
-                      className="rounded-xl bg-[#1E293B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
+                      className="rounded-xl bg-[#17212B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
                     >
                       {c.retry}
                     </button>
@@ -1383,7 +1383,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                       <button
                         type="button"
                         onClick={menuRes.resetToFirst}
-                        className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
+                        className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
                       >
                         {c.resetPage}
                       </button>
@@ -1393,19 +1393,19 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
               ) : menuRes.loading ? (
                 <div className="p-6 space-y-3">
                   {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-14 animate-pulse rounded-xl bg-[#F4F5F9] dark:bg-[#2A2B36]/50" />
+                    <div key={i} className="h-14 animate-pulse rounded-xl bg-[#F3F5F7] dark:bg-[#2A2B36]/50" />
                   ))}
                 </div>
               ) : menuRes.items.length === 0 ? (
                 <div className="p-10 text-center">
-                  <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.emptyMenu}</p>
+                  <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.emptyMenu}</p>
                 </div>
               ) : visibleMenu.length === 0 ? (
                 <div className="p-10 text-center">
-                  <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.noResults}</p>
+                  <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.noResults}</p>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                <div className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                   {visibleMenu.map((item) => {
                     const cov = item.recipeCoverage;
                     const menuDisp = formatStationMenuItemDisplay(item, c);
@@ -1418,7 +1418,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-sm font-black">{menuDisp.name}</p>
-                            <span className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
                               {menuDisp.category}
                             </span>
                             <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase ${
@@ -1431,7 +1431,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                           </div>
                           <div className="flex flex-wrap items-center gap-2 text-[11px]">
                             {menuDisp.policyLabel && (
-                              <span className="font-bold text-[#64748B] dark:text-[#94A3B8]">
+                              <span className="font-bold text-[#667085] dark:text-[#94A3B8]">
                                 {c.colPolicy}: <strong>{menuDisp.policyLabel}</strong>
                               </span>
                             )}
@@ -1443,10 +1443,10 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                             <p className="text-[11px] text-orange-700 dark:text-orange-300">{c.covInvalidQualifier}</p>
                           )}
                           {cov === RECIPE_COVERAGE.UNTRACKED && (
-                            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{c.covUntrackedNote}</p>
+                            <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">{c.covUntrackedNote}</p>
                           )}
                           {cov === RECIPE_COVERAGE.UNKNOWN_POLICY && (
-                            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{c.covUnknownNote}</p>
+                            <p className="text-[11px] text-[#667085] dark:text-[#94A3B8]">{c.covUnknownNote}</p>
                           )}
                         </div>
 
@@ -1454,7 +1454,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                           {needsSetup && (
                             <Link
                               href={managerRecipeSetupHref(item.id || item._id)}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#1E293B] dark:bg-[#FF5E00] px-3 text-xs font-black text-white shadow-sm"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#17212B] dark:bg-[#FF5E00] px-3 text-xs font-black text-white shadow-sm"
                               title={c.mgrAuthRequiredHint}
                             >
                               {c.setupRecipeMgr}
@@ -1464,7 +1464,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                           {cov === RECIPE_COVERAGE.COVERED && (
                             <Link
                               href={managerRecipeListHref()}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#1E293B] dark:text-white"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#17212B] dark:text-white"
                               title={c.mgrAuthRequiredHint}
                             >
                               {c.editRecipeMgr}
@@ -1474,7 +1474,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                           {cov === RECIPE_COVERAGE.UNKNOWN_POLICY && (
                             <Link
                               href={managerMenuPolicyHref()}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
                               title={c.mgrAuthRequiredHint}
                             >
                               {c.reviewPolicyMgr}
@@ -1482,7 +1482,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                             </Link>
                           )}
                           {cov !== RECIPE_COVERAGE.UNTRACKED && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                               <IconShieldCheck size={11} aria-hidden="true" />
                               {c.mgrAuthRequiredHint}
                             </span>
@@ -1501,18 +1501,18 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
 
         {/* TAB 3: STATION RECIPES */}
         {activeTab === 'recipes' && (
-          <section className="rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
+          <section className="rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] shadow-sm overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A]/40 px-4 py-3.5">
               <div className="flex flex-wrap items-center gap-2 flex-1">
                 <div className="relative flex-1 min-w-[200px] max-w-md">
-                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                  <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#667085]" aria-hidden="true" />
                   <input
                     type="search"
                     value={recipeSearch}
                     onChange={(e) => setRecipeSearch(e.target.value)}
                     placeholder={c.searchPlaceholderRecipes}
                     aria-label={c.searchPlaceholderRecipes}
-                    className="h-9 w-full rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FFD600] dark:focus:ring-[#FF5E00]"
+                    className="h-9 w-full rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] pl-9 pr-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#FF5E00] dark:focus:ring-[#FF5E00]"
                   />
                 </div>
                 <div className="flex items-center gap-1">
@@ -1523,8 +1523,8 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                       onClick={() => setRecipeActiveFilter(stateKey)}
                       className={`h-9 rounded-xl px-3 text-xs font-bold border ${
                         recipeActiveFilter === stateKey
-                          ? 'bg-[#1E293B] dark:bg-[#FF5E00] text-white border-transparent'
-                          : 'bg-white dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#2A2B36]'
+                          ? 'bg-[#17212B] dark:bg-[#FF5E00] text-white border-transparent'
+                          : 'bg-white dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border-[#E5E9EF] dark:border-[#2A2B36]'
                       }`}
                     >
                       {stateKey === 'ALL' ? c.filterAll : stateKey === 'ACTIVE' ? c.filterActive : c.filterInactive}
@@ -1534,7 +1534,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
               </div>
               <div className="flex items-center gap-2">
                 {recipesRes.pageInfo.hasMore && recipeSearch.trim() && (
-                  <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                     {c.searchPageScopeNote} ({recipesRes.items.length})
                   </span>
                 )}
@@ -1559,7 +1559,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   <button
                     type="button"
                     onClick={recipesRes.refresh}
-                    className="rounded-xl bg-[#1E293B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
+                    className="rounded-xl bg-[#17212B] dark:bg-[#FF5E00] px-4 py-2 text-xs font-black text-white"
                   >
                     {c.retry}
                   </button>
@@ -1567,7 +1567,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                     <button
                       type="button"
                       onClick={recipesRes.resetToFirst}
-                      className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
+                      className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] px-4 py-2 text-xs font-bold"
                     >
                       {c.resetPage}
                     </button>
@@ -1577,19 +1577,19 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
             ) : recipesRes.loading ? (
               <div className="p-6 space-y-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-20 animate-pulse rounded-xl bg-[#F4F5F9] dark:bg-[#2A2B36]/50" />
+                  <div key={i} className="h-20 animate-pulse rounded-xl bg-[#F3F5F7] dark:bg-[#2A2B36]/50" />
                 ))}
               </div>
             ) : recipesRes.items.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.emptyRecipes}</p>
+                <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.emptyRecipes}</p>
               </div>
             ) : visibleRecipes.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="text-sm font-bold text-[#64748B] dark:text-[#94A3B8]">{c.noResults}</p>
+                <p className="text-sm font-bold text-[#667085] dark:text-[#94A3B8]">{c.noResults}</p>
               </div>
             ) : (
-              <div className="divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+              <div className="divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                 {visibleRecipes.map((recipe) => {
                   const active = recipe.isActive !== false;
                   const recDisp = formatStationRecipeDisplay(recipe, c);
@@ -1601,7 +1601,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                             {recDisp.menuName}
                           </p>
                           {recDisp.menuCategory && (
-                            <span className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+                            <span className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2 py-0.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
                               {recDisp.menuCategory}
                             </span>
                           )}
@@ -1612,23 +1612,23 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                           }`}>
                             {active ? c.activeBadge : c.inactiveBadge}
                           </span>
-                          <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
                             {recipe.ingredientsCount ?? (recipe.ingredients?.length || 0)} {c.ingredientsCount}
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {recDisp.ingredients.length === 0 ? (
-                            <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">{c.noIngredients}</span>
+                            <span className="text-xs text-[#667085] dark:text-[#94A3B8]">{c.noIngredients}</span>
                           ) : (
                             recDisp.ingredients.map((ing, idx) => (
                               <span
                                 key={`${ing.inventoryItemId || 'ing'}-${idx}`}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2.5 py-0.5 text-xs font-semibold"
+                                className="inline-flex items-center gap-1 rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F8FAFC] dark:bg-[#12131A] px-2.5 py-0.5 text-xs font-semibold"
                               >
                                 <span className={ing.name ? '' : 'italic text-amber-600 dark:text-amber-400'}>
                                   {ing.displayName}
                                 </span>
-                                <span className="font-black text-[#1E293B] dark:text-white">
+                                <span className="font-black text-[#17212B] dark:text-white">
                                   {ing.quantity} {ing.displayUnit}
                                 </span>
                               </span>
@@ -1641,14 +1641,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                         <button
                           type="button"
                           onClick={() => handleOpenRecipeDetail(recipe.id || recipe._id)}
-                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold"
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold"
                         >
                           <IconEye size={14} aria-hidden="true" />
                           {c.inspectRecipe}
                         </button>
                         <Link
                           href={managerRecipeListHref()}
-                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
                           title={c.mgrAuthRequiredHint}
                         >
                           {c.editRecipeMgr}
@@ -1674,8 +1674,8 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
           aria-label={c.recipeDetailsTitle}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0]/60 dark:border-[#2A2B36] pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5E9EF]/60 dark:border-[#2A2B36] pb-3">
               <h3 className="text-sm font-black">{c.recipeDetailsTitle}</h3>
               <button
                 type="button"
@@ -1683,14 +1683,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   setInspectRecipe(null);
                   setInspectError(null);
                 }}
-                className="rounded-lg px-2.5 py-1 text-xs font-bold text-[#64748B] hover:bg-[#F4F5F9] dark:hover:bg-[#252631]"
+                className="rounded-lg px-2.5 py-1 text-xs font-bold text-[#667085] hover:bg-[#F3F5F7] dark:hover:bg-[#252631]"
               >
                 {c.close}
               </button>
             </div>
 
             {inspectLoading ? (
-              <p className="py-6 text-center text-xs font-semibold text-[#64748B]">{c.loadingDetails}</p>
+              <p className="py-6 text-center text-xs font-semibold text-[#667085]">{c.loadingDetails}</p>
             ) : inspectError ? (
               <div role="alert" className="py-4 text-center space-y-2">
                 <p className="text-xs font-bold text-[#DC2626] dark:text-[#FCA5A5]">
@@ -1704,7 +1704,7 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-base font-black">{modalRec.menuName}</p>
-                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="text-xs text-[#667085] dark:text-[#94A3B8]">
                       {modalRec.menuCategory || c.generalCategory} · {stationTitle}
                     </p>
                   </div>
@@ -1717,9 +1717,9 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-[#E2E8F0] dark:border-[#2A2B36] divide-y divide-[#E2E8F0]/60 dark:divide-[#2A2B36]">
+                <div className="rounded-xl border border-[#E5E9EF] dark:border-[#2A2B36] divide-y divide-[#E5E9EF]/60 dark:divide-[#2A2B36]">
                   {modalRec.ingredients.length === 0 ? (
-                    <p className="p-3 text-xs text-[#64748B]">{c.noIngredients}</p>
+                    <p className="p-3 text-xs text-[#667085]">{c.noIngredients}</p>
                   ) : (
                     modalRec.ingredients.map((ing, idx) => (
                       <div key={`${ing.inventoryItemId || 'row'}-${idx}`} className="flex items-center justify-between px-3 py-2 text-xs">
@@ -1734,14 +1734,14 @@ export default function StationWorkspaceClient({ station = 'KITCHEN', kdsHref })
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                <div className="flex items-center justify-between pt-2 text-[11px] text-[#667085] dark:text-[#94A3B8]">
                   <span className="inline-flex items-center gap-1">
                     <IconLock size={12} aria-hidden="true" />
                     {c.mgrAuthRequiredHint}
                   </span>
                   <Link
                     href={managerRecipeListHref()}
-                    className="inline-flex items-center gap-1 font-bold text-[#1E293B] dark:text-white underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#17212B] dark:text-white underline"
                   >
                     {c.editRecipeMgr}
                     <IconExternalLink size={12} aria-hidden="true" />

@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { register } from "node:module";
 
-import {
+register(new URL("./helpers/pos-phase25-loader.mjs", import.meta.url));
+
+const {
   STOCK_GROUP,
   STOCK_ACCESS,
   STOCK_ACCESS_VALUES,
@@ -11,21 +14,21 @@ import {
   isStockAccessEligibleGroup,
   canStationUseInventoryItem,
   stockGroupForStation,
-} from "../lib/inventoryCategories.js";
-import {
+} = await import("../lib/inventoryCategories.js");
+const {
   InventoryItemSchema,
-  STOCK_ACCESS as MODEL_STOCK_ACCESS,
-  STOCK_ACCESS_VALUES as MODEL_STOCK_ACCESS_VALUES,
-} from "../lib/models/InventoryItem.js";
-import {
+  STOCK_ACCESS: MODEL_STOCK_ACCESS,
+  STOCK_ACCESS_VALUES: MODEL_STOCK_ACCESS_VALUES,
+} = await import("../lib/models/InventoryItem.js");
+const {
   validateInventoryItemCreate,
   validateInventoryItemUpdate,
   evaluateInventoryAccessAndGroupChange,
   STOCK_ACCESS_IN_USE_CODE,
   STOCK_ACCESS_INELIGIBLE_CODE,
   STOCK_GROUP_IN_USE_CODE,
-} from "../lib/inventoryValidation.js";
-import { serializeInventoryItem } from "../lib/inventoryService.js";
+} = await import("../lib/inventoryValidation.js");
+const { serializeInventoryItem } = await import("../lib/inventoryService.js");
 
 test("WP-SHARED-STOCK-3 Phase 1: Schema & Constants", async (t) => {
   await t.test("InventoryItemSchema defines stockAccess with enum and OWN_STATION default, preserving strict: true", () => {

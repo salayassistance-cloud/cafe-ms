@@ -300,7 +300,7 @@ export default function RoomInventoryReport({ request }) {
         >
           <caption className="sr-only">{t("inventory.caption")}</caption>
           <thead>
-            <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <tr className="text-[10px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               <th scope="col" className="px-3 pb-2">{t("inventory.colRoom")}</th>
               <th scope="col" className="px-3 pb-2">{t("inventory.colFloor")}</th>
               <th scope="col" className="px-3 pb-2">{t("inventory.colRoomType")}</th>
@@ -317,9 +317,9 @@ export default function RoomInventoryReport({ request }) {
               items.map((room) => (
                 <tr
                   key={room.id}
-                  className="border-t border-[#E2E8F0] dark:border-[#2A2B36]"
+                  className="border-t border-[#E5E9EF] dark:border-[#2A2B36]"
                 >
-                  <td className="px-3 py-2.5 font-extrabold text-[#1E293B] dark:text-white">
+                  <td className="px-3 py-2.5 font-extrabold text-[#17212B] dark:text-white">
                     {room.roomNumber}
                   </td>
                   <td className="px-3 py-2.5 font-medium">{room.floor ?? "—"}</td>
@@ -369,7 +369,7 @@ export default function RoomInventoryReport({ request }) {
         <p
           role="status"
           aria-live="polite"
-          className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]"
+          className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]"
         >
           <Spinner className="h-3 w-3" />
           {t("inventory.refreshing")}

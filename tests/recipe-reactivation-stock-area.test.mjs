@@ -129,7 +129,7 @@ describe("M-1: service wiring", () => {
 
   test("activation loads the stored tuple including legacy isActive", () => {
     assert.ok(route.includes("const activating = data.isActive === true"));
-    assert.ok(route.includes('select("menuItemId ingredients isActive")'));
+    assert.ok(route.includes('select("menuItemId ingredients isActive'));
     assert.ok(route.includes("requiresStockAreaRevalidation(current, data)"));
   });
 

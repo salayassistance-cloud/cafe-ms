@@ -98,14 +98,16 @@ describe('Inventory Manager UI Integration — Movements Route Contract', () => 
   const routeSource = src('app/api/inventory/movements/route.js');
 
   test('movements route projects unit, unitCost, totalCost, voidedAt, voidReason', () => {
+    // Projection now lives in the canonical serializer used by the route.
     assert.ok(
-      routeSource.includes('unit unitCost totalCost'),
-      'route includes projected unit and cost fields'
+      routeSource.includes('import { serializeMovement } from "@/lib/inventoryService"'),
+      'route delegates to the canonical movement serializer'
     );
-    assert.ok(
-      routeSource.includes('voidedAt voidReason'),
-      'route includes projected void fields'
-    );
+    assert.ok(routeSource.includes("docs.map(serializeMovement)"), 'route serializes each movement');
+    const service = src("lib/inventoryService.js");
+    for (const field of ["unit:", "unitCost:", "totalCost:", "voidedAt:", "voidReason:"]) {
+      assert.ok(service.includes(field), `serializer projects ${field}`);
+    }
   });
 
   test('movements route enforces MANAGER role authentication', () => {

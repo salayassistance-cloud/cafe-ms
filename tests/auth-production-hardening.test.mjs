@@ -72,7 +72,7 @@ describe('Phase 2.2 default-credential policy (pure)', () => {
 describe('Phase 2.2 PIN reset scope policy (pure)', () => {
   test('station roles remain role-wide; personal roles do not', () => {
     assert.deepEqual([...ROLE_WIDE_PIN_ROLES], ['KITCHEN', 'BARISTA', 'HOT_DRINK']);
-    assert.deepEqual([...PERSONAL_PIN_ROLES], ['WAITER', 'CASHIER', 'MANAGER']);
+    assert.deepEqual([...PERSONAL_PIN_ROLES], ['WAITER', 'CASHIER', 'MANAGER', 'RECEPTION']);
     for (const role of ROLE_WIDE_PIN_ROLES) {
       assert.equal(pinResetScope(role), 'ROLE', role);
       assert.equal(isRoleWidePinRole(role), true, role);

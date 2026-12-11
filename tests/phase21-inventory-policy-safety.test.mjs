@@ -537,7 +537,7 @@ describe("2.1 — audit visibility and UI source contracts", () => {
     const ui = src("app/components/InventoryUI.jsx");
     assert.ok(ui.includes("isPolicyChange"));
     assert.ok(ui.includes("policyDetail"));
-    assert.ok(ui.includes("a.actorName || a.actor || 'System'"));
+    assert.ok(ui.includes("formatAuditActorDisplay(a, 'System')"));
     assert.ok(ui.includes("invPolicyChange"));
   });
   test("classification action is protected against duplicate submission", () => {

@@ -21,6 +21,7 @@ import { getRecipeModel } from "@/lib/models/Recipe";
 import { getMenuItemModel } from "@/lib/models/MenuItem";
 import { getStaffModel } from "@/lib/models/Staff";
 import { getInventoryAuditModel } from "@/lib/models/InventoryAudit";
+import { hashPin } from "@/lib/pinCrypto";
 import {
   validateInventoryItemCreate,
   validateInventoryItemUpdate,
@@ -77,7 +78,7 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
     manager = await getStaffModel(conn).create({
       name: "RS Manager",
       role: "MANAGER",
-      pin: "9999",
+      pinHash: hashPin("9999"),
       isActive: true,
     });
   });
@@ -431,7 +432,7 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
       } else {
         assert.equal(downOutcome.status, "fulfilled");
         assert.equal(finalMilk.stockAccess, "OWN_STATION");
-        assert.equal(finalMilk.reservedStock, 0);
+        assert.ok(Math.abs(finalMilk.reservedStock) < 1e-9, `reservedStock=${finalMilk.reservedStock}`);
         if (resOutcome.status === "fulfilled") {
           assert.equal(resOutcome.value?.status, "INSUFFICIENT_STOCK");
         }
@@ -533,11 +534,13 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
 
       const itemAfterConsume = await InventoryItem.findById(milk._id).lean();
       assert.equal(Math.round(itemAfterConsume.currentStock * 1000) / 1000, 3.3);
-      assert.equal(itemAfterConsume.reservedStock, 0);
-      assert.equal(itemAfterConsume.stores.MAIN.reserved, 0);
-      assert.equal(itemAfterConsume.stores.KITCHEN.reserved, 0);
-      assert.equal(itemAfterConsume.stores.BARISTA.reserved, 0);
-      assert.equal(itemAfterConsume.stores.JEBENA.reserved, 0);
+      // Float subtraction of 1.2/1.7 can leave a ~1e-16 residue; the product
+      // treats |reserved| below its QTY_EPSILON as zero, so assert the same.
+      assert.ok(Math.abs(itemAfterConsume.reservedStock) < 1e-9, `reservedStock=${itemAfterConsume.reservedStock}`);
+      assert.ok(Math.abs(itemAfterConsume.stores.MAIN.reserved) < 1e-9);
+      assert.ok(Math.abs(itemAfterConsume.stores.KITCHEN.reserved) < 1e-9);
+      assert.ok(Math.abs(itemAfterConsume.stores.BARISTA.reserved) < 1e-9);
+      assert.ok(Math.abs(itemAfterConsume.stores.JEBENA.reserved) < 1e-9);
 
       const resAfterConsume = await InventoryReservation.findOne({ orderId }).lean();
       assert.equal(resAfterConsume.status, "CONSUMED");
@@ -605,7 +608,8 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
 
       const itemAfterVoid = await InventoryItem.findById(milk._id).lean();
       assert.equal(Math.round(itemAfterVoid.currentStock * 1000) / 1000, 3.3);
-      assert.equal(itemAfterVoid.reservedStock, 0);
+      // 0.5 + 0.4 + 0.3 releases can leave a ~1e-16 float residue.
+      assert.ok(Math.abs(itemAfterVoid.reservedStock) < 1e-9, `reservedStock=${itemAfterVoid.reservedStock}`);
 
       const resAfterVoid = await InventoryReservation.findOne({ orderId }).lean();
       assert.equal(resAfterVoid.voids.length, 1);
@@ -790,9 +794,38 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
         },
       });
       assert.equal(splitRes.status, "INSUFFICIENT_STOCK");
-      assert.equal((await InventoryItem.findById(milk._id).lean()).reservedStock, 0);
+      const itemAfterSplit = await InventoryItem.findById(milk._id).lean();
+      // Policy A rule 5: no single store can cover 0.8 L, so a partial hold is
+      // placed ONLY in the preferred store (KITCHEN, 0.7 L). Stock must never be
+      // split across MAIN + KITCHEN, and the hold must not exceed the best single
+      // store. Assert exactly one held store with 0.7 L.
+      const storesWithHold = ["MAIN", "KITCHEN", "BARISTA", "JEBENA"].filter(
+        (store) => Math.abs(itemAfterSplit.stores[store].reserved || 0) > 1e-9
+      );
+      assert.deepEqual(storesWithHold, ["KITCHEN"], "a single requirement is never split across stores");
+      assert.ok(
+        Math.abs(itemAfterSplit.reservedStock - 0.7) < 1e-9,
+        `preferred-store partial hold must be 0.7 L; got ${itemAfterSplit.reservedStock}`
+      );
 
-      // 3. Cumulative multi-station: KITCHEN (0.6 L) + BARISTA (0.6 L) fits across KITCHEN (0.7) + MAIN (0.7)
+      // 3. Cumulative multi-station: KITCHEN (0.6 L) + BARISTA (0.6 L) fits across
+      // KITCHEN (0.7) + MAIN (0.7). Use a fresh item so the step-2 partial hold
+      // does not consume this item's availability.
+      const milkCumulative = await InventoryItem.create({
+        name: "Cumulative Milk",
+        category: "Dairy",
+        stockGroup: "KITCHEN",
+        stockAccess: "SHARED",
+        unit: "l",
+        currentStock: 1.4,
+        reservedStock: 0,
+        stores: {
+          MAIN: { onHand: 0.7, reserved: 0, generation: 0 },
+          KITCHEN: { onHand: 0.7, reserved: 0, generation: 0 },
+          BARISTA: { onHand: 0, reserved: 0, generation: 0 },
+          JEBENA: { onHand: 0, reserved: 0, generation: 0 },
+        },
+      });
       const okOrderId = new mongoose.Types.ObjectId();
       const mK = new mongoose.Types.ObjectId();
       const mB = new mongoose.Types.ObjectId();
@@ -804,15 +837,15 @@ describe("WP-SHARED-STOCK-RS-1 Replica-Set Integration Suite", { skip: !hasTestU
         ],
         inventoryRecipeSnapshot: {
           recipes: [
-            { menuItemId: mK, ingredients: [{ inventoryItemId: milk._id, quantity: 0.6, unit: "l" }] },
-            { menuItemId: mB, ingredients: [{ inventoryItemId: milk._id, quantity: 0.6, unit: "l" }] },
+            { menuItemId: mK, ingredients: [{ inventoryItemId: milkCumulative._id, quantity: 0.6, unit: "l" }] },
+            { menuItemId: mB, ingredients: [{ inventoryItemId: milkCumulative._id, quantity: 0.6, unit: "l" }] },
           ],
         },
       });
       assert.equal(okRes.status, "RESERVED");
       const persistedOk = await InventoryReservation.findOne({ orderId: okOrderId }).lean();
       assert.equal(persistedOk.status, "RESERVED");
-      const persistedMilk = await InventoryItem.findById(milk._id).lean();
+      const persistedMilk = await InventoryItem.findById(milkCumulative._id).lean();
       assert.equal(persistedMilk.reservedStock, 1.2);
       assert.equal(
         Math.round((persistedMilk.stores.MAIN.reserved + persistedMilk.stores.KITCHEN.reserved) * 1000) / 1000,

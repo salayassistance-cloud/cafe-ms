@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// Reusable 4-digit PIN keypad — Exact palette spec: #F4F5F9/#FFFFFF/#FFD600 light, #12131A/#1C1D24/#FF5E00 dark
+// Reusable 4-digit PIN keypad — Exact palette spec: #F3F5F7/#FFFFFF/#FF5E00 light, #12131A/#1C1D24/#FF5E00 dark
 
 export default function PinKeypad({
   value = "",
@@ -56,8 +56,8 @@ export default function PinKeypad({
             key={i}
             className={`h-3.5 w-3.5 rounded-full transition-colors duration-150 ${
               i < digits.length
-                ? "bg-[#FFD600] dark:bg-[#FF5E00] shadow-inner"
-                : "bg-[#CBD5E1] dark:bg-[#2E303E] border border-[#E2E8F0]/60 dark:border-[#2A2B36]"
+                ? "bg-[#FF5E00] dark:bg-[#FF5E00] shadow-inner"
+                : "bg-[#CBD5E1] dark:bg-[#2E303E] border border-[#E5E9EF]/60 dark:border-[#2A2B36]"
             }`}
           />
         ))}
@@ -71,7 +71,7 @@ export default function PinKeypad({
             type="button"
             onClick={() => press(k)}
             disabled={disabled}
-            className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] hover:text-[#1E293B] dark:hover:text-white   active:shadow-inner disabled:opacity-40"
+            className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FF5E00] dark:hover:bg-[#FF5E00] hover:text-white dark:hover:text-white   active:shadow-inner disabled:opacity-40"
           >
             {k}
           </button>
@@ -81,7 +81,7 @@ export default function PinKeypad({
           type="button"
           onClick={clear}
           disabled={disabled}
-          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-sm font-bold uppercase tracking-wide text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] hover:text-[#1E293B] dark:hover:text-white   active:shadow-inner disabled:opacity-40"
+          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-sm font-bold uppercase tracking-wide text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FF5E00] dark:hover:bg-[#FF5E00] hover:text-white dark:hover:text-white   active:shadow-inner disabled:opacity-40"
         >
           Clear
         </button>
@@ -89,7 +89,7 @@ export default function PinKeypad({
           type="button"
           onClick={() => press("0")}
           disabled={disabled}
-          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl font-bold text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] hover:text-[#1E293B] dark:hover:text-white   active:shadow-inner disabled:opacity-40"
+          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl font-bold text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FF5E00] dark:hover:bg-[#FF5E00] hover:text-white dark:hover:text-white   active:shadow-inner disabled:opacity-40"
         >
           0
         </button>
@@ -98,7 +98,7 @@ export default function PinKeypad({
           onClick={back}
           disabled={disabled}
           aria-label="Backspace"
-          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] hover:text-[#1E293B] dark:hover:text-white   active:shadow-inner disabled:opacity-40"
+          className="flex h-14 w-full items-center justify-center rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-xl text-[#17212B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:bg-[#FF5E00] dark:hover:bg-[#FF5E00] hover:text-white dark:hover:text-white   active:shadow-inner disabled:opacity-40"
         >
           ⌫
         </button>
@@ -109,7 +109,7 @@ export default function PinKeypad({
           type="button"
           onClick={() => !disabled && onSubmit && onSubmit(digits)}
           disabled={disabled || digits.length !== 4}
-          className="mx-auto mt-4 flex h-12 w-full max-w-[260px] items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-40"
+          className="mx-auto mt-4 flex h-12 w-full max-w-[260px] items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-white dark:text-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out     active:shadow-inner disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitLabel}
         </button>

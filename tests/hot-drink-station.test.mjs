@@ -296,10 +296,21 @@ describe('HOT_DRINK payment and inventory boundaries', () => {
     assert.equal(result.paymentBreakdown[0].amount, 100);
   });
 
-  test('D-6: HOT_DRINK does not join inventory waste/audit actor allowlists', () => {
-    for (const file of ['lib/inventoryWasteService.js', 'lib/inventoryAuditService.js']) {
-      if (!exists(file)) continue;
-      assert.ok(!src(file).includes('HOT_DRINK'), `${file} stays unchanged (no station role grant)`);
+  test('D-6: HOT_DRINK is audit-eligible for JEBENA station voids but is not granted waste-capture permissions', () => {
+    // WP-3.9.2R: the central inventory audit allowlist accepts HOT_DRINK so a
+    // JEBENA station line void can be attributed. Waste capture keeps its
+    // existing actor set and the waste route remains MANAGER-only.
+    if (exists('lib/inventoryAuditService.js')) {
+      assert.ok(
+        src('lib/inventoryAuditService.js').includes('HOT_DRINK'),
+        'central audit allowlist includes the JEBENA station role'
+      );
+    }
+    if (exists('lib/inventoryWasteService.js')) {
+      assert.ok(
+        !src('lib/inventoryWasteService.js').includes('HOT_DRINK'),
+        'waste capture does not grant HOT_DRINK an actor role'
+      );
     }
   });
 });

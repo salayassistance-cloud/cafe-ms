@@ -213,18 +213,18 @@ export default function EthiopianDateRangePicker({
           <button
             type="button"
             onClick={() => shiftView(-1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
             aria-label={t('prevMonth')}
           >
             ‹
           </button>
-          <span className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+          <span className="text-xs font-extrabold text-[#17212B] dark:text-white">
             {(lang === 'en' ? ET_MONTHS_EN : lang === 'om' ? ET_MONTHS_OM : ET_MONTHS_AM)[v.month - 1]} {v.year}
           </span>
           <button
             type="button"
             onClick={() => shiftView(1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
             aria-label={t('nextMonth')}
           >
             ›
@@ -232,7 +232,7 @@ export default function EthiopianDateRangePicker({
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
           {(lang === 'en' ? ET_WEEKDAYS_EN : ET_WEEKDAYS_AM).map((w) => (
-            <span key={w} className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+            <span key={w} className="text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
               {w}
             </span>
           ))}
@@ -244,11 +244,11 @@ export default function EthiopianDateRangePicker({
             const base =
               'flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition-colors';
             const styles = {
-              none: 'text-[#1E293B] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-[#252631]',
-              between: 'bg-[#F59E0B]/15 text-[#1E293B] dark:text-white',
-              single: 'bg-[#F59E0B] text-[#1E293B]',
-              start: 'bg-[#F59E0B] text-[#1E293B] rounded-r-none',
-              end: 'bg-[#F59E0B] text-[#1E293B] rounded-l-none',
+              none: 'text-[#17212B] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-[#252631]',
+              between: 'bg-[#F59E0B]/15 text-[#17212B] dark:text-white',
+              single: 'bg-[#F59E0B] text-[#17212B]',
+              start: 'bg-[#F59E0B] text-[#17212B] rounded-r-none',
+              end: 'bg-[#F59E0B] text-[#17212B] rounded-l-none',
             }[st];
             return (
               <button
@@ -277,14 +277,14 @@ export default function EthiopianDateRangePicker({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={buttonLabel}
-        className={`flex ${compact ? "h-9" : "h-10"} items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:bg-[#F8FAFC] dark:hover:bg-[#252631] ${buttonClassName}`}
+        className={`flex ${compact ? "h-9" : "h-10"} items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1D24] px-4 text-xs font-bold uppercase tracking-wide text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out hover:bg-[#F8FAFC] dark:hover:bg-[#252631] ${buttonClassName}`}
       >
         <CalendarIcon />
         <span className="min-w-0 truncate normal-case tracking-normal">{buttonLabel}</span>
       </button>
 
       {open && (
-        <div className="fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] w-auto overflow-y-auto rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:mt-2 md:max-h-none md:w-[min(92vw,_34rem)]">
+        <div className="fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] w-auto overflow-y-auto rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:mt-2 md:max-h-none md:w-[min(92vw,_34rem)]">
           {/* Presets */}
           {showPresets && (
           <div className="mb-3 flex flex-wrap gap-1.5">
@@ -293,7 +293,7 @@ export default function EthiopianDateRangePicker({
                 key={key}
                 type="button"
                 onClick={() => applyPreset(key)}
-                className="rounded-full bg-[#F4F5F9] dark:bg-[#252631] px-3 py-1.5 text-[11px] font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#FFD600] dark:hover:bg-[#FF5E00]"
+                className="rounded-full bg-[#F3F5F7] dark:bg-[#252631] px-3 py-1.5 text-[11px] font-bold text-[#17212B] dark:text-white transition-colors hover:bg-[#FF5E00] hover:text-white dark:hover:bg-[#FF5E00] dark:hover:text-white"
               >
                 {t(key)}
               </button>
@@ -309,8 +309,8 @@ export default function EthiopianDateRangePicker({
           </div>
 
           {/* Selected range + actions */}
-          <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] dark:border-[#2A2B36] pt-3">
-            <span className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+          <div className="mt-3 flex items-center justify-between border-t border-[#E5E9EF] dark:border-[#2A2B36] pt-3">
+            <span className="text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
                {hasSelection ? `${labelFrom} – ${labelTo}` : emptyLabel}{" "}
                {hasSelection ? <span className="opacity-60">({t('ecLabel')})</span> : null}
             </span>
@@ -318,7 +318,7 @@ export default function EthiopianDateRangePicker({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+                className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-1.5 text-xs font-bold text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
               >
                 {t('close')}
               </button>
@@ -326,7 +326,7 @@ export default function EthiopianDateRangePicker({
                 type="button"
                 onClick={apply}
                 disabled={!fromEC}
-                className="rounded-full bg-[#FFD600] dark:bg-[#FF5E00] px-4 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#FFD600] dark:hover:bg-[#FF5E00] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-[#FF5E00] dark:bg-[#FF5E00] px-4 py-1.5 text-xs font-bold text-white dark:text-white transition-colors hover:bg-[#FF5E00] dark:hover:bg-[#FF5E00] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t('apply')}
               </button>

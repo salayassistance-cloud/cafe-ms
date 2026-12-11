@@ -34,7 +34,7 @@ import { useLanguage } from '@/app/components/LanguageProvider';
 
 // Field-like trigger that matches the Hotel INPUT control (h-9 rounded-xl).
 const FIELD_STYLE =
-  'flex h-9 w-full items-center rounded-xl border border-[#E2E8F0] bg-white px-3 text-left text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:hover:bg-[#252631] dark:focus:ring-[#FF5E00]/60';
+  'flex h-9 w-full items-center rounded-xl border border-[#E5E9EF] bg-white px-3 text-left text-sm font-medium text-[#17212B] transition-colors hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:hover:bg-[#252631] dark:focus:ring-[#FF5E00]/60';
 
 // Canonical transport bridge: Gregorian YYYY-MM-DD (Addis wall, API contract)
 // → Addis civil-midnight UTC instant → Ethiopian business date.
@@ -126,18 +126,18 @@ export default function EthiopianDatePicker({
           <button
             type="button"
             onClick={() => shiftView(-1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
             aria-label={t('prevMonth')}
           >
             ‹
           </button>
-          <span className="text-xs font-extrabold text-[#1E293B] dark:text-white">
+          <span className="text-xs font-extrabold text-[#17212B] dark:text-white">
             {(lang === 'en' ? ET_MONTHS_EN : lang === 'om' ? ET_MONTHS_OM : ET_MONTHS_AM)[view.month - 1]} {view.year}
           </span>
           <button
             type="button"
             onClick={() => shiftView(1)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
             aria-label={t('nextMonth')}
           >
             ›
@@ -145,7 +145,7 @@ export default function EthiopianDatePicker({
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
           {(lang === 'en' ? ET_WEEKDAYS_EN : ET_WEEKDAYS_AM).map((w) => (
-            <span key={w} className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+            <span key={w} className="text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
               {w}
             </span>
           ))}
@@ -162,8 +162,8 @@ export default function EthiopianDatePicker({
             const styles = beforeMin
               ? 'cursor-not-allowed text-[#CBD5E1] dark:text-[#4B4D5C]'
               : isSelected
-                ? 'bg-[#F59E0B] text-[#1E293B]'
-                : 'text-[#1E293B] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-[#252631]';
+                ? 'bg-[#F59E0B] text-[#17212B]'
+                : 'text-[#17212B] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-[#252631]';
             return (
               <button
                 key={`${ec.year}-${ec.month}-${ec.day}`}
@@ -197,18 +197,18 @@ export default function EthiopianDatePicker({
       </button>
 
       {open && (
-        <div className="fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] w-auto overflow-y-auto rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:mt-2 md:max-h-none md:w-[min(92vw,_17rem)]">
+        <div className="fixed inset-x-2 bottom-2 z-50 max-h-[85dvh] w-auto overflow-y-auto rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] md:absolute md:inset-x-auto md:bottom-auto md:left-0 md:mt-2 md:max-h-none md:w-[min(92vw,_17rem)]">
           {renderGrid()}
 
           {/* Selected Ethiopian date + close for the mobile bottom sheet */}
-          <div className="mt-3 flex items-center justify-between border-t border-[#E2E8F0] dark:border-[#2A2B36] pt-3">
-            <span className="truncate text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+          <div className="mt-3 flex items-center justify-between border-t border-[#E5E9EF] dark:border-[#2A2B36] pt-3">
+            <span className="truncate text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
               {label || '—'} {label ? <span className="opacity-60">({t('ecLabel')})</span> : null}
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-1.5 text-xs font-bold text-[#1E293B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
+              className="rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-1.5 text-xs font-bold text-[#17212B] dark:text-white transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
             >
               {t('close')}
             </button>

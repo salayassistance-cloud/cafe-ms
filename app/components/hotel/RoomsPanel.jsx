@@ -156,8 +156,8 @@ function RoomsNavTabs({ tab, onTab }) {
             onClick={() => onTab(key)}
             className={`tactile inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-extrabold transition-colors ${
               active
-                ? "border-[#FFD600] bg-[#FFD600] text-[#1E293B] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.3)] dark:border-[#FF5E00] dark:bg-[#FF5E00] dark:text-white"
-                : "border-[#E2E8F0] bg-white text-[#1E293B] hover:bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]"
+                ? "border-[#FF5E00] bg-[#FF5E00] text-white shadow-[0_8px_18px_-8px_rgba(0,0,0,0.3)] dark:border-[#FF5E00] dark:bg-[#FF5E00] dark:text-white"
+                : "border-[#E5E9EF] bg-white text-[#17212B] hover:bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]"
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -176,12 +176,12 @@ function RoomsSummary({ activeTotal, statusTotals, busy }) {
       <div className="flex items-center justify-between gap-2">
         <h2
           id="rooms-summary-heading"
-          className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
+          className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]"
         >
           {t("rooms.summaryHeading")}
         </h2>
         {busy ? (
-          <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+          <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
             <Spinner className="h-3 w-3" />
             {t("rooms.counting")}
           </span>
@@ -211,13 +211,13 @@ function SummaryCard({ label, value, busy }) {
     <Card className="p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {label}
           </p>
           {busy ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+            <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
           ) : (
-            <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
+            <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">
               {value === null || value === undefined ? "—" : value}
             </p>
           )}
@@ -519,7 +519,7 @@ function RoomsListSection({ request, canManage, notify, onRefreshSummary }) {
       <Card className="p-4 sm:p-5">
         {loading && items.length === 0 ? (
           <div
-            className="flex items-center justify-center gap-2 py-10 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]"
+            className="flex items-center justify-center gap-2 py-10 text-xs font-bold text-[#667085] dark:text-[#94A3B8]"
             role="status"
             aria-live="polite"
           >
@@ -622,17 +622,17 @@ function RoomCard({ room, canManage, acting, onEdit, onStatus, onDeactivate, onR
     <div
       className={`flex h-full flex-col justify-between gap-3 rounded-2xl border p-4 ${
         room.isActive
-          ? "border-[#E2E8F0] bg-white dark:border-[#2A2B36] dark:bg-[#1C1D24]"
-          : "border-dashed border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#252631]/40"
+          ? "border-[#E5E9EF] bg-white dark:border-[#2A2B36] dark:bg-[#1C1D24]"
+          : "border-dashed border-[#E5E9EF] bg-[#F8FAFC] dark:border-[#2A2B36] dark:bg-[#252631]/40"
       }`}
     >
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-lg font-black tracking-tight text-[#1E293B] dark:text-white">
+            <p className="text-lg font-black tracking-tight text-[#17212B] dark:text-white">
               {t("rooms.roomNumber", { number: room.roomNumber })}
             </p>
-            <p className="truncate text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+            <p className="truncate text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
               {room.roomType?.name
                 ? `${room.roomType.name} (${room.roomType.code})`
                 : t("common.roomTypeUnavailable")}
@@ -640,7 +640,7 @@ function RoomCard({ room, canManage, acting, onEdit, onStatus, onDeactivate, onR
           </div>
           <StatusBadge status={room.isActive ? room.operationalStatus : "INACTIVE"} />
         </div>
-        <p className="mt-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+        <p className="mt-2 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
           {t("rooms.floorCapacity", {
             floor: room.floor ?? "—",
             capacity: room.capacity,
@@ -651,7 +651,7 @@ function RoomCard({ room, canManage, acting, onEdit, onStatus, onDeactivate, onR
             : ""}
         </p>
         {room.isActive === false ? (
-          <p className="mt-1 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-[11px] font-semibold text-[#667085] dark:text-[#94A3B8]">
             {t("rooms.inactiveNote")}
           </p>
         ) : null}
@@ -1179,20 +1179,20 @@ function RoomDetailsModal({ room, onClose }) {
         </button>
       }
     >
-      <dl className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+      <dl className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
         {rows.map(([labelKey, value]) => (
           <div key={labelKey} className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3 sm:gap-3">
-            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               {t(labelKey)}
             </dt>
-            <dd className="text-sm font-semibold text-[#1E293B] dark:text-white sm:col-span-2">
+            <dd className="text-sm font-semibold text-[#17212B] dark:text-white sm:col-span-2">
               {value === null || value === undefined || value === "" ? "—" : value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+      <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
         {t("roomDetail.history")}
       </h3>
       {Array.isArray(room.statusHistory) && room.statusHistory.length > 0 ? (
@@ -1200,9 +1200,9 @@ function RoomDetailsModal({ room, onClose }) {
           {[...room.statusHistory].reverse().map((entry, index) => (
             <li
               key={`${entry.changedAt ?? "entry"}-${entry.status}-${index}`}
-              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs dark:border-[#2A2B36] dark:bg-[#252631]/60"
+              className="rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] px-3 py-2 text-xs dark:border-[#2A2B36] dark:bg-[#252631]/60"
             >
-              <p className="font-bold text-[#1E293B] dark:text-white">
+              <p className="font-bold text-[#17212B] dark:text-white">
                 {roomStatusLabel(entry.status, t)}
                 {entry.previousStatus
                   ? ` ${t("common.fromStatus", {
@@ -1210,7 +1210,7 @@ function RoomDetailsModal({ room, onClose }) {
                     })}`
                   : ` (${t("common.initial")})`}
               </p>
-              <p className="mt-0.5 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-0.5 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                 {formatDateTime(entry.changedAt)}
                 {entry.note ? ` · ${entry.note}` : ""}
               </p>
@@ -1218,7 +1218,7 @@ function RoomDetailsModal({ room, onClose }) {
           ))}
         </ol>
       ) : (
-        <p className="mt-2 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+        <p className="mt-2 text-xs font-medium text-[#667085] dark:text-[#94A3B8]">
           {t("roomDetail.noHistory")}
         </p>
       )}

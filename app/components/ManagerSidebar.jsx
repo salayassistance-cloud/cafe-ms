@@ -169,18 +169,18 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
     const isActionDisabled = isExportAction && !hasCallback;
 
     // Full Accent Color Theme Contract with Glass-Effect Selected Item:
-    // Light: Yellow #FFD600 surface -> text-white
-    //   - Active: bg-white/40 dark:bg-black/25 text-white backdrop-blur-md border border-white/60 dark:border-white/30 border-l-4 border-l-white dark:border-l-white shadow-md
-    //   - Inactive: text-white hover:bg-[#FACC15]
+    // Light: Orange #FF5E00 surface -> text-white
+    //   - Active: bg-white/40 dark:bg-black/25 text-[#344054] backdrop-blur-md border border-white/60 dark:border-white/30 border-l-4 border-l-white dark:border-l-white shadow-md
+    //   - Inactive: text-white hover:bg-[#FF5E00]/90
     // Dark: Orange #FF5E00 surface -> text-white
     //   - Active: bg-white/20 dark:bg-black/25 text-white backdrop-blur-md border border-white/30 border-l-4 border-l-white shadow-md
-    //   - Inactive: text-white hover:bg-[#F97316]
+    //   - Inactive: text-white hover:bg-[#FF5E00]/90
     const baseCls = `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all tactile flex-1 min-w-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-current ${
       isActionDisabled
-        ? 'cursor-not-allowed opacity-50 text-white'
+        ? 'cursor-not-allowed opacity-50 text-white dark:text-white'
         : active
-        ? 'bg-white/40 text-white border border-white/60 border-l-4 border-l-white shadow-md backdrop-blur-md dark:bg-black/25 dark:text-white dark:border-white/30 dark:border-l-4 dark:border-l-white'
-        : 'text-white hover:bg-[#FACC15] border border-transparent dark:text-white dark:hover:bg-[#F97316]'
+        ? 'bg-white/40 text-[#344054] border border-white/60 border-l-4 border-l-white shadow-md backdrop-blur-md dark:bg-black/25 dark:text-white dark:border-white/30 dark:border-l-4 dark:border-l-white'
+        : 'text-white hover:bg-white/15 border border-transparent dark:text-white dark:hover:bg-[#F97316]'
     }`;
 
     const iconEl = (
@@ -189,7 +189,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
           isActionDisabled
             ? 'text-white'
             : active
-            ? 'text-white'
+            ? 'text-[#344054] dark:text-white'
             : 'text-white'
         }`}
       >
@@ -209,7 +209,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
 
     const reorderControls = !collapsed ? (
       <span className="hidden group-hover:flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-        <IconGripVertical size={14} className="h-3.5 w-3.5 text-white/70" aria-hidden="true" />
+        <IconGripVertical size={14} className="h-3.5 w-3.5 text-white/75 dark:text-white/70" aria-hidden="true" />
         <span className="hidden lg:flex flex-col -space-y-1">
           <button
             type="button"
@@ -219,7 +219,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
               e.stopPropagation();
               handleKeyReorder(entry.id, 'up');
             }}
-            className="h-3 w-3 flex items-center justify-center text-white/80 hover:text-white"
+            className="h-3 w-3 flex items-center justify-center text-white/80 hover:text-white dark:text-white/80 dark:hover:text-white"
             tabIndex={0}
           >
             ▲
@@ -232,7 +232,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
               e.stopPropagation();
               handleKeyReorder(entry.id, 'down');
             }}
-            className="h-3 w-3 flex items-center justify-center text-white/80 hover:text-white"
+            className="h-3 w-3 flex items-center justify-center text-white/80 hover:text-white dark:text-white/80 dark:hover:text-white"
             tabIndex={0}
           >
             ▼
@@ -307,19 +307,19 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
 
   const sidebarInner = (
     <div
-      className={`flex h-full flex-col bg-[#FFD600] dark:bg-[#FF5E00] border-r border-[#FACC15] dark:border-[#EA580C] shadow-sm ${
+      className={`flex h-full flex-col bg-[#FF5E00] dark:bg-[#FF5E00] border-r border-[#FF5E00] dark:border-[#EA580C] shadow-sm ${
         collapsed ? 'w-[72px] p-2' : 'w-[260px] p-3'
       }`}
     >
       {/* Brand — single line BONO MANAGER with collapse icon on right */}
       <div className={`flex items-center gap-2 px-2 py-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
-        {!collapsed && <p className="text-sm font-black tracking-widest text-white truncate">BONO MANAGER</p>}
+        {!collapsed && <p className="text-sm font-black tracking-widest text-white dark:text-white truncate">BONO MANAGER</p>}
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand' : 'Collapse'}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white hover:bg-[#FACC15] dark:text-white dark:hover:bg-[#F97316] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/15 dark:text-white dark:hover:bg-[#F97316] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
         >
           {collapsed ? <IconChevronRight size={16} className="h-4 w-4" /> : <IconChevronLeft size={16} className="h-4 w-4" />}
         </button>
@@ -332,7 +332,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
 
       {/* Footer hint */}
       {!collapsed && (
-        <p className="mt-3 px-2 text-[10px] font-bold uppercase tracking-widest text-white/80">
+        <p className="mt-3 px-2 text-[10px] font-bold uppercase tracking-widest text-white/80 dark:text-white/80">
           Drag to reorder · Click to open
         </p>
       )}
@@ -346,13 +346,13 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
         {sidebarInner}
       </aside>
       {/* Mobile top bar + drawer */}
-      <div className="flex lg:hidden w-full items-center justify-between gap-2 bg-[#FFD600] dark:bg-[#FF5E00] border-b border-[#FACC15] dark:border-[#EA580C] px-3 py-2">
+      <div className="flex lg:hidden w-full items-center justify-between gap-2 bg-[#FF5E00] dark:bg-[#FF5E00] border-b border-[#FF5E00] dark:border-[#EA580C] px-3 py-2">
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? 'Close manager menu' : 'Open manager menu'}
           aria-expanded={mobileOpen}
-          className="flex h-9 items-center gap-2 rounded-xl bg-[#FACC15] dark:bg-[#F97316] px-3 text-xs font-black uppercase tracking-wide text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="flex h-9 items-center gap-2 rounded-xl bg-white/20 dark:bg-[#F97316] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
         >
           <IconGripVertical size={16} className="h-4 w-4" />
           Menu
@@ -361,16 +361,16 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? 'Expand' : 'Collapse'}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FACC15] dark:bg-[#F97316] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 dark:bg-[#F97316] text-white dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
         >
           {collapsed ? <IconChevronRight size={16} /> : <IconChevronLeft size={16} />}
         </button>
       </div>
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden" onClick={() => setMobileOpen(false)}>
-          <div className="flex-1 bg-[#1E293B]/30 dark:bg-[#12131A]/60 backdrop-blur-sm" />
+          <div className="flex-1 bg-[#17212B]/30 dark:bg-[#12131A]/60 backdrop-blur-sm" />
           <div
-            className="h-full w-[280px] max-w-[85vw] shrink-0 overflow-hidden bg-[#FFD600] dark:bg-[#FF5E00] border-l border-[#FACC15] dark:border-[#EA580C]"
+            className="h-full w-[280px] max-w-[85vw] shrink-0 overflow-hidden bg-[#FF5E00] dark:bg-[#FF5E00] border-l border-[#FF5E00] dark:border-[#EA580C]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-full overflow-y-auto p-3">
@@ -378,7 +378,7 @@ export default function ManagerSidebar({ onExportCsv, onExportPdf, hideCashier =
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-full bg-[#1E293B] text-white dark:bg-[#1C1D24] dark:text-white px-3 py-1 text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+                  className="rounded-full bg-[#17212B] text-white dark:bg-[#1C1D24] dark:text-white px-3 py-1 text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
                 >
                   Close
                 </button>

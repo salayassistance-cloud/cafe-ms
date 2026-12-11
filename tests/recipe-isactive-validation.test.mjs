@@ -24,14 +24,17 @@ const ITEM_ID = "507f1f77bcf86cd799439013";
 const ingredients = () => [{ inventoryItemId: ITEM_ID, quantity: 1, unit: "g" }];
 
 describe("Recipe isActive — accepted values", () => {
+  // `version` is the required CAS input for any Recipe update (WP-2G /
+  // BONO-AUD-06), so accepted-value cases must supply it. These tests focus on
+  // isActive; version handling has its own coverage elsewhere.
   test("boolean true is accepted unchanged", () => {
-    const res = validateRecipeUpdate({ isActive: true });
+    const res = validateRecipeUpdate({ isActive: true, version: 1 });
     assert.equal(res.ok, true);
     assert.equal(res.data.isActive, true);
   });
 
   test("boolean false is accepted unchanged", () => {
-    const res = validateRecipeUpdate({ isActive: false });
+    const res = validateRecipeUpdate({ isActive: false, version: 1 });
     assert.equal(res.ok, true);
     assert.equal(res.data.isActive, false);
   });
@@ -40,6 +43,7 @@ describe("Recipe isActive — accepted values", () => {
     const res = validateRecipeUpdate({
       ingredients: ingredients(),
       isActive: false,
+      version: 1,
     });
     assert.equal(res.ok, true);
     assert.equal(res.data.isActive, false);
@@ -47,25 +51,25 @@ describe("Recipe isActive — accepted values", () => {
   });
 
   test("omitted isActive keeps the omission behavior", () => {
-    const res = validateRecipeUpdate({ menuItemId: MENU_ID });
+    const res = validateRecipeUpdate({ menuItemId: MENU_ID, version: 1 });
     assert.equal(res.ok, true);
     assert.equal(Object.prototype.hasOwnProperty.call(res.data, "isActive"), false);
   });
 
   test("omitted isActive alone still reports no update fields", () => {
-    const res = validateRecipeUpdate({});
+    const res = validateRecipeUpdate({ version: 1 });
     assert.equal(res.ok, undefined);
     assert.ok(res.error.includes("No update fields provided"));
   });
 
   test("null isActive keeps the omission behavior", () => {
-    const res = validateRecipeUpdate({ menuItemId: MENU_ID, isActive: null });
+    const res = validateRecipeUpdate({ menuItemId: MENU_ID, isActive: null, version: 1 });
     assert.equal(res.ok, true);
     assert.equal(Object.prototype.hasOwnProperty.call(res.data, "isActive"), false);
   });
 
   test("null isActive alone still reports no update fields", () => {
-    const res = validateRecipeUpdate({ isActive: null });
+    const res = validateRecipeUpdate({ isActive: null, version: 1 });
     assert.equal(res.ok, undefined);
     assert.ok(res.error.includes("No update fields provided"));
   });

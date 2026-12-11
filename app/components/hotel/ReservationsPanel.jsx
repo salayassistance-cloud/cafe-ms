@@ -193,11 +193,16 @@ export default function ReservationsPanel({
   }, [request, query, requestSignature, arrivalFrom, arrivalTo, t]);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      load();
-    }, 0);
+    // Kick the request off in a microtask: this runs before the browser paints
+    // (no 0 ms macrotask delay) and keeps setState out of the effect body. The
+    // cleanup aborts the previous controller, so rapid preset clicks never
+    // leave two requests racing.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) load();
+    });
     return () => {
-      clearTimeout(timeoutId);
+      cancelled = true;
       abortRef.current?.abort();
     };
   }, [load, refreshToken]);
@@ -223,9 +228,15 @@ export default function ReservationsPanel({
           title={t("res.title")}
           action={
             <>
-              <button type="button" className={BTN_SECONDARY} onClick={load} disabled={pending}>
-                <IconRefresh className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
-                {t("common.refresh")}
+              <button
+                type="button"
+                className={`${BTN_SECONDARY} !px-2.5`}
+                onClick={load}
+                disabled={pending}
+                aria-label={t("common.refresh")}
+                title={t("common.refresh")}
+              >
+                <IconRefresh className={`h-4 w-4 ${pending ? "animate-spin" : ""}`} aria-hidden="true" />
               </button>
               <button type="button" className={BTN_PRIMARY} onClick={() => setCreateOpen(true)}>
                 <IconPlus className="h-4 w-4" aria-hidden="true" />
@@ -237,7 +248,7 @@ export default function ReservationsPanel({
 
         <div className="mt-4 flex flex-wrap items-end gap-3 xl:flex-nowrap">
           <div className="w-full shrink-0 sm:w-52">
-            <label htmlFor="reservation-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <label htmlFor="reservation-view" className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               {t("common.status")}
             </label>
             <select
@@ -270,7 +281,7 @@ export default function ReservationsPanel({
           />
 
           {guestFilter ? (
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[11px] font-bold text-[#1E293B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white">
+            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E5E9EF] bg-[#F8FAFC] px-3 text-[11px] font-bold text-[#17212B] dark:border-[#2A2B36] dark:bg-[#252631] dark:text-white">
               {t("res.guestFilter", { name: guestFilter.fullName })}
               <button
                 type="button"
@@ -292,7 +303,7 @@ export default function ReservationsPanel({
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+        <div className="overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
           <table
             className="w-full min-w-[980px] text-left text-sm"
             aria-busy={pending}
@@ -300,7 +311,7 @@ export default function ReservationsPanel({
             <caption className="sr-only">
               {t("res.caption")}
             </caption>
-            <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+            <thead className="bg-[#F3F5F7] text-[11px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.guest")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.room")}</th>
@@ -309,8 +320,12 @@ export default function ReservationsPanel({
                 <th scope="col" className="px-4 py-2.5 text-right font-extrabold">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
-              {pending ? (
+            <tbody
+              className={`divide-y divide-[#E5E9EF] transition-opacity dark:divide-[#2A2B36] ${
+                pending && items.length > 0 ? "opacity-60" : ""
+              }`}
+            >
+              {pending && items.length === 0 ? (
                 <LoadingRow label={t("common.loadingReservations")} colSpan={5} />
               ) : items.length === 0 ? (
                 <EmptyState
@@ -341,27 +356,27 @@ export default function ReservationsPanel({
                       className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60"
                     >
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#1E293B] dark:text-white">
+                        <p className="font-semibold text-[#17212B] dark:text-white">
                           {guestNameOf(reservation, t)}
                         </p>
-                        <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                           {reservation.guest?.phone || reservation.guestSnapshot?.phone || t("common.noPhone")}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#1E293B] dark:text-white">
+                        <p className="font-semibold text-[#17212B] dark:text-white">
                           {roomNumber ? t("res.roomNumber", { number: roomNumber }) : t("common.unassigned")}
                         </p>
-                        <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                           {roomType}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#1E293B] dark:text-white">
+                        <p className="font-semibold text-[#17212B] dark:text-white">
                           {formatEthiopianLocalDate(reservation.arrivalLocalDate, lang)} →{" "}
                           {formatEthiopianLocalDate(reservation.departureLocalDate, lang)}
                         </p>
-                        <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                           {t("res.nightsAdults", {
                             nights: reservation.nights,
                             nightLabel:
@@ -438,7 +453,7 @@ export default function ReservationsPanel({
             </tbody>
           </table>
         </div>
-        {!pending && resultsCurrent && items.length > 0 ? (
+        {!error && items.length > 0 ? (
           <Pagination
             total={total}
             limit={PAGE_SIZE}
@@ -663,7 +678,7 @@ function AssignRoomModal({ request, reservation, onClose, onAssigned }) {
         {roomId ? (
           <div className="mt-3 flex items-center gap-2">
             <StatusBadge status={rooms.find((room) => room.id === roomId)?.operationalStatus || "RESERVED"} />
-            <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
               {t("assign.info")}
             </span>
           </div>
@@ -739,7 +754,7 @@ function CheckInModal({ request, reservation, onClose, onCheckedIn }) {
           <textarea
             id="check-in-note"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={note}
             onChange={(event) => setNote(event.target.value)}
             disabled={busy}
@@ -804,7 +819,7 @@ function CancelReservationModal({ request, reservation, onClose, onCancelled }) 
           <textarea
             id="cancel-reason"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             disabled={busy}
@@ -852,23 +867,23 @@ function ReservationDetailsModal({ reservation, onClose }) {
         </button>
       }
     >
-      <dl className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+      <dl className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
         {rows.map(([labelKey, value]) => (
           <div key={labelKey} className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3 sm:gap-3">
-            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               {t(labelKey)}
             </dt>
-            <dd className="text-sm font-semibold text-[#1E293B] dark:text-white sm:col-span-2">
+            <dd className="text-sm font-semibold text-[#17212B] dark:text-white sm:col-span-2">
               {value || "—"}
             </dd>
           </div>
         ))}
         {reservation.cancellation ? (
           <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-3 sm:gap-3">
-            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
               {t("common.cancellation")}
             </dt>
-            <dd className="text-sm font-semibold text-[#1E293B] dark:text-white sm:col-span-2">
+            <dd className="text-sm font-semibold text-[#17212B] dark:text-white sm:col-span-2">
               {formatDateTime(reservation.cancellation.cancelledAt)}
               {reservation.cancellation.reason ? ` · ${reservation.cancellation.reason}` : ""}
             </dd>

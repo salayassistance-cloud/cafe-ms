@@ -663,6 +663,16 @@ describe("H1.4: a changed requirement still invalidates a legacy approval", () =
                 cost: 1,
               },
             ]),
+          findById: (id) => ({
+            session: async () => ({
+              _id: id,
+              stores: null,
+              unit: "g",
+              currentStock: 1000,
+              reservedStock: 0,
+              cost: 1,
+            }),
+          }),
           updateOne: async () => ({ modifiedCount: 1 }),
         },
       },

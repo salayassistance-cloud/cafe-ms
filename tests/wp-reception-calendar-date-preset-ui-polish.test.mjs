@@ -46,14 +46,13 @@ function geometryTokens(className) {
 }
 
 describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
-  test("renders exactly six presets, Ordered Last Week → Next Week, with EN and AM labels", () => {
+  test("renders exactly five presets, Ordered Last Week → This Week, with EN and AM labels", () => {
     assert.deepEqual([...RECEPTION_DATE_PRESETS], [
       "lastWeek",
       "yesterday",
       "today",
       "tomorrow",
       "thisWeek",
-      "nextWeek",
     ]);
 
     const expectedEn = [
@@ -62,7 +61,6 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
       "Today",
       "Tomorrow",
       "This Week",
-      "Next Week",
     ];
     const expectedAm = [
       "ያለፈው ሳምንት",
@@ -70,7 +68,6 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
       "ዛሬ",
       "ነገ",
       "ይህ ሳምንት",
-      "የሚቀጥለው ሳምንት",
     ];
 
     assert.deepEqual(
@@ -158,13 +155,16 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
     const rowIndex = render.indexOf("RECEPTION_FILTER_ROW_CLASS");
     const pickerIndex = render.indexOf("RECEPTION_PICKER_WRAPPER_CLASS");
     const stripIndex = render.indexOf("RECEPTION_PRESET_STRIP_CLASS");
-    const statusIndex = render.indexOf("RECEPTION_STATUS_SLOT_CLASS");
 
     assert.ok(rowIndex >= 0, "missing filter row");
     assert.ok(rowIndex < pickerIndex, "calendar must be inside the filter row");
     assert.ok(pickerIndex < stripIndex, "presets follow the calendar in the row");
-    assert.ok(stripIndex < statusIndex, "reserved busy slot follows presets");
     assert.match(render, /<EthiopianDateRangePicker/);
+
+    // The old reserved "Refreshing" busy slot is gone; no extra status block
+    // renders after the presets/Clear.
+    assert.doesNotMatch(FILTER_SOURCE, /RECEPTION_STATUS_SLOT_CLASS/);
+    assert.doesNotMatch(FILTER_SOURCE, /common\.refreshing/);
   });
 
   test("calendar width is reserved and narrow widths wrap deliberately", () => {
@@ -188,7 +188,7 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
       "lastWeek",
       "tomorrow",
       "today",
-      "nextWeek",
+      "thisWeek",
       "yesterday",
       "today",
     ];
@@ -209,7 +209,6 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
       "today",
       "tomorrow",
       "thisWeek",
-      "nextWeek",
     ]);
 
     const once = mergeReceptionFilter(
@@ -223,13 +222,22 @@ describe("WP-RECEPTION-CALENDAR-DATE-PRESET-UI-POLISH-1", () => {
     assert.equal(twice, once);
   });
 
-  test("the busy slot reserves space and the All dates state is gone", () => {
-    assert.match(FILTER_SOURCE, /role="status"/);
-    assert.match(FILTER_SOURCE, /aria-live="polite"/);
-    assert.match(FILTER_SOURCE, /busy \? "" : "invisible"/);
+  test("the Refreshing indicator is gone, Next Week is gone, and Clear is preset-scoped", () => {
+    // No visible loading label or spinner in the preset/Clear area.
+    assert.doesNotMatch(FILTER_SOURCE, /role="status"/);
+    assert.doesNotMatch(FILTER_SOURCE, /aria-live="polite"/);
+    assert.doesNotMatch(FILTER_SOURCE, /common\.refreshing/);
+    assert.doesNotMatch(FILTER_SOURCE, /busy \? "" : "invisible"/);
+    // Loading state is still exposed non-visually through aria-busy.
+    assert.match(FILTER_SOURCE, /aria-busy=\{busy \|\| undefined\}/);
 
-    // No "All dates" empty label, no clear-to-unrestricted control, and no
-    // allowEmpty calendar mode in this workflow.
+    // Next Week no longer exists as a preset or label.
+    assert.doesNotMatch(FILTER_SOURCE, /nextWeek|presetNextWeek/);
+
+    // Clear is rendered only alongside a committed preset and resets to the
+    // original default state rather than an unrestricted query.
+    assert.match(FILTER_SOURCE, /activePreset \? \(/);
+    assert.match(FILTER_SOURCE, /getReceptionDefaultFilter/);
     assert.doesNotMatch(FILTER_SOURCE, /reception\.allDates/);
     assert.doesNotMatch(FILTER_SOURCE, /res\.clearDates/);
     assert.doesNotMatch(FILTER_SOURCE, /allowEmpty/);

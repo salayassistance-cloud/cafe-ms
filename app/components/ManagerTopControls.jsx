@@ -15,7 +15,7 @@ export default function ManagerTopControls({ homeHref = "/", className = "" }) {
         href={homeHref}
         title={t("home")}
         aria-label={t("home")}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#1C1D24] text-[#1E293B] dark:text-white border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-sm hover:bg-[#F8FAFC] dark:hover:bg-[#252631] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-accent)]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#1C1D24] text-[#17212B] dark:text-white border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-sm hover:bg-[#F8FAFC] dark:hover:bg-[#252631] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-accent)]"
       >
         <svg
           className="h-4 w-4"

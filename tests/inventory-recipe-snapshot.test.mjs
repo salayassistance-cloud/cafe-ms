@@ -386,7 +386,7 @@ describe("H1.3: deduction uses the captured snapshot, not the live Recipe", () =
     });
     const raw = await calculateRawRequirements(conn, snapshotOrder());
     assert.deepEqual(raw.requirements, [
-      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6 },
+      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6, station: "KITCHEN" },
     ]);
     assert.deepEqual(raw.unresolved, []);
   });
@@ -472,7 +472,7 @@ describe("H1.3 (D11): explicit TRACKED Recipes fail closed", () => {
     });
     const raw = await calculateRawRequirements(conn, legacyOrder(UNKNOWN_ID));
     assert.deepEqual(raw.requirements, [
-      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6 },
+      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6, station: "KITCHEN" },
     ]);
     assert.deepEqual(raw.unresolved, []);
   });
@@ -546,7 +546,7 @@ describe("H1.3: editOrderItems captures added TRACKED lines", () => {
     });
     const raw = await calculateRawRequirements(freeze, capturedOnly);
     assert.deepEqual(raw.requirements, [
-      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6 },
+      { inventoryItemId: INV_A, unit: "g", requiredQuantity: 6, station: "KITCHEN" },
     ]);
   });
 

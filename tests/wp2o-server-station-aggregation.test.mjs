@@ -62,17 +62,21 @@ test('WP-2O: formatOverviewByScope handles empty, all 6 scopes, malformed keys, 
   assert.equal(out.KITCHEN.inventoryValue, 12345.68);
   assert.equal(out.BARISTA.totalItems, 120);
   assert.equal(out.JEBENA.totalItems, 30);
-  assert.equal(out.EXTRA.totalItems, 45);
-  assert.equal(out.UNASSIGNED.totalItems, 10);
-  assert.equal(out.UNASSIGNED.outOfStockCount, 2);
-  assert.equal(out.UNASSIGNED.inventoryValue, 125);
+  // Legacy EXTRA and malformed scopes collapse into UNASSIGNED; they are never
+  // a supported dashboard scope and are never counted twice.
+  assert.equal(out.EXTRA, undefined);
+  assert.equal(out.UNASSIGNED.totalItems, 55);
+  assert.equal(out.UNASSIGNED.lowStockCount, 5);
+  assert.equal(out.UNASSIGNED.outOfStockCount, 3);
+  assert.equal(out.UNASSIGNED.inStockCount, 47);
+  assert.equal(out.UNASSIGNED.inventoryValue, 575);
 
-  // ALL equals exact disjoint sum across >200 items
-  assert.equal(out.ALL.totalItems, 455);
-  assert.equal(out.ALL.lowStockCount, 20);
-  assert.equal(out.ALL.outOfStockCount, 10);
-  assert.equal(out.ALL.inStockCount, 425);
-  assert.equal(out.ALL.inventoryValue, 18820.99);
+  // ALL equals the exact disjoint sum of supported stock areas only.
+  assert.equal(out.ALL.totalItems, 400);
+  assert.equal(out.ALL.lowStockCount, 15);
+  assert.equal(out.ALL.outOfStockCount, 7);
+  assert.equal(out.ALL.inStockCount, 378);
+  assert.equal(out.ALL.inventoryValue, 18245.99);
 });
 
 test('WP-2O: getInventoryOverviewByScope runs single-pass MongoDB aggregation with canonical rules', async () => {
@@ -98,7 +102,8 @@ test('WP-2O: getInventoryOverviewByScope runs single-pass MongoDB aggregation wi
   assert.ok(capturedPipeline[0].$addFields.resolvedScope);
   assert.ok(capturedPipeline[1].$group);
   assert.equal(byScope.KITCHEN.totalItems, 210);
-  assert.equal(byScope.ALL.totalItems, 213);
+  // ALL counts supported stock areas only; UNASSIGNED stays outside ALL.
+  assert.equal(byScope.ALL.totalItems, 210);
 
   const kitchenOnly = await getInventoryOverview(conn, { stockGroup: 'KITCHEN' });
   assert.equal(kitchenOnly.totalItems, 210);

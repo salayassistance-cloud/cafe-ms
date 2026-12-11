@@ -208,8 +208,8 @@ describe('WP-2K UI Integration & Filtering Contract', () => {
   test('StationWorkspaceClient integrates /api/station/dashboard with freshness, stale, and metric navigation', () => {
     const uiSrc = read('app/components/StationWorkspaceClient.jsx');
     assert.match(uiSrc, /\/api\/station\/dashboard/);
-    assert.match(uiSrc, /dashSnapshotNote/);
-    assert.match(uiSrc, /dashNotRealtime/);
+    assert.match(uiSrc, /dashboardRes\.stale/);
+    assert.match(uiSrc, /dashboardRes\.refresh/);
     assert.match(uiSrc, /dashStaleWarning/);
     assert.match(uiSrc, /dashPartialWarning/);
     assert.match(uiSrc, /openInventoryFiltered/);

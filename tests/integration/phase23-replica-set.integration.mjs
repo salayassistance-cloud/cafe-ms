@@ -1,4 +1,4 @@
-// BONO POS Phase 2.3 — real MongoDB replica-set transaction / concurrency tests.
+// BONO POS Phase 2.3 â€” real MongoDB replica-set transaction / concurrency tests.
 //
 // EXPLICIT OPT-IN ONLY. No connection is opened unless every test-only flag is
 // present. The target must be a loopback single-node replica set on the private
@@ -31,6 +31,7 @@ import { getInventoryReservationModel } from "../../lib/models/InventoryReservat
 import { getMenuItemModel } from "../../lib/models/MenuItem.js";
 import { getRecipeModel } from "../../lib/models/Recipe.js";
 import { getStockMovementModel } from "../../lib/models/StockMovement.js";
+import { getInventoryAuditModel } from "../../lib/models/InventoryAudit.js";
 import {
   archiveOrder,
   cancelOrder,
@@ -275,6 +276,7 @@ async function makeItem({
   return InventoryItem.create({
     name: `${name} ${runId}-${++sequence}`,
     category: "Test",
+    stockGroup: "KITCHEN",
     unit,
     currentStock,
     reservedStock,
@@ -340,13 +342,25 @@ async function refreshItem(item) {
 }
 
 // A recipe-backed SERVED/PAID order whose validated requirement is exactly
-// `quantity` units of `item` — the reachable production shape for a payment-path
+// `quantity` units of `item` â€” the reachable production shape for a payment-path
 // test. Empty-item synthetic orders are reconciled by the preparation/payment
 // gate's self-heal (requirements recomputed from order lines), which releases
 // every hold before consumption and would silently skip the scenario under
 // test. The recipe is the minimal catalog link prepareInventoryDeduction needs.
 async function makeRecipeBackedOrder({ status = "SERVED", item, quantity }) {
   const menuItemId = new mongoose.Types.ObjectId();
+  const MenuItem = getMenuItemModel(connection);
+  await MenuItem.create({
+    _id: menuItemId,
+    name: { am: "", en: `Synthetic recipe line ${runId}-${++sequence}`, om: "" },
+    price: 0,
+    categoryType: "FOOD",
+    station: "KITCHEN",
+    targetStation: "KITCHEN",
+    inventoryPolicy: "TRACKED",
+    policyVersion: 1,
+    isAvailable: true,
+  });
   const Recipe = getRecipeModel(connection);
   await Recipe.create({
     menuItemId,
@@ -362,6 +376,8 @@ async function makeRecipeBackedOrder({ status = "SERVED", item, quantity }) {
         price: 0,
         quantity: 1,
         type: "FOOD",
+        station: "KITCHEN",
+        targetStation: "KITCHEN",
       },
     ],
   });
@@ -444,13 +460,28 @@ function makeGate() {
 
 // Patch one model write method so the first call waits on `gate`. Subsequent
 // calls (including runner retries) pass through. `restore()` is idempotent.
-function pauseOnce(model, method, gate) {
+function pauseOnce(model, method, gate, { eager = false } = {}) {
   const original = model[method];
   let calls = 0;
   model[method] = function pausedWrite(...args) {
     calls += 1;
-    if (calls === 1) return gate.wait().then(() => original.apply(this, args));
-    return original.apply(this, args);
+    if (calls > 1) return original.apply(this, args);
+
+    // Eager operations (e.g. bulkWrite) execute as soon as they are called, so
+    // the call itself must wait for the gate.
+    if (eager) return gate.wait().then(() => original.apply(this, args));
+
+    // Lazy Mongoose queries are only sent when they are awaited. Build the
+    // query now (which preserves chaining such as `.lean()`), then defer its
+    // execution until the gate opens.
+    const query = original.apply(this, args);
+    if (query && typeof query.exec === "function" && typeof query.then === "function") {
+      const originalThen = query.then.bind(query);
+      query.then = (onFulfilled, onRejected) =>
+        gate.wait().then(() => originalThen(onFulfilled, onRejected));
+      return query;
+    }
+    return gate.wait().then(() => query);
   };
   return () => {
     model[method] = original;
@@ -485,7 +516,7 @@ async function assertNoActiveUnitMismatch(itemIds) {
 }
 
 describe(
-  "Phase 2.3 — real replica-set transaction and concurrency integrity",
+  "Phase 2.3 â€” real replica-set transaction and concurrency integrity",
   { skip: optIn.requested ? false : optIn.reason },
   () => {
     before(async () => {
@@ -504,6 +535,21 @@ describe(
       const hello = await connection.db.admin().command({ hello: 1 });
       assert.equal(hello.setName, REPLICA_SET_NAME);
       assert.equal(hello.isWritablePrimary, true);
+
+      // Build every collection/index before the transactional tests run.
+      // Otherwise the first implicit collection creation (e.g. inventoryaudits)
+      // can race an index build inside a transaction and fail with transient
+      // "catalog changes" / write-conflict errors that are unrelated to the
+      // behaviour under test.
+      await Promise.all([
+        getOrderModel(connection).createIndexes(),
+        getInventoryItemModel(connection).createIndexes(),
+        getInventoryReservationModel(connection).createIndexes(),
+        getMenuItemModel(connection).createIndexes(),
+        getRecipeModel(connection).createIndexes(),
+        getStockMovementModel(connection).createIndexes(),
+        getInventoryAuditModel(connection).createIndexes(),
+      ]);
 
       await connection.db.collection(OWNERSHIP_COLLECTION).insertOne({
         _id: OWNERSHIP_ID,
@@ -582,7 +628,7 @@ describe(
 
     test("concurrent reservation creation holds stock exactly once", async () => {
       const item = await makeItem({ currentStock: 10 });
-      const order = await makeOrder({ items: [linkedMenuLine(item._id)] });
+      const order = await makeRecipeBackedOrder({ status: "PENDING", item, quantity: 2 });
 
       const [first, second] = await Promise.all([
         ensureOrderInventoryReservation(connection, order),
@@ -599,7 +645,7 @@ describe(
 
     test("transient commit failure is retried with bounded sessions and one hold", async () => {
       const item = await makeItem({ currentStock: 10 });
-      const order = await makeOrder({ items: [linkedMenuLine(item._id)] });
+      const order = await makeRecipeBackedOrder({ status: "PENDING", item, quantity: 2 });
 
       const instrumentation = instrumentSessions(connection, {
         commitTransaction: (stats) =>
@@ -623,7 +669,7 @@ describe(
 
     test("unknown commit result is not retried and is resolved from the authoritative reservation", async () => {
       const item = await makeItem({ currentStock: 10 });
-      const order = await makeOrder({ items: [linkedMenuLine(item._id)] });
+      const order = await makeRecipeBackedOrder({ status: "PENDING", item, quantity: 2 });
 
       const instrumentation = instrumentSessions(connection, {
         commitTransaction: (stats) =>
@@ -737,16 +783,16 @@ describe(
     });
 
     test("payment commits even when inventory fails; the stale hold is released and no deduction is recorded", async () => {
-      const item = await makeItem({ currentStock: 5, reservedStock: 5 });
+      const item = await makeItem({ currentStock: 10 });
       const order = await makeRecipeBackedOrder({ status: "SERVED", item, quantity: 5 });
-      await makeReservation(order, item, { quantity: 5 });
+      await ensureOrderInventoryReservation(connection, order);
       const StockMovement = getStockMovementModel(connection);
       await StockMovement.create({
         item: item._id,
         type: "IN",
         quantity: 1,
         reason: "Purchase",
-        idempotencyKey: `sale:${order._id}:${item._id}`,
+        idempotencyKey: `sale:${order._id}:${item._id}:KITCHEN`,
       });
 
       const paid = await payOrder(connection, order._id.toString(), {
@@ -756,7 +802,7 @@ describe(
       assert.equal(paid.status, "PAID");
       assert.ok(paid.paidAt);
       const fresh = await refreshItem(item);
-      assert.equal(fresh.currentStock, 5);
+      assert.equal(fresh.currentStock, 10);
       assert.equal(fresh.reservedStock, 0);
       const reservation = await refreshReservation(order);
       assert.equal(reservation.status, "RELEASED");
@@ -803,9 +849,9 @@ describe(
     });
 
     test("concurrent duplicate payment leaves one payment and one deduction", async () => {
-      const item = await makeItem({ currentStock: 5, reservedStock: 5 });
+      const item = await makeItem({ currentStock: 10 });
       const order = await makeRecipeBackedOrder({ status: "SERVED", item, quantity: 5 });
-      await makeReservation(order, item, { quantity: 5 });
+      await ensureOrderInventoryReservation(connection, order);
 
       const [first, second] = await Promise.all([
         payOrder(connection, order._id.toString(), { paymentMethod: "CASH" }),
@@ -820,7 +866,7 @@ describe(
       assert.ok(freshOrder.paidAt);
       assert.equal(freshOrder.paymentMethod, "CASH");
       const freshItem = await refreshItem(item);
-      assert.equal(freshItem.currentStock, 0);
+      assert.equal(freshItem.currentStock, 5);
       assert.equal(freshItem.reservedStock, 0);
       assert.equal((await saleMovements(order)).length, 1);
       assert.equal((await refreshReservation(order)).status, "CONSUMED");
@@ -910,7 +956,7 @@ describe(
         unit: "kg",
         reason: "SaleDeduction",
         refOrderId: order._id,
-        idempotencyKey: `sale:${order._id}:${item._id}`,
+        idempotencyKey: `sale:${order._id}:${item._id}:KITCHEN`,
       });
 
       await releaseOrderInventory(connection, order, {
@@ -933,14 +979,14 @@ describe(
       assert.equal(movements[0].reason, "Waste");
     });
 
-    describe("OBS-3 — coordinated Recipe / InventoryItem unit writes", () => {
+    describe("OBS-3 â€” coordinated Recipe / InventoryItem unit writes", () => {
       test("Race A: a unit change committed mid-recipe rejects the recipe, never a mismatch", async () => {
         const menu = await makeOBS3Menu();
         const item = await makeStockItem({ unit: "kg" });
         const InventoryItem = getInventoryItemModel(connection);
         const gate = makeGate();
         const instrumentation = instrumentSessions(connection);
-        const restore = pauseOnce(InventoryItem, "bulkWrite", gate);
+        const restore = pauseOnce(InventoryItem, "bulkWrite", gate, { eager: true });
         try {
           const pending = createRecipe(connection, {
             menuItemId: menu._id,
@@ -1064,7 +1110,7 @@ describe(
         const InventoryItem = getInventoryItemModel(connection);
         const gate = makeGate();
         const instrumentation = instrumentSessions(connection);
-        const restore = pauseOnce(InventoryItem, "bulkWrite", gate);
+        const restore = pauseOnce(InventoryItem, "bulkWrite", gate, { eager: true });
         let first;
         let second;
         try {
@@ -1101,7 +1147,7 @@ describe(
         const itemB = await makeStockItem({ unit: "kg" });
         const InventoryItem = getInventoryItemModel(connection);
         const gate = makeGate();
-        const restore = pauseOnce(InventoryItem, "bulkWrite", gate);
+        const restore = pauseOnce(InventoryItem, "bulkWrite", gate, { eager: true });
         const instrumentation = instrumentSessions(connection);
         try {
           const pending = createRecipe(connection, {

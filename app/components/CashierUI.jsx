@@ -102,24 +102,24 @@ function reportRangeLabel(from, to, lang) {
 }
 
 const STATUS_META = {
-  PENDING: { label: 'PENDING', cls: 'bg-[#F4F5F9] dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' },
-  PREPARING: { label: 'PREPARING', cls: 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm' },
-  READY: { label: 'READY', cls: 'bg-[rgba(255,214,0,0.14)] dark:bg-[rgba(255,94,0,0.12)] text-[#8A6D00] dark:text-[#FF8A3D] border border-[#FFD600]/20 dark:border-[#FF5E00]/20' },
+  PENDING: { label: 'PENDING', cls: 'bg-[#F3F5F7] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' },
+  PREPARING: { label: 'PREPARING', cls: 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm' },
+  READY: { label: 'READY', cls: 'bg-[rgba(255,94,0,0.14)] dark:bg-[rgba(255,94,0,0.12)] text-[#344054] dark:text-[#FF8A3D] border border-[#FF5E00]/20 dark:border-[#FF5E00]/20' },
   SERVED: { label: 'SERVED', cls: 'bg-white dark:bg-[#1C1D24] text-[#475569] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' },
   PAYMENT_PENDING: { label: 'PAYMENT PENDING', cls: 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#7C2D12] dark:text-[#FDBA74] border border-[#FDE68A] dark:border-[#7C2D12]' },
-  PAID: { label: 'PAID', cls: 'bg-[#1E293B] text-white dark:bg-white dark:text-[#12131A]' },
+  PAID: { label: 'PAID', cls: 'bg-[#17212B] text-white dark:bg-white dark:text-[#12131A]' },
   CANCELLED: { label: 'CANCELLED', cls: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]' },
-  ARCHIVED: { label: 'ARCHIVED', cls: 'bg-[#F4F5F9] dark:bg-[#12131A] text-[#94A3B8] border border-[var(--c-border-soft)]' },
+  ARCHIVED: { label: 'ARCHIVED', cls: 'bg-[#F3F5F7] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' },
 };
 
 function statusBadge(status) {
   const key = String(status || '').toUpperCase();
-  return STATUS_META[key] || { label: key || 'UNKNOWN', cls: 'bg-[#F4F5F9] dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' };
+  return STATUS_META[key] || { label: key || 'UNKNOWN', cls: 'bg-[#F3F5F7] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border border-[var(--c-border-soft)]' };
 }
 
 const PAY_META = {
-  CASH: { label: 'CASH', cls: 'bg-[#1E293B] text-white dark:bg-white dark:text-[#1E293B]' },
-  TRANSFER: { label: 'TRANSFER', cls: 'bg-[rgba(255,214,0,0.14)] dark:bg-[rgba(255,94,0,0.12)] text-[#1E293B] dark:text-[#FF8A3D] border border-[#FFD600]/20 dark:border-[#FF5E00]/20' },
+  CASH: { label: 'CASH', cls: 'bg-[#17212B] text-white dark:bg-white dark:text-[#1E293B]' },
+  TRANSFER: { label: 'TRANSFER', cls: 'bg-[rgba(255,94,0,0.14)] dark:bg-[rgba(255,94,0,0.12)] text-[#17212B] dark:text-[#FF8A3D] border border-[#FF5E00]/20 dark:border-[#FF5E00]/20' },
   NONE: { label: 'UNPAID', cls: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] dark:bg-[#1C1D24] dark:text-[#FCA5A5] dark:border-[#2A2B36]' },
 };
 
@@ -803,7 +803,7 @@ export default function CashierUI() {
             <button
               type="button"
               onClick={signInAgain}
-              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[var(--c-accent)] text-sm font-black uppercase tracking-wide text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
+              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[var(--c-accent)] text-sm font-black uppercase tracking-wide text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
             >
               {t('cashierSignInAgain')}
             </button>
@@ -888,7 +888,7 @@ export default function CashierUI() {
                     type="button"
                     onClick={() => selectReportPreset(preset.key)}
                     aria-pressed={active}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-all duration-150 ease-out active:shadow-inner ${active ? 'border-transparent bg-[var(--c-accent)] text-[#1E293B] shadow-sm dark:text-white' : 'border-[var(--c-border-soft)] bg-white text-[var(--c-muted)] dark:bg-[#1C1D24]'}`}
+                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-all duration-150 ease-out active:shadow-inner ${active ? 'border-transparent bg-[var(--c-accent)] text-white shadow-sm dark:text-white' : 'border-[var(--c-border-soft)] bg-white text-[var(--c-muted)] dark:bg-[#1C1D24]'}`}
                   >
                     {t(preset.labelKey)}
                   </button>
@@ -974,9 +974,9 @@ export default function CashierUI() {
                     type="button"
                     onClick={() => setFilter(f.key)}
                     aria-pressed={active}
-                    className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold border transition-all duration-150 ease-out active:shadow-inner ${active ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[var(--c-muted)] border-[var(--c-border-soft)]'}`}
+                    className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold border transition-all duration-150 ease-out active:shadow-inner ${active ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#1C1D24] text-[var(--c-muted)] border-[var(--c-border-soft)]'}`}
                   >
-                    {({ ALL: t('all'), SERVED: t('cashierServed'), READY: t('ready'), PREPARING: t('preparing'), PENDING: t('cashierPending'), PAYMENT_PENDING: t('cashierPayPending'), PAID: t('cashierPaid'), CANCELLED: t('cashierCancelledWord'), ARCHIVED: t('cashierArchived') }[f.key] || f.label)} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-black ${active ? 'bg-black/15 dark:bg-white/15 text-[#1E293B] dark:text-white' : 'bg-[var(--c-bg)] border border-[var(--c-border-soft)]'}`}>{n}</span>
+                    {({ ALL: t('all'), SERVED: t('cashierServed'), READY: t('ready'), PREPARING: t('preparing'), PENDING: t('cashierPending'), PAYMENT_PENDING: t('cashierPayPending'), PAID: t('cashierPaid'), CANCELLED: t('cashierCancelledWord'), ARCHIVED: t('cashierArchived') }[f.key] || f.label)} <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-black ${active ? 'bg-black/15 dark:bg-white/15 text-white dark:text-white' : 'bg-[var(--c-bg)] border border-[var(--c-border-soft)]'}`}>{n}</span>
                   </button>
                 );
               })}
@@ -1015,7 +1015,7 @@ export default function CashierUI() {
                   {error ? t('cashierConnHint') : search ? `${t('cashierNoResults')} “${search.trim()}”. ${t('cashierTryHint')}` : filter !== 'ALL' ? `${filter} · ${t('cashierNoTickets')}` : t('cashierNewOrdersHint')}
                 </p>
                 {!error && (search || filter !== 'ALL') && (
-                  <button type="button" onClick={() => { setSearch(''); setFilter('ALL'); }} className="mt-3 rounded-xl bg-[var(--c-accent)] px-3 py-1.5 text-xs font-black text-[#1E293B] dark:text-white">{t('cashierClearFilters')}</button>
+                  <button type="button" onClick={() => { setSearch(''); setFilter('ALL'); }} className="mt-3 rounded-xl bg-[var(--c-accent)] px-3 py-1.5 text-xs font-black text-white dark:text-white">{t('cashierClearFilters')}</button>
                 )}
               </div>
             ) : (
@@ -1121,7 +1121,7 @@ export default function CashierUI() {
                         const isCancelled = !!it.cancelled;
                         return (
                           <div key={`${selected._id}-it-${it.lineId || idx}`} className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 ${isCancelled ? 'border-[#FECACA] bg-[#FEF2F2] dark:border-[#7F1D1D] dark:bg-[#1C1D24] opacity-80' : 'border-[var(--c-border-soft)] bg-[var(--c-bg)] dark:bg-[#12131A]'}`}>
-                            <span className={`flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${isCancelled ? 'bg-[#FECACA] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-white' : 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white'}`}>{qty}</span>
+                            <span className={`flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${isCancelled ? 'bg-[#FECACA] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-white' : 'bg-[var(--c-accent)] text-white dark:text-white'}`}>{qty}</span>
                             <div className="min-w-0 flex-1">
                               <p className={`truncate text-sm font-bold ${isCancelled ? 'line-through text-[#991B1B] dark:text-[#FCA5A5]' : 'text-[var(--c-text)]'}`} title={nm}>{nm}{isCancelled ? ` ${t('cashierCancelledWord')}` : ''}</p>
                               <p className="text-xs font-medium text-[var(--c-muted)]">{it.type || 'FOOD'} {fmtMoney(price)} {t('cashierEach')}{isCancelled ? ` ${it.cancelledStation || t('cashierStationWord')}${it.cancelReason ? `: ${it.cancelReason}` : ''}` : ''}</p>
@@ -1171,7 +1171,7 @@ export default function CashierUI() {
                         <span>{t('cashierMethod')}: <strong className="text-[var(--c-text)]">{payLabel(selected.paymentMethod)}</strong></span>
                       )}
                       {normalizePayMethod(selected.paymentMethod) === 'TRANSFER' && selected.paymentAccountSnapshot && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-bold text-[var(--c-text)]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E9EF] bg-white px-2.5 py-1 text-xs font-bold text-[var(--c-text)]">
                           🏦 {selected.paymentAccountSnapshot.bankName} {selected.paymentAccountSnapshot.ownerName} {selected.paymentAccountSnapshot.accountNumber}
                         </span>
                       )}
@@ -1238,11 +1238,11 @@ export default function CashierUI() {
                     <p className="mt-1 text-xs font-medium text-[#DC2626]/80">{t('cashierCreateNewOrder')}</p>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] p-4">
-                    <p className="text-sm font-bold text-[#1E293B] dark:text-white">
+                  <div className="rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] p-4">
+                    <p className="text-sm font-bold text-[#17212B] dark:text-white">
                       {selected.orderNumber} · {fmtMoney(selected.totalAmount)}
                     </p>
-                    <p className="mt-1 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="mt-1 text-xs font-medium text-[#667085] dark:text-[#94A3B8]">
                       {t('cashierAwaitingWaiter')}
                     </p>
                   </div>

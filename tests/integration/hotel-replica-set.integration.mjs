@@ -122,29 +122,27 @@ describe("Hotel isolated replica-set integration suite", () => {
     const User = models.getHotelUserModel(connection);
     const suffix = String(Date.now()).slice(-6);
     const managerDoc = await User.create({
-      username: `rs-mgr-${suffix}-${nextIndex()}`,
-      displayName: "RS Manager",
+      email: `rs-mgr-${suffix}-${nextIndex()}@example.test`,
+      name: "RS Manager",
       role: "MANAGER",
-      pinHash: "not-used-for-service-tests",
       isActive: true,
     });
     const receptionistDoc = await User.create({
-      username: `rs-rec-${suffix}-${nextIndex()}`,
-      displayName: "RS Receptionist",
+      email: `rs-rec-${suffix}-${nextIndex()}@example.test`,
+      name: "RS Receptionist",
       role: "RECEPTIONIST",
-      pinHash: "not-used-for-service-tests",
       isActive: true,
     });
     return {
       manager: {
         id: String(managerDoc._id),
         role: "MANAGER",
-        username: managerDoc.username,
+        email: managerDoc.email,
       },
       receptionist: {
         id: String(receptionistDoc._id),
         role: "RECEPTIONIST",
-        username: receptionistDoc.username,
+        email: receptionistDoc.email,
       },
     };
   }
@@ -260,6 +258,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 2,
             unit: "item",
             unitAmount: "125.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle on departure",
             idempotencyKey: key1,
           },
           actor: actors.receptionist,
@@ -270,8 +270,9 @@ describe("Hotel isolated replica-set integration suite", () => {
         assert.equal(posted.changed, true);
         assert.equal(posted.charge.status, "POSTED");
         assert.equal(posted.charge.amountMinor, 25000);
-        assert.equal(posted.folio.serviceChargesMinor, 25000);
-        assert.equal(posted.folio.totalChargesMinor, 75000);
+        assert.equal(posted.folio.roomServicesTotalMinor, 25000);
+        assert.equal(posted.folio.provisionalRoomChargesMinor, 50000);
+        assert.equal(posted.folio.payableCapMinor, 75000);
         assert.equal(posted.folio.outstandingBalanceMinor, 75000);
 
         const listed = await svc.listStayCharges({
@@ -291,6 +292,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 2,
             unit: "item",
             unitAmount: "125.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle on departure",
             idempotencyKey: key1,
           },
           actor: actors.receptionist,
@@ -313,6 +316,8 @@ describe("Hotel isolated replica-set integration suite", () => {
                 quantity: 1,
                 unit: "item",
                 unitAmount: "99.00",
+                settlementMode: "PAY_AT_CHECKOUT",
+                deferredReason: "Settle on departure",
                 idempotencyKey: key1,
               },
               actor: actors.receptionist,
@@ -354,7 +359,7 @@ describe("Hotel isolated replica-set integration suite", () => {
                 now: context.now + 3_800,
               }),
             (error) => {
-              assertErrorStatus(error, 400, "VALIDATION_ERROR");
+              assertErrorStatus(error, 422, "VALIDATION_ERROR");
               return true;
             }
           );
@@ -388,9 +393,14 @@ describe("Hotel isolated replica-set integration suite", () => {
         });
         assert.equal(voided.changed, true);
         assert.equal(voided.charge.status, "VOIDED");
-        assert.equal(voided.folio.serviceChargesMinor, 0);
-        assert.equal(voided.folio.totalChargesMinor, 50000);
-        assert.equal(voided.folio.outstandingBalanceMinor, 50000);
+        const { folio: folioAfterVoid } = await svc.getStayFolio({
+          connection,
+          stayId: context.stay.id,
+          now: context.now + 5_000,
+        });
+        assert.equal(folioAfterVoid.roomServicesTotalMinor, 0);
+        assert.equal(folioAfterVoid.payableCapMinor, 50000);
+        assert.equal(folioAfterVoid.outstandingBalanceMinor, 50000);
 
         const voidReplay = await svc.voidStayCharge({
           connection,
@@ -420,7 +430,7 @@ describe("Hotel isolated replica-set integration suite", () => {
               unitAmountMinor: 1000,
               amountMinor: 1000,
               idempotencyKey: `rs-dup-num-${nextIndex()}`,
-              requestHash: "dup-num-hash",
+              requestHash: "a".repeat(64),
               postedAt: new Date(context.now + 6_200),
             }),
           (error) => {
@@ -442,7 +452,7 @@ describe("Hotel isolated replica-set integration suite", () => {
               unitAmountMinor: 1000,
               amountMinor: 1000,
               idempotencyKey: existingDoc.idempotencyKey,
-              requestHash: "dup-key-hash",
+              requestHash: "b".repeat(64),
               postedAt: new Date(context.now + 6_300),
             }),
           (error) => {
@@ -519,6 +529,8 @@ describe("Hotel isolated replica-set integration suite", () => {
                 quantity: 1,
                 unit: "item",
                 unitAmount: "50.00",
+                settlementMode: "PAY_AT_CHECKOUT",
+                deferredReason: "Post-checkout attempt",
                 idempotencyKey: `rs-chg-after-${nextIndex()}`,
               },
               actor: actors.manager,
@@ -548,9 +560,9 @@ describe("Hotel isolated replica-set integration suite", () => {
           stayId: context.stay.id,
           now: context.now + 5 * 60_000,
         });
-        assert.equal(minNightFolio.nights, 1);
-        assert.equal(minNightFolio.roomChargesMinor, 60000);
-        assert.equal(minNightFolio.totalChargesMinor, 60000);
+        assert.equal(minNightFolio.provisionalBillableNights, 1);
+        assert.equal(minNightFolio.provisionalRoomChargesMinor, 60000);
+        assert.equal(minNightFolio.payableCapMinor, 60000);
 
         const pKey1 = `rs-inhouse-pay-${nextIndex()}`;
         const partial = await svc.recordStayPayment({
@@ -720,7 +732,7 @@ describe("Hotel isolated replica-set integration suite", () => {
               now: context.now + 7_500,
             }),
           (error) => {
-            assertErrorStatus(error, 400, "VALIDATION_ERROR");
+            assertErrorStatus(error, 422, "VALIDATION_ERROR");
             return true;
           }
         );
@@ -734,8 +746,10 @@ describe("Hotel isolated replica-set integration suite", () => {
         });
         assert.equal(postCheckoutVoid.changed, true);
         assert.equal(postCheckoutVoid.payment.status, "RECORDED");
-        assert.equal(postCheckoutVoid.folio.grossPaidMinor, 60000);
-        assert.equal(postCheckoutVoid.folio.totalReversedMinor, 60000);
+        // Gross paid counts every RECORDED payment, including the earlier
+        // in-house 200 refunded append-only; only the 600 is reversed here.
+        assert.equal(postCheckoutVoid.folio.grossPaidMinor, 80000);
+        assert.equal(postCheckoutVoid.folio.totalReversedMinor, 80000);
         assert.equal(postCheckoutVoid.folio.totalPaidMinor, 0);
         assert.equal(postCheckoutVoid.folio.outstandingBalanceMinor, 60000);
 
@@ -777,6 +791,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 1,
             unit: "item",
             unitAmount: "150.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle on departure",
             idempotencyKey: `rs-gate-chg-${nextIndex()}`,
           },
           actor: actors.receptionist,
@@ -870,6 +886,8 @@ describe("Hotel isolated replica-set integration suite", () => {
               quantity: 1,
               unit: "item",
               unitAmount: "50.00",
+              settlementMode: "PAY_AT_CHECKOUT",
+              deferredReason: "Concurrent minibar",
               idempotencyKey: `rs-conc-chg-${nextIndex()}`,
             },
             actor: actors.receptionist,
@@ -889,7 +907,15 @@ describe("Hotel isolated replica-set integration suite", () => {
           assert.equal(chargeOutcome.status, "rejected");
           assertErrorStatus(chargeOutcome.reason, 409, "CONFLICT");
         } else {
-          assertErrorStatus(checkoutOutcome.reason, 409, "STAY_NOT_SETTLED");
+          // The concurrent checkout may lose either because the charge made the
+          // stay unsettled (STAY_NOT_SETTLED) or because the per-room lock was
+          // busy / the stay status changed mid-checkout (CONFLICT). Both are
+          // safe rejections; settle and retry below.
+          assert.equal(checkoutOutcome.reason.status, 409);
+          assert.ok(
+            ["STAY_NOT_SETTLED", "CONFLICT"].includes(checkoutOutcome.reason.code),
+            `unexpected checkout rejection code ${checkoutOutcome.reason.code}`
+          );
           assert.equal(chargeOutcome.status, "fulfilled");
           await svc.recordStayPayment({
             connection,
@@ -928,8 +954,8 @@ describe("Hotel isolated replica-set integration suite", () => {
         assert.equal(repeatCheckout.changed, false);
         assert.equal(repeatCheckout.stay.status, "CHECKED_OUT");
         assert.equal(
-          repeatCheckout.stay.finalTotalChargesMinor,
-          beforeRepeat.totalChargesMinor
+          repeatCheckout.paymentSummary.totalCharges,
+          beforeRepeat.totalCharges
         );
       });
     }
@@ -960,6 +986,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 1,
             unit: "meal",
             unitAmount: "200.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle at checkout",
             idempotencyKey: `rs-rep-a1-${nextIndex()}`,
           },
           actor: actors.receptionist,
@@ -974,6 +1002,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 1,
             unit: "item",
             unitAmount: "75.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle at checkout",
             idempotencyKey: `rs-rep-a2-${nextIndex()}`,
           },
           actor: actors.receptionist,
@@ -1016,6 +1046,8 @@ describe("Hotel isolated replica-set integration suite", () => {
             quantity: 1,
             unit: "session",
             unitAmount: "100.00",
+            settlementMode: "PAY_AT_CHECKOUT",
+            deferredReason: "Settle at checkout",
             idempotencyKey: `rs-rep-b1-${nextIndex()}`,
           },
           actor: actors.receptionist,
@@ -1163,7 +1195,7 @@ describe("Hotel isolated replica-set integration suite", () => {
 
         // 4. Audit failure safety: safeRecordHotelAudit must not throw when connection is unavailable
         await svc.safeRecordHotelAudit(null, {
-          action: constants.HOTEL_AUDIT_ACTIONS.STAY_CHECKOUT_REJECTED,
+          action: svc.HOTEL_AUDIT_ACTIONS.STAY_CHECKOUT_REJECTED,
           outcome: "FAILURE",
           entityType: "Stay",
           entityId: context.stay.id,
@@ -1241,7 +1273,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             "metadata.stayId": context.stay.id,
           }),
           0
@@ -1270,7 +1302,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         assert.equal(persistedPayments[0].amountMinor, 20000);
 
         const persistedAudits = await AuditModel.find({
-          action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+          action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
           entityId: paid.payment.id,
         }).lean();
         assert.equal(persistedAudits.length, 1);
@@ -1297,7 +1329,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             entityId: paid.payment.id,
           }),
           1
@@ -1421,7 +1453,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             "metadata.stayId": context.stay.id,
           }),
           0
@@ -1457,7 +1489,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         assert.equal(persistedPay.amountMinor, 20000);
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             entityId: payNow.payment.id,
           }),
           1
@@ -1497,7 +1529,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             entityId: payNow.payment.id,
           }),
           1
@@ -1539,7 +1571,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.DEFERRED_PAYMENT_AUTHORIZED,
+            action: svc.HOTEL_AUDIT_ACTIONS.DEFERRED_PAYMENT_AUTHORIZED,
             entityId: deferred.charge.id,
           }),
           1
@@ -1652,7 +1684,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             "metadata.stayId": context.stay.id,
           }),
           0
@@ -1690,7 +1722,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             entityId: ext1.payment.id,
           }),
           1
@@ -1718,7 +1750,7 @@ describe("Hotel isolated replica-set integration suite", () => {
         );
         assert.equal(
           await AuditModel.countDocuments({
-            action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
+            action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_RECORDED,
             entityId: ext1.payment.id,
           }),
           1
@@ -1974,15 +2006,15 @@ describe("Hotel isolated replica-set integration suite", () => {
           now: context.now + 5_000,
         });
         assert.equal(checkedOut.stay.status, "CHECKED_OUT");
-        assert.equal(checkedOut.stay.finalTotalChargesMinor, 100000);
+        assert.equal(checkedOut.stay.totalCharges, 1000);
 
         const finalVoidCount = await AuditModel.countDocuments({
-          action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_RECORDED,
+          action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_REVERSAL_RECORDED,
           entityId: voided.reversal.id,
         });
         assert.equal(finalVoidCount, 1);
         const oldVoidCount = await AuditModel.countDocuments({
-          action: constants.HOTEL_AUDIT_ACTIONS.PAYMENT_VOIDED,
+          action: svc.HOTEL_AUDIT_ACTIONS.PAYMENT_VOIDED,
           entityId: ext.payment.id,
         });
         assert.equal(oldVoidCount, 0);

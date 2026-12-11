@@ -159,7 +159,8 @@ function makeStatefulRecipeConn() {
 }
 
 test('WP-2Q Workflow 1-3: >200-item Manager workspace, exact server KPIs, alerts, movements, and EXTRA isolation', async () => {
-  // 220 KITCHEN + 60 BARISTA + 20 JEBENA + 15 EXTRA + 5 UNASSIGNED = 320 items (>200 list cap)
+  // 220 KITCHEN + 60 BARISTA + 20 JEBENA + 15 legacy EXTRA + 5 UNASSIGNED = 320
+  // stored items (>200 list cap). ALL counts only supported stock areas.
   const conn = {
     models: {
       InventoryItem: {
@@ -174,11 +175,13 @@ test('WP-2Q Workflow 1-3: >200-item Manager workspace, exact server KPIs, alerts
     },
   };
 
-  assert.equal(parseDashboardStockGroupParam('EXTRA').scope, 'EXTRA');
+  // EXTRA is no longer an assignable dashboard scope; legacy rows collapse into
+  // UNASSIGNED and the request fails closed.
+  assert.equal(parseDashboardStockGroupParam('EXTRA').ok, false);
   assert.equal(parseDashboardStockGroupParam('INVALID').ok, false);
 
   const overviewByScope = await getInventoryOverviewByScope(conn);
-  assert.equal(overviewByScope.ALL.totalItems, 320);
+  assert.equal(overviewByScope.ALL.totalItems, 300);
   assert.equal(overviewByScope.KITCHEN.totalItems, 220);
 
   // Even when client items list is capped at 200, KPI metrics match exact server totals

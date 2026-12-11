@@ -172,7 +172,7 @@ export default function ReceptionUI() {
   }
 
   return (
-    <div lang={lang} className="min-h-screen bg-[#F4F5F9] text-[#1E293B] dark:bg-[#12131A] dark:text-white">
+    <div lang={lang} className="min-h-screen bg-[#F3F5F7] text-[#17212B] dark:bg-[#12131A] dark:text-white">
       <HotelTopBar
         titleKey="reception.title"
         skipHref="#reception-main"
@@ -181,7 +181,7 @@ export default function ReceptionUI() {
           <>
             <nav
               aria-label={t("reception.sections")}
-              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-[#2A2B36] dark:bg-[#12131A]"
+              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] p-1 dark:border-[#2A2B36] dark:bg-[#12131A]"
             >
               {TABS.map(({ key, labelKey, Icon }) => {
                 const active = tab === key;
@@ -193,8 +193,8 @@ export default function ReceptionUI() {
                     onClick={() => setTab(key)}
                     className={`tactile inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-extrabold transition-colors ${
                       active
-                        ? "bg-[#FFD600] text-[#1E293B] shadow-sm dark:bg-[#FF5E00] dark:text-white"
-                        : "text-[#64748B] hover:bg-white hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:bg-[#1C1D24] dark:hover:text-white"
+                        ? "bg-[#FF5E00] text-white shadow-sm dark:bg-[#FF5E00] dark:text-white"
+                        : "text-[#667085] hover:bg-white hover:text-[#17212B] dark:text-[#94A3B8] dark:hover:bg-[#1C1D24] dark:hover:text-white"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -222,12 +222,12 @@ export default function ReceptionUI() {
           <div className="flex items-center justify-between gap-2">
             <h2
               id="reception-summary-heading"
-              className="text-[11px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]"
+              className="text-[11px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]"
             >
               {t("reception.todayGlance")}
             </h2>
             {summaryBusy ? (
-              <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+              <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#667085] dark:text-[#94A3B8]">
                 <Spinner className="h-3 w-3" />
                 {t("common.refreshing")}
               </span>
@@ -319,13 +319,13 @@ function SummaryCard({ label, value, hint, busy }) {
   return (
     <Card className="p-3.5 sm:p-4">
       <div className="min-w-0">
-        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+        <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
           {label}
         </p>
         {busy ? (
-          <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+          <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
         ) : (
-          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#1E293B] dark:text-white">
+          <p className="mt-0.5 text-2xl font-black tabular-nums text-[#17212B] dark:text-white">
             {value === null || value === undefined ? "—" : value}
           </p>
         )}

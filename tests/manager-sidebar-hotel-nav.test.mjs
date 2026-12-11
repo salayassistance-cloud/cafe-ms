@@ -109,21 +109,23 @@ describe("Manager Sidebar — scope boundaries", () => {
   test("does not reorder existing entries or introduce a duplicate sidebar", () => {
     const ids = entries.map((entry) => entry.id);
     const posIds = ids.filter((id) =>
-      ["reports", "menu", "inventory", "staff", "exportCsv", "exportPdf"].includes(id)
+      ["reports", "menu", "inventory", "stores", "staff", "exportCsv", "exportPdf"].includes(id)
     );
     assert.deepEqual(posIds, [
       "reports",
       "menu",
       "inventory",
+      "stores",
       "staff",
       "exportCsv",
       "exportPdf",
     ]);
-    // The two Hotel links sit between Staff Management and the export actions.
+    // The two Hotel links sit after Staff Management and before the export actions.
     assert.deepEqual(ids, [
       "reports",
       "menu",
       "inventory",
+      "stores",
       "staff",
       "hotelRooms",
       "hotelReports",

@@ -102,7 +102,7 @@ export default function RecipesMenuInventoryList({
               <button
                 type="button"
                 onClick={() => onCreateRecipeFor(item)}
-                className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm"
+                className="inline-flex h-8 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm"
               >
                 + {t('invCreateRecipeFor') || 'Create Recipe'}
               </button>

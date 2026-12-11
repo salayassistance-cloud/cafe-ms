@@ -260,16 +260,16 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
 
       <form id="hotel-create-reservation" onSubmit={handleSubmit} className="space-y-4" noValidate>
         <fieldset>
-          <legend className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+          <legend className="mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
             {t("newres.guestLegend")}
           </legend>
           {guest ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 dark:border-[#2A2B36] dark:bg-[#252631]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E9EF] bg-[#F8FAFC] px-3 py-2 dark:border-[#2A2B36] dark:bg-[#252631]">
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-[#1E293B] dark:text-white">
+                <p className="truncate text-sm font-extrabold text-[#17212B] dark:text-white">
                   {guest.fullName}
                 </p>
-                <p className="truncate text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                <p className="truncate text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                   {guest.phone || t("common.noPhone")} {guest.email ? `· ${guest.email}` : ""}
                 </p>
               </div>
@@ -291,7 +291,7 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <IconSearch
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085] dark:text-[#94A3B8]"
                     aria-hidden="true"
                   />
                   <input
@@ -332,7 +332,7 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
                 </p>
               ) : null}
               {guestResults.length > 0 ? (
-                <ul className="mt-2 max-h-48 divide-y divide-[#E2E8F0] overflow-y-auto rounded-xl border border-[#E2E8F0] dark:divide-[#2A2B36] dark:border-[#2A2B36]">
+                <ul className="mt-2 max-h-48 divide-y divide-[#E5E9EF] overflow-y-auto rounded-xl border border-[#E5E9EF] dark:divide-[#2A2B36] dark:border-[#2A2B36]">
                   {guestResults.map((result) => (
                     <li key={result.id}>
                       <button
@@ -345,20 +345,20 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
                         className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-[#F8FAFC] dark:hover:bg-[#252631]"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-bold text-[#1E293B] dark:text-white">
+                          <span className="block truncate text-sm font-bold text-[#17212B] dark:text-white">
                             {result.fullName}
                           </span>
-                          <span className="block truncate text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="block truncate text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                             {result.phone || t("common.noPhone")} {result.email ? `· ${result.email}` : ""}
                           </span>
                         </span>
-                        <IconUserPlus className="h-4 w-4 shrink-0 text-[#64748B]" aria-hidden="true" />
+                        <IconUserPlus className="h-4 w-4 shrink-0 text-[#667085]" aria-hidden="true" />
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : guestSearched && !guestSearching && !guestError ? (
-                <p className="mt-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                <p className="mt-2 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                   {t("newres.noGuestMatch")}
                 </p>
               ) : null}
@@ -471,7 +471,7 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
         </div>
 
         {selectedRoomType ? (
-          <p className="flex items-center gap-2 rounded-xl bg-[#F4F5F9] px-3 py-2 text-[11px] font-medium text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+          <p className="flex items-center gap-2 rounded-xl bg-[#F3F5F7] px-3 py-2 text-[11px] font-medium text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
             <IconBedFilled className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {t("newres.rateNote", {
               rate: formatMoney(selectedRoomType.baseNightlyRate),
@@ -484,7 +484,7 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
           <textarea
             id="reservation-notes"
             rows={3}
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             value={form.notes}
             onChange={(event) => update("notes", event.target.value)}
             disabled={busy}
@@ -493,7 +493,7 @@ export default function NewReservationModal({ request, initialGuest, onClose, on
         </Field>
 
         {form.roomId ? (
-          <div className="flex items-center gap-2 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
             <StatusBadge
               status={rooms.find((room) => room.id === form.roomId)?.operationalStatus || "RESERVED"}
             />

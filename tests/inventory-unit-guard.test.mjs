@@ -240,6 +240,6 @@ describe("Phase A — requirement merge and fail-closed reservation", () => {
     // so createNoInventoryReservation writes the legitimate NO_INVENTORY state.
     assert.ok(reservation.includes("if (!requirements.length) return { items: [], inventory: new Map(), warnings, unresolved };"));
     assert.ok(reservation.includes("blocked: unresolved.length > 0"));
-    assert.ok(reservation.includes('nextStatus = "NO_INVENTORY"'));
+    assert.ok(reservation.includes('blocked ? "INSUFFICIENT_STOCK" : "NO_INVENTORY"'));
   });
 });

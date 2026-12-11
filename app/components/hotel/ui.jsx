@@ -21,25 +21,25 @@ import {
 import { useHotelI18n } from "./HotelI18n";
 
 export const CARD =
-  "rounded-2xl border border-[#E2E8F0]/70 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]";
+  "rounded-2xl border border-[#E5E9EF]/85 bg-[#FAFBFC] shadow-[0_4px_16px_-4px_rgba(23,33,43,0.06),0_2px_6px_-2px_rgba(23,33,43,0.03)] dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]";
 
 export const INPUT =
-  "h-9 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-[#1E293B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:placeholder:text-[#64748B] dark:focus:ring-[#FF5E00]/60";
+  "h-9 w-full rounded-xl border border-[#E5E9EF] bg-white px-3 text-sm font-medium text-[#17212B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:placeholder:text-[#64748B] dark:focus:ring-[#FF5E00]/60";
 
 export const TEXTAREA =
-  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:placeholder:text-[#64748B] dark:focus:ring-[#FF5E00]/60";
+  "w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:placeholder:text-[#64748B] dark:focus:ring-[#FF5E00]/60";
 
 export const LABEL =
-  "mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]";
+  "mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]";
 
 export const BTN_PRIMARY =
-  "tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#FFD600] px-4 text-xs font-extrabold text-[#1E293B] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.25)] hover:bg-[#FFC800] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FF5E00] dark:text-white dark:hover:bg-[#F97316]";
+  "tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#FF5E00] px-4 text-xs font-extrabold text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,0.25)] hover:bg-[#FF5E00]/90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#FF5E00] dark:text-white dark:hover:bg-[#F97316]";
 
 export const BTN_SECONDARY =
-  "tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#1E293B] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]";
+  "tactile inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#E5E9EF] bg-white px-4 text-xs font-bold text-[#17212B] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#2A2B36] dark:bg-[#1C1D24] dark:text-white dark:hover:bg-[#252631]";
 
 export const BTN_GHOST =
-  "inline-flex h-8 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-bold text-[#64748B] hover:bg-[#F4F5F9] hover:text-[#1E293B] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#94A3B8] dark:hover:bg-[#252631] dark:hover:text-white";
+  "inline-flex h-8 items-center justify-center gap-1 rounded-full px-3 text-[11px] font-bold text-[#667085] hover:bg-[#F3F5F7] hover:text-[#17212B] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#94A3B8] dark:hover:bg-[#252631] dark:hover:text-white";
 
 export const BTN_DANGER =
   "inline-flex h-8 items-center justify-center gap-1 rounded-full border border-[#FCA5A5] bg-[#FEF2F2] px-3 text-[11px] font-bold text-[#B91C1C] hover:bg-[#FEE2E2] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#7F1D1D] dark:bg-[#3F1D1D] dark:text-[#FCA5A5] dark:hover:bg-[#4C1D1D]";
@@ -72,7 +72,7 @@ const BADGE_TONES = {
     "bg-[#FEF3C7] text-[#92400E] dark:bg-[#2A2110] dark:text-[#FCD34D] border-[#FCD34D]/60 dark:border-[#78350F]",
   red: "bg-[#FEE2E2] text-[#991B1B] dark:bg-[#2C1616] dark:text-[#FCA5A5] border-[#FCA5A5]/60 dark:border-[#7F1D1D]",
   slate:
-    "bg-[#F1F5F9] text-[#475569] dark:bg-[#252631] dark:text-[#CBD5E1] border-[#E2E8F0] dark:border-[#3A3B46]",
+    "bg-[#F1F5F9] text-[#475569] dark:bg-[#252631] dark:text-[#CBD5E1] border-[#E5E9EF] dark:border-[#3A3B46]",
   purple:
     "bg-[#EDE9FE] text-[#5B21B6] dark:bg-[#241B38] dark:text-[#C4B5FD] border-[#DDD6FE]/60 dark:border-[#4C1D95]",
 };
@@ -139,11 +139,11 @@ export function SectionHeader({ title, subtitle, action, id }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="text-base font-extrabold text-[#1E293B] dark:text-white">
+        <h2 id={id} className="text-base font-extrabold text-[#17212B] dark:text-white">
           {title}
         </h2>
         {subtitle ? (
-          <p className="mt-0.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+          <p className="mt-0.5 text-xs font-medium text-[#667085] dark:text-[#94A3B8]">
             {subtitle}
           </p>
         ) : null}
@@ -194,7 +194,7 @@ export function Field({ label, htmlFor, error, hint, required, children, classNa
       {error ? (
         <p className="mt-1 text-[11px] font-bold text-[#B91C1C] dark:text-[#FCA5A5]">{error}</p>
       ) : hint ? (
-        <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">{hint}</p>
+        <p className="mt-1 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">{hint}</p>
       ) : null}
     </div>
   );
@@ -209,7 +209,7 @@ export function LoadingRow({ label, colSpan = 1 }) {
   return (
     <tr>
       <td colSpan={colSpan} className="px-4 py-10">
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+        <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
           <Spinner />
           <span>{label || t("common.loading")}</span>
         </div>
@@ -221,9 +221,9 @@ export function LoadingRow({ label, colSpan = 1 }) {
 export function EmptyState({ title, description, action, colSpan }) {
   const body = (
     <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
-      <p className="text-sm font-extrabold text-[#1E293B] dark:text-white">{title}</p>
+      <p className="text-sm font-extrabold text-[#17212B] dark:text-white">{title}</p>
       {description ? (
-        <p className="max-w-md text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">{description}</p>
+        <p className="max-w-md text-xs font-medium text-[#667085] dark:text-[#94A3B8]">{description}</p>
       ) : null}
       {action ? <div className="mt-1">{action}</div> : null}
     </div>
@@ -241,7 +241,7 @@ export function SkeletonRows({ rows = 4, cols = 5 }) {
     <tr key={`skeleton-${rowIndex}`}>
       {Array.from({ length: cols }).map((__, colIndex) => (
         <td key={`skeleton-${rowIndex}-${colIndex}`} className="px-4 py-3.5">
-          <div className="h-3 w-full max-w-[8rem] animate-pulse rounded bg-[#E2E8F0] dark:bg-[#2A2B36]" />
+          <div className="h-3 w-full max-w-[8rem] animate-pulse rounded bg-[#E5E9EF] dark:bg-[#2A2B36]" />
         </td>
       ))}
     </tr>
@@ -309,7 +309,7 @@ export function Modal({ title, description, onClose, children, footer, wide = fa
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#1E293B]/40 px-3 py-4 backdrop-blur-md sm:items-center dark:bg-[#12131A]/80"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#17212B]/40 px-3 py-4 backdrop-blur-md sm:items-center dark:bg-[#12131A]/80"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -320,17 +320,17 @@ export function Modal({ title, description, onClose, children, footer, wide = fa
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.35)] outline-none dark:border-[#2A2B36] dark:bg-[#1C1D24] ${
+        className={`max-h-[92dvh] w-full overflow-y-auto rounded-2xl border border-[#E5E9EF] bg-white p-5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.35)] outline-none dark:border-[#2A2B36] dark:bg-[#1C1D24] ${
           wide ? "max-w-2xl" : "max-w-lg"
         }`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-extrabold text-[#1E293B] dark:text-white">
+            <h2 id={titleId} className="text-base font-extrabold text-[#17212B] dark:text-white">
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-1 text-xs font-medium text-[#667085] dark:text-[#94A3B8]">
                 {description}
               </p>
             ) : null}
@@ -339,7 +339,7 @@ export function Modal({ title, description, onClose, children, footer, wide = fa
             type="button"
             onClick={onClose}
             aria-label={t("common.closeDialog")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F4F5F9] hover:text-[#1E293B] dark:text-[#94A3B8] dark:hover:bg-[#252631] dark:hover:text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#667085] hover:bg-[#F3F5F7] hover:text-[#17212B] dark:text-[#94A3B8] dark:hover:bg-[#252631] dark:hover:text-white"
           >
             <IconX className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -357,7 +357,7 @@ export function Pagination({ total, limit, offset, onPrev, onNext, busy }) {
   const end = Math.min(offset + limit, total);
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
-      <p className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+      <p className="text-[11px] font-bold text-[#667085] dark:text-[#94A3B8]">
         {t("common.showing", { start, end, total })}
       </p>
       <div className="flex items-center gap-2">

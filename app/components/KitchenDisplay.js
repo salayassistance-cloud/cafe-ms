@@ -48,8 +48,8 @@ function priorityOf(ms) {
 
 const PRIORITY = {
   green: { text: 'text-[#C9A900] dark:text-[#FF8A3D]' },
-  yellow: { text: 'text-[#FFD600] dark:text-[#FF5E00]' },
-  red: { text: 'text-[#1E293B] dark:text-white bg-[#FFD600] dark:bg-[#FF5E00] animate-pulse px-1.5 py-0.5 rounded' },
+  yellow: { text: 'text-[#FF5E00] dark:text-[#FF5E00]' },
+  red: { text: 'text-white dark:text-white bg-[#FF5E00] dark:bg-[#FF5E00] animate-pulse px-1.5 py-0.5 rounded' },
 };
 
 const subscribe = () => () => {};
@@ -59,11 +59,11 @@ const getServerSnapshot = () => false;
 function statusBadge(status, t) {
   switch (status) {
     case 'PENDING':
-      return { label: t('waiting'), cls: 'bg-[#F4F5F9] dark:bg-[#12131A] text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#2A2B36]' };
+      return { label: t('waiting'), cls: 'bg-[#F3F5F7] dark:bg-[#12131A] text-[#667085] dark:text-[#94A3B8] border border-[#E5E9EF] dark:border-[#2A2B36]' };
     case 'PREPARING':
-      return { label: t('preparing'), cls: 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white font-black shadow-sm' };
+      return { label: t('preparing'), cls: 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white font-black shadow-sm' };
     case 'READY':
-      return { label: t('ready'), cls: 'bg-[rgba(255,214,0,0.12)] dark:bg-[rgba(255,94,0,0.12)] text-[#8A6D00] dark:text-[#FF8A3D] border border-[#FFD600]/20 dark:border-[#FF5E00]/20' };
+      return { label: t('ready'), cls: 'bg-[rgba(255,94,0,0.12)] dark:bg-[rgba(255,94,0,0.12)] text-[#344054] dark:text-[#FF8A3D] border border-[#FF5E00]/20 dark:border-[#FF5E00]/20' };
     default:
       return { label: '', cls: '' };
   }
@@ -89,21 +89,21 @@ function BoardSkeleton() {
       {[0, 1, 2, 3].map((i) => (
         <div
           key={`sk-${i}`}
-          className="rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+          className="rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2">
-              <div className="h-7 w-28 animate-pulse rounded bg-[#F4F5F9] dark:bg-[#2A2B36]" />
-              <div className="h-3 w-44 animate-pulse rounded bg-[#F4F5F9] dark:bg-[#2A2B36]/60" />
-              <div className="h-3 w-24 animate-pulse rounded bg-[#F4F5F9] dark:bg-[#2A2B36]/40" />
+              <div className="h-7 w-28 animate-pulse rounded bg-[#F3F5F7] dark:bg-[#2A2B36]" />
+              <div className="h-3 w-44 animate-pulse rounded bg-[#F3F5F7] dark:bg-[#2A2B36]/60" />
+              <div className="h-3 w-24 animate-pulse rounded bg-[#F3F5F7] dark:bg-[#2A2B36]/40" />
             </div>
-            <div className="h-8 w-16 animate-pulse rounded bg-[#FFD600]/20 dark:bg-[#FF5E00]/20" />
+            <div className="h-8 w-16 animate-pulse rounded bg-[#FF5E00]/20 dark:bg-[#FF5E00]/20" />
           </div>
           <div className="mt-4 space-y-2">
-            <div className="h-10 animate-pulse rounded-lg bg-[#F4F5F9] dark:bg-[#12131A]" />
-            <div className="h-10 animate-pulse rounded-lg bg-[#F4F5F9] dark:bg-[#12131A]" />
+            <div className="h-10 animate-pulse rounded-lg bg-[#F3F5F7] dark:bg-[#12131A]" />
+            <div className="h-10 animate-pulse rounded-lg bg-[#F3F5F7] dark:bg-[#12131A]" />
           </div>
-          <div className="mt-4 h-11 animate-pulse rounded-xl bg-[#FFD600]/10 dark:bg-[#FF5E00]/10" />
+          <div className="mt-4 h-11 animate-pulse rounded-xl bg-[#FF5E00]/10 dark:bg-[#FF5E00]/10" />
         </div>
       ))}
     </div>
@@ -640,16 +640,16 @@ export default function KitchenDisplay({
           return (
           <li
             key={`it-${lineId || i}`}
-            className={`flex items-start gap-3 rounded-lg border px-2 py-2 text-lg ${isCancelled ? 'border-[#FECACA] bg-[#FEF2F2] dark:border-[#7F1D1D] dark:bg-[#1C1D24] opacity-75' : 'border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A]'}`}
+            className={`flex items-start gap-3 rounded-lg border px-2 py-2 text-lg ${isCancelled ? 'border-[#FECACA] bg-[#FEF2F2] dark:border-[#7F1D1D] dark:bg-[#1C1D24] opacity-75' : 'border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A]'}`}
           >
-            <span className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-2 text-base font-black ${isCancelled ? 'bg-[#FECACA] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-white' : 'bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white'}`}>
+            <span className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-2 text-base font-black ${isCancelled ? 'bg-[#FECACA] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-white' : 'bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white'}`}>
               {it.quantity}
             </span>
             <div className="min-w-0 flex-1">
-              <p className={`truncate font-semibold ${isCancelled ? 'text-[#991B1B] dark:text-[#FCA5A5] line-through' : 'text-[#1E293B] dark:text-white'}`}>
+              <p className={`truncate font-semibold ${isCancelled ? 'text-[#991B1B] dark:text-[#FCA5A5] line-through' : 'text-[#17212B] dark:text-white'}`}>
                 {getLocalizedSingleString(it.name, lang)}
               </p>
-              <p className="text-xs uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">
+              <p className="text-xs uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">
                 {it.type}{isCancelled && it.cancelReason ? ` · ${it.cancelReason}` : ""}
               </p>
               {isCancelled && (
@@ -658,9 +658,9 @@ export default function KitchenDisplay({
               {Array.isArray(it.components) && it.components.length > 0 && (
                 <ul className="mt-1 space-y-0.5">
                   {it.components.map((c, ci) => (
-                    <li key={`${lineId || i}-comp-${ci}`} className={`truncate text-xs ${c.kind === "NOTE" ? "text-[#92400E] dark:text-[#FDBA74] italic" : "font-medium text-[#1E293B] dark:text-white"}`}>
+                    <li key={`${lineId || i}-comp-${ci}`} className={`truncate text-xs ${c.kind === "NOTE" ? "text-[#92400E] dark:text-[#FDBA74] italic" : "font-medium text-[#17212B] dark:text-white"}`}>
                       {c.kind === "NOTE" ? `📝 ${c.note}` : `➕ ${c.name} ×${c.quantity} @ ${c.unitPrice} ETB = ${c.lineSum ?? Math.round(c.quantity * c.unitPrice * 100) / 100} ETB`}
-                      {c.kind === "PRICED_COMPONENT" && c.inventoryItemId ? <span className="ml-1 text-[10px] text-[#64748B] dark:text-[#94A3B8]">· linked</span> : null}
+                      {c.kind === "PRICED_COMPONENT" && c.inventoryItemId ? <span className="ml-1 text-[10px] text-[#667085] dark:text-[#94A3B8]">· linked</span> : null}
                     </li>
                   ))}
                 </ul>
@@ -670,17 +670,17 @@ export default function KitchenDisplay({
               lineId ? (
                 cancelTarget && cancelTarget.lineId === lineId && cancelTarget.orderId === orderId ? (
                   <div className="flex shrink-0 flex-col gap-1">
-                    <input autoFocus type="text" placeholder="Reason (optional)" value={cancelReason} onChange={(e)=>setCancelReason(e.target.value)} maxLength={200} className="w-28 rounded-lg border border-[#FECACA] bg-white px-2 py-1 text-xs text-[#1E293B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#FCA5A5]" />
+                    <input autoFocus type="text" placeholder="Reason (optional)" value={cancelReason} onChange={(e)=>setCancelReason(e.target.value)} maxLength={200} className="w-28 rounded-lg border border-[#FECACA] bg-white px-2 py-1 text-xs text-[#17212B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#FCA5A5]" />
                     <div className="flex gap-1">
                       <button type="button" onClick={()=>handleCancelItem(orderId, lineId)} disabled={isPending} className="rounded-lg bg-[#DC2626] px-2 py-1 text-xs font-black text-white disabled:opacity-50">{isPending ? "..." : "Confirm"}</button>
-                      <button type="button" onClick={()=>{setCancelTarget(null); setCancelReason("");}} className="rounded-lg border border-[#E2E8F0] bg-white px-2 py-1 text-xs font-bold text-[#64748B]">✕</button>
+                      <button type="button" onClick={()=>{setCancelTarget(null); setCancelReason("");}} className="rounded-lg border border-[#E5E9EF] bg-white px-2 py-1 text-xs font-bold text-[#667085]">✕</button>
                     </div>
                   </div>
                 ) : (
                   <button type="button" onClick={()=>{setCancelTarget({orderId, lineId}); setCancelReason("");}} disabled={isPending} className="shrink-0 rounded-lg border border-[#FECACA] bg-white px-2 py-1 text-xs font-black text-[#DC2626] hover:bg-[#FEF2F2] disabled:opacity-50" title="Cancel this item">Cancel</button>
                 )
               ) : (
-                <span className="shrink-0 rounded-lg bg-[#F4F5F9] px-2 py-1 text-xs font-bold text-[#94A3B8]">Legacy</span>
+                <span className="shrink-0 rounded-lg bg-[#F3F5F7] px-2 py-1 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">Legacy</span>
               )
             ) : isCancelled ? (
               <span className="shrink-0 rounded-full bg-[#FECACA] px-2 py-1 text-xs font-black text-[#991B1B] dark:bg-[#7F1D1D] dark:text-white">Cancelled</span>
@@ -731,31 +731,31 @@ export default function KitchenDisplay({
       <article
         key={`ticket-${order._id}`}
         style={{ '--stagger-index': Math.min(idx, 12) }}
-        className={`  rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner ${
-          isNew ? 'ring-2 ring-[#FFD600]/40 dark:ring-[#FF5E00]/40' : ''
+        className={`  rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-4 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out   hover:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.08),0_10px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.55)]   active:shadow-inner ${
+          isNew ? 'ring-2 ring-[#FF5E00]/40 dark:ring-[#FF5E00]/40' : ''
         }`}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-2xl font-extrabold leading-none text-[#FFD600] dark:text-[#FF5E00]">
+            <p className="text-2xl font-extrabold leading-none text-[#FF5E00] dark:text-[#FF5E00]">
               {t('table')} {order.tableNumber}
             </p>
-            <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-1 text-sm text-[#667085] dark:text-[#94A3B8]">
               {t('waiterLabel')} {order.waiterName || 'Staff'}
             </p>
             {order.waiterNumber != null && (
-              <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-[#F4F5F9] dark:bg-[#12131A] px-2 py-0.5 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
+              <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-[#F3F5F7] dark:bg-[#12131A] px-2 py-0.5 text-xs font-bold text-[#667085] dark:text-[#94A3B8]">
                 👤 Waiter {order.waiterNumber}
               </p>
             )}
-            <p className="text-xs text-[#94A3B8]">{order.orderNumber}</p>
+            <p className="text-xs text-[#667085] dark:text-[#94A3B8]">{order.orderNumber}</p>
           </div>
           <div className="flex items-start gap-2">
             <div className="text-right">
               <p className={`text-2xl font-extrabold tabular-nums ${p.text}`}>
                 {fmtElapsed(elapsed)}
               </p>
-              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">{t('elapsed')}</p>
+              <p className="text-xs text-[#667085] dark:text-[#94A3B8]">{t('elapsed')}</p>
             </div>
           </div>
         </div>
@@ -768,7 +768,7 @@ export default function KitchenDisplay({
         )}
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">
             {stationShort} · {t('order')}
           </span>
           <span
@@ -787,7 +787,7 @@ export default function KitchenDisplay({
               disabled
               aria-live="polite"
               aria-label={`${stationShort} ${pendingLabel}`}
-              className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-base font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-70 disabled:cursor-not-allowed"
+              className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-3 text-base font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {pendingLabel}
             </button>
@@ -797,7 +797,7 @@ export default function KitchenDisplay({
                 <button
                   type="button"
                   onClick={() => updateOrder(order._id, 'PREPARING')}
-                  className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-base font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-3 text-base font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {t('startPrep')}
                 </button>
@@ -806,7 +806,7 @@ export default function KitchenDisplay({
                 <button
                   type="button"
                   onClick={() => updateOrder(order._id, 'READY', order.waiterInfo)}
-                  className="flex-1 rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] py-3 text-base font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] py-3 text-base font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {t('markReady')}
                 </button>
@@ -814,7 +814,7 @@ export default function KitchenDisplay({
             </>
           )}
           {stationStatus === 'READY' && !isPending && (
-            <div className="flex-1 rounded-xl border border-[#FFD600]/20 dark:border-[#FF5E00]/20 bg-[rgba(255,214,0,0.12)] dark:bg-[rgba(255,94,0,0.12)] py-3 text-center text-base font-black text-[#8A6D00] dark:text-[#FF8A3D]">
+            <div className="flex-1 rounded-xl border border-[#FF5E00]/20 dark:border-[#FF5E00]/20 bg-[rgba(255,94,0,0.12)] dark:bg-[rgba(255,94,0,0.12)] py-3 text-center text-base font-black text-[#344054] dark:text-[#FF8A3D]">
               {t('awaitingPickup')}
             </div>
           )}
@@ -825,8 +825,8 @@ export default function KitchenDisplay({
 
   if (!hasMounted) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F5F9] dark:bg-[#12131A] text-[#1E293B] dark:text-white">
-        <div className="font-bold text-[#FFD600] dark:text-[#FF5E00]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F3F5F7] dark:bg-[#12131A] text-[#17212B] dark:text-white">
+        <div className="font-bold text-[#FF5E00] dark:text-[#FF5E00]">
           Loading {title.split(' · ')[0]} Terminal…
         </div>
       </div>
@@ -834,38 +834,38 @@ export default function KitchenDisplay({
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] text-[#1E293B] dark:text-white">
+    <div className="min-h-screen bg-[#F3F5F7] dark:bg-[#12131A] text-[#17212B] dark:text-white">
       {/* AUTH-ARCH-6: explicit session-ended state. Blocks station actions
           until re-login (existing PinGuard flow). No credentials handled here,
           nothing auto-submitted, no order state touched. */}
       {sessionEnded && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/40 dark:bg-[#12131A]/80 px-4 py-6" role="alertdialog" aria-modal="true" aria-label="Session ended">
-          <div className="w-full max-w-sm rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 text-center shadow-[0_10px_25px_-5px_rgba(0,0,0,0.15)]">
-            <h2 className="text-lg font-extrabold tracking-tight text-[#1E293B] dark:text-white">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/40 dark:bg-[#12131A]/80 px-4 py-6" role="alertdialog" aria-modal="true" aria-label="Session ended">
+          <div className="w-full max-w-sm rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 text-center shadow-[0_10px_25px_-5px_rgba(0,0,0,0.15)]">
+            <h2 className="text-lg font-extrabold tracking-tight text-[#17212B] dark:text-white">
               Session ended
             </h2>
-            <p className="mt-2 text-sm font-medium text-[#64748B] dark:text-[#94A3B8]">
+            <p className="mt-2 text-sm font-medium text-[#667085] dark:text-[#94A3B8]">
               Please sign in again to continue.
             </p>
             <button
               type="button"
               onClick={signInAgain}
-              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
+              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
             >
               Sign in again
             </button>
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-30 bg-[#FFDC00] dark:bg-transparent border-b border-[#E2E8F0]/60 dark:border-transparent dark:border-none px-4 py-3 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-none backdrop-blur">
+      <header className="sticky top-0 z-30 bg-transparent dark:bg-transparent border-b border-transparent dark:border-transparent dark:border-none px-4 py-3 shadow-none dark:shadow-none backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ThemeToggleHome />
             <div>
-              <h1 className="text-xl font-extrabold tracking-wide text-[#1E293B] dark:text-white">
+              <h1 className="text-xl font-extrabold tracking-wide text-[#17212B] dark:text-white">
                 {title}
               </h1>
-              <p className="text-xs text-[#1E293B]/70 dark:text-[#94A3B8]">
+              <p className="text-xs text-[#17212B]/70 dark:text-[#94A3B8]">
                 {visibleOrders.length} {t('active')} ·{' '}
                 <span className={offline ? 'text-[#DC2626] dark:text-[#FF8A3D]' : 'text-[#15803D] dark:text-[#FF5E00]'}>
                   {offline ? t('reconnecting') : t('live')}
@@ -886,7 +886,7 @@ export default function KitchenDisplay({
           <div className="flex items-center gap-2">
             <Link
               href={workspaceHrefForKdsStation(station)}
-              className="rounded-xl border border-[#1E293B]/15 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
+              className="rounded-xl border border-[#17212B]/15 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 py-2 text-xs font-black uppercase tracking-wide text-[#17212B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"
             >
               {lang === 'am' ? 'ክምችት እና ሪሲፒ' : lang === 'om' ? 'Kuusaa fi Riisiippii' : 'Stock & Recipes'}
             </Link>
@@ -894,7 +894,7 @@ export default function KitchenDisplay({
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
-              className="rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 py-2 text-sm font-bold text-[#64748B] dark:text-[#94A3B8] shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
+              className="rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3 py-2 text-sm font-bold text-[#667085] dark:text-[#94A3B8] shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
             >
               {muted ? t('muted') : t('soundOn')}
             </button>
@@ -909,7 +909,7 @@ export default function KitchenDisplay({
               key={`view-${v.key}`}
               type="button"
               aria-pressed="true"
-              className="rounded-xl py-3 text-sm font-extrabold bg-[#FFD600] dark:bg-[#FF5E00] text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
+              className="rounded-xl py-3 text-sm font-extrabold bg-[#FF5E00] dark:bg-[#FF5E00] text-white dark:text-white shadow-sm transition-all duration-150 ease-out     active:shadow-inner"
             >
               {t(
                 station === 'DRINK'
@@ -956,14 +956,14 @@ export default function KitchenDisplay({
                   type="button"
                   onClick={() => setStatusFilter((current) => (current === card.status ? 'ALL' : card.status))}
                   aria-pressed={active}
-                  className={`rounded-2xl border p-3 text-center shadow-sm transition-all duration-150 ease-out active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] dark:focus-visible:ring-[#FF5E00] ${
+                  className={`rounded-2xl border p-3 text-center shadow-sm transition-all duration-150 ease-out active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E00] dark:focus-visible:ring-[#FF5E00] ${
                     active
-                      ? 'border-[#FFD600] dark:border-[#FF5E00] bg-[#FFD600]/10 dark:bg-[rgba(255,94,0,0.12)] ring-2 ring-[#FFD600] dark:ring-[#FF5E00]'
-                      : 'border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]'
+                      ? 'border-[#FF5E00] dark:border-[#FF5E00] bg-[#FF5E00]/10 dark:bg-[rgba(255,94,0,0.12)] ring-2 ring-[#FF5E00] dark:ring-[#FF5E00]'
+                      : 'border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24]'
                   }`}
                 >
-                  <p className="text-[10px] font-black uppercase tracking-widest text-[#64748B] dark:text-[#94A3B8]">{card.label}</p>
-                  <p className="mt-1 text-2xl font-black text-[#1E293B] dark:text-white">{card.count}</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-[#667085] dark:text-[#94A3B8]">{card.label}</p>
+                  <p className="mt-1 text-2xl font-black text-[#17212B] dark:text-white">{card.count}</p>
                 </button>
               );
             })}
@@ -1006,22 +1006,22 @@ export default function KitchenDisplay({
           (() => {
             const empty = emptyStateFor(station, t);
             return (
-              <div className="rounded-2xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-16 text-center text-sm text-[#64748B] dark:text-[#94A3B8] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+              <div className="rounded-2xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] py-16 text-center text-sm text-[#667085] dark:text-[#94A3B8] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
                 <span className="block text-3xl" aria-hidden="true">
                   {empty.glyph}
                 </span>
-                <span className="mt-3 block font-bold text-[#1E293B] dark:text-white">
+                <span className="mt-3 block font-bold text-[#17212B] dark:text-white">
                   {empty.title}
                 </span>
                 {visibleOrders.length === 0 ? (
-                  <span className="mt-1 block text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="mt-1 block text-xs text-[#667085] dark:text-[#94A3B8]">
                     {empty.sub}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setStatusFilter('ALL')}
-                    className="mt-3 rounded-full border border-[#E2E8F0] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8] shadow-sm transition-all duration-150 ease-out active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] dark:focus-visible:ring-[#FF5E00]"
+                    className="mt-3 rounded-full border border-[#E5E9EF] dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] px-4 py-2 text-xs font-bold text-[#667085] dark:text-[#94A3B8] shadow-sm transition-all duration-150 ease-out active:shadow-inner focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5E00] dark:focus-visible:ring-[#FF5E00]"
                   >
                     {t('allOrders')}
                   </button>

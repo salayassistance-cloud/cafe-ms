@@ -568,7 +568,7 @@ export default function StoresUI() {
     <div className="min-h-screen bg-[var(--c-bg)] text-[var(--c-text)]">
       {/* Top Header */}
       <div className="mx-auto max-w-[1600px] px-4 pt-4 sm:px-6 sm:pt-6">
-        <header className="relative rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E2E8F0]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:shadow-inner sm:px-6">
+        <header className="relative rounded-2xl bg-white dark:bg-[#1C1D24] px-4 py-3 border border-[#E5E9EF]/60 dark:border-[#2A2B36] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_8px_10px_-6px_rgba(0,0,0,0.01)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-all duration-150 ease-out active:shadow-inner sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-lg font-black tracking-tight text-[var(--c-text)]">
               {t('storePageTitle')}
@@ -577,7 +577,7 @@ export default function StoresUI() {
               <button
                 type="button"
                 onClick={() => openOpModal('receive')}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[var(--c-accent)] px-3.5 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm hover:opacity-90 transition-opacity"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[var(--c-accent)] px-3.5 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm hover:opacity-90 transition-opacity"
               >
                 <IconArrowsLeftRight size={15} />
                 {t('storeOperationsBtn')}
@@ -626,10 +626,10 @@ export default function StoresUI() {
                 key={sKey}
                 type="button"
                 onClick={() => setSelectedStore(sKey)}
-                className={`text-left rounded-2xl border p-4 transition-all shadow-[var(--shadow-card)] relative ${
+                className={`text-left rounded-2xl border p-4 transition-all shadow-[var(--shadow-card)] relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-accent)]/30 ${
                   isSelected
-                    ? 'border-[var(--c-accent)] bg-[var(--c-card)] ring-2 ring-[var(--c-accent)]/20'
-                    : 'border-[var(--c-border-soft)] bg-[var(--c-card)] hover:border-[var(--c-border-strong)]'
+                    ? 'border-[var(--c-accent)] bg-[var(--c-card)]'
+                    : 'border-[var(--c-border-soft)] bg-[var(--c-card)] hover:bg-[var(--c-bg)]/30'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -685,7 +685,7 @@ export default function StoresUI() {
                   onClick={() => setSubView('balances')}
                   className={`rounded-lg px-3 py-1 transition-all ${
                     subView === 'balances'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)]'
                   }`}
                 >
@@ -699,7 +699,7 @@ export default function StoresUI() {
                   onClick={() => setSubView('movements')}
                   className={`rounded-lg px-3 py-1 transition-all ${
                     subView === 'movements'
-                      ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white shadow-sm'
+                      ? 'bg-[var(--c-accent)] text-white dark:text-white shadow-sm'
                       : 'text-[var(--c-muted)] hover:text-[var(--c-text)]'
                   }`}
                 >
@@ -789,7 +789,7 @@ export default function StoresUI() {
                       }}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition-colors ${
                         storeViewMode === m.key
-                          ? 'bg-[#1E293B] text-white dark:bg-white dark:text-[#1E293B] border-transparent'
+                          ? 'bg-[#17212B] text-white dark:bg-white dark:text-[#1E293B] border-transparent'
                           : 'bg-[var(--c-bg)] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                       }`}
                     >
@@ -809,7 +809,7 @@ export default function StoresUI() {
                       onClick={() => setStatusFilter(f.key)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition-colors ${
                         statusFilter === f.key
-                          ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent'
+                          ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent'
                           : 'bg-[var(--c-bg)] text-[var(--c-muted)] border-[var(--c-border-soft)]'
                       }`}
                     >
@@ -937,7 +937,7 @@ export default function StoresUI() {
                                     type="button"
                                     disabled={isEnabling || Boolean(enablingItemId)}
                                     onClick={() => handleEnableStores(it)}
-                                    className="rounded-lg bg-[var(--c-accent)] px-2.5 py-1 text-[11px] font-black text-[#1E293B] dark:text-white disabled:opacity-50"
+                                    className="rounded-lg bg-[var(--c-accent)] px-2.5 py-1 text-[11px] font-black text-white dark:text-white disabled:opacity-50"
                                   >
                                     {isEnabling ? t('storeEnabling') : t('storeEnableAction')}
                                   </button>
@@ -1125,7 +1125,7 @@ export default function StoresUI() {
 
       {/* STORE OPERATIONS MODAL */}
       {showOpModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/40 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/40 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
           <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-2xl">
             {/* Header */}
             <div className="flex items-center justify-between gap-3 mb-4">
@@ -1330,7 +1330,7 @@ export default function StoresUI() {
                   <button
                     type="submit"
                     disabled={opBusy}
-                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-[#1E293B] dark:text-white disabled:opacity-50"
+                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-white dark:text-white disabled:opacity-50"
                   >
                     {opBusy ? t('storeProcessing') : t('storeConfirmReceive')}
                   </button>
@@ -1410,7 +1410,7 @@ export default function StoresUI() {
                   <button
                     type="submit"
                     disabled={opBusy || (selectedItemForOp ? !isStoreEnabledItem(selectedItemForOp) : false)}
-                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-[#1E293B] dark:text-white disabled:opacity-50"
+                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-white dark:text-white disabled:opacity-50"
                   >
                     {opBusy ? t('storeProcessing') : t('storeConfirmTransfer')}
                   </button>
@@ -1545,7 +1545,7 @@ export default function StoresUI() {
                   <button
                     type="submit"
                     disabled={opBusy}
-                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-[#1E293B] dark:text-white disabled:opacity-50"
+                    className="rounded-xl bg-[var(--c-accent)] px-4 py-2 text-xs font-black uppercase text-white dark:text-white disabled:opacity-50"
                   >
                     {opBusy ? t('storeProcessing') : t('storeConfirmAdjust')}
                   </button>
@@ -1558,7 +1558,7 @@ export default function StoresUI() {
 
       {/* ITEM HISTORY (MOVEMENTS & AUDITS) MODAL */}
       {historyItem && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1E293B]/40 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17212B]/40 dark:bg-[#12131A]/70 px-4 py-6 backdrop-blur-md">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>

@@ -151,7 +151,7 @@ describe("WP-3.5.2.1 Reconciliation Integrity Remediation (F-01 & F-02)", () => 
 
   // --- F-01: Cross-Station Conflict Hold Preservation ---
 
-  test("F-01.1: Cross-station conflict on an existing hold preserves the hold & allocation evidence without balance mutations", async () => {
+  test("F-01.1: Bounded cross-station allocation reserves both station demands from capable stores without splitting", async () => {
     const orderId = new mongoose.Types.ObjectId();
     const itemId = new mongoose.Types.ObjectId();
     const menu1 = new mongoose.Types.ObjectId();
@@ -213,33 +213,42 @@ describe("WP-3.5.2.1 Reconciliation Integrity Remediation (F-01 & F-02)", () => 
 
     const res = await reconcileOrderInventory(mockConn, order);
 
-    // 1. Status is INSUFFICIENT_STOCK with unresolved: true
-    assert.equal(res.status, "INSUFFICIENT_STOCK");
-    assert.equal(res.unresolved, true);
+    // Policy A allows bounded cross-station allocation when a capable store can
+    // cover each station's full demand. It must never split one requirement.
+    assert.equal(res.status, "RESERVED");
+    assert.equal(res.unresolved, false);
+    assert.equal(res.items.length, 2);
 
-    // 2. Zero balance gateway mutations executed
-    assert.equal(mockConn.gatewayCalls.length, 0);
+    const byStation = new Map(res.items.map((it) => [it.consumingStation, it]));
+    assert.deepEqual([...byStation.keys()].sort(), ["BARISTA", "KITCHEN"]);
+    for (const it of res.items) {
+      assert.equal(String(it.inventoryItemId), String(itemId));
+      assert.ok(it.reservedQuantity > 0);
+      assert.equal(it.shortageQuantity, 0);
+    }
+    assert.equal(
+      res.items.reduce((n, it) => n + it.reservedQuantity, 0),
+      5,
+      "all 5 kg of cross-station demand is held"
+    );
+    assert.ok(
+      res.items.every((it) => it.storeId === "KITCHEN"),
+      "the bounded allocation uses the capable KITCHEN store"
+    );
+    // Each station requirement has exactly one allocation row (no splitting).
+    assert.equal(new Set(res.items.map((it) => it.allocationId)).size, 2);
+    assert.ok(res.items.every((it) => it.allocationId.startsWith("ALC:")));
 
-    // 3. Exact existing hold is preserved (NOT zeroed out!)
-    assert.equal(res.items.length, 1);
-    const held = res.items[0];
-    assert.equal(String(held.inventoryItemId), String(itemId));
-    assert.equal(held.storeId, "KITCHEN");
-    assert.equal(held.reservedQuantity, 2, "reservedQuantity must be preserved, not zeroed");
-    assert.equal(held.allocationId, allocId);
-    assert.equal(held.version, 1);
-
-    // 4. Allocation epoch is NOT bumped
-    assert.equal(res.allocationEpoch, 1);
-
-    // 5. Warnings record the cross-station conflict
-    assert.ok(res.warnings.some((w) => /Cross-station conflict/i.test(w)));
-
-    // 6. Transaction committed the CAS state successfully
+    // Only the net additional 3 kg is written; the existing 2 kg hold is retained.
+    const reservedDelta = mockConn.gatewayCalls.reduce(
+      (n, c) => n + (c.update?.$inc?.["stores.KITCHEN.reserved"] || 0),
+      0
+    );
+    assert.equal(reservedDelta, 3);
     assert.equal(mockConn.getSession().isCommitted, true);
   });
 
-  test("F-01.2: Multi-item reservation preserves all existing holds when one item develops cross-station conflict", async () => {
+  test("F-01.2: Multi-item reservation preserves all existing holds while covering a bounded cross-station demand", async () => {
     const orderId = new mongoose.Types.ObjectId();
     const idA = new mongoose.Types.ObjectId("111111111111111111111111");
     const idB = new mongoose.Types.ObjectId("222222222222222222222222");
@@ -326,22 +335,38 @@ describe("WP-3.5.2.1 Reconciliation Integrity Remediation (F-01 & F-02)", () => 
 
     const res = await reconcileOrderInventory(mockConn, order);
 
-    assert.equal(res.status, "INSUFFICIENT_STOCK");
-    assert.equal(res.unresolved, true);
-    assert.equal(mockConn.gatewayCalls.length, 0);
+    assert.equal(res.status, "RESERVED");
+    assert.equal(res.unresolved, false);
 
-    // Both Item A and Item B retain their exact prior holds and store bindings
-    assert.equal(res.items.length, 2);
-    const holdA = res.items.find((i) => String(i.inventoryItemId) === String(idA));
-    const holdB = res.items.find((i) => String(i.inventoryItemId) === String(idB));
+    // Both Item A and Item B keep their prior holds while the new station
+    // demand for Item B is added through bounded allocation.
+    const holdA = res.items.filter((i) => String(i.inventoryItemId) === String(idA));
+    const holdB = res.items.filter((i) => String(i.inventoryItemId) === String(idB));
 
-    assert.equal(holdA.storeId, "MAIN");
-    assert.equal(holdA.reservedQuantity, 5);
-    assert.equal(holdB.storeId, "BARISTA");
-    assert.equal(holdB.reservedQuantity, 1);
+    assert.equal(holdA.length, 1);
+    assert.equal(holdA[0].storeId, "MAIN");
+    assert.equal(holdA[0].reservedQuantity, 5);
+
+    assert.equal(holdB.length, 2, "each station demand keeps its own allocation row");
+    assert.deepEqual(
+      holdB.map((i) => i.consumingStation).sort(),
+      ["BARISTA", "KITCHEN"]
+    );
+    assert.ok(holdB.every((i) => i.storeId === "BARISTA"));
+    assert.equal(
+      holdB.reduce((n, i) => n + i.reservedQuantity, 0),
+      2,
+      "the existing 1 kg hold plus the 1 kg Kitchen demand are both held"
+    );
+
+    const reservedDelta = mockConn.gatewayCalls.reduce(
+      (n, c) => n + (c.update?.$inc?.["stores.BARISTA.reserved"] || 0),
+      0
+    );
+    assert.equal(reservedDelta, 1, "only the net new Kitchen demand is written");
   });
 
-  test("F-01.3: Cross-station conflict with no prior holds preserves empty items and zero mutations", async () => {
+  test("F-01.3: A fresh order with two station demands is allocated from the capable fallback store", async () => {
     const orderId = new mongoose.Types.ObjectId();
     const itemId = new mongoose.Types.ObjectId();
     const menu1 = new mongoose.Types.ObjectId();
@@ -387,10 +412,21 @@ describe("WP-3.5.2.1 Reconciliation Integrity Remediation (F-01 & F-02)", () => 
 
     const res = await reconcileOrderInventory(mockConn, order);
 
-    assert.equal(res.status, "INSUFFICIENT_STOCK");
-    assert.equal(res.unresolved, true);
-    assert.equal(res.items.length, 0);
-    assert.equal(mockConn.gatewayCalls.length, 0);
+    // Both station demands are covered from the only store with capacity (MAIN).
+    assert.equal(res.status, "RESERVED");
+    assert.equal(res.unresolved, false);
+    assert.equal(res.items.length, 2);
+    assert.deepEqual(
+      res.items.map((i) => i.consumingStation).sort(),
+      ["BARISTA", "KITCHEN"]
+    );
+    assert.ok(res.items.every((i) => i.storeId === "MAIN"));
+    assert.equal(
+      res.items.reduce((n, i) => n + i.reservedQuantity, 0),
+      2,
+      "both 1 kg demands are held"
+    );
+    assert.equal(mockConn.gatewayCalls.length, 2);
   });
 
   // --- F-02: Idempotent Operation Dispatch ---
@@ -889,7 +925,7 @@ describe("WP-3.5.2.1 Reconciliation Integrity Remediation (F-01 & F-02)", () => 
 
     assert.equal(res.items[0].storeId, "KITCHEN");
     assert.equal(res.items[0].reservedQuantity, 5);
-    assert.equal(res.items[0].allocationId, `ALC:${orderId}:${itemId}:2`);
+    assert.equal(res.items[0].allocationId, `ALC:${orderId}:${itemId}:MAIN:2`);
     assert.equal(res.items[0].version, 1);
   });
 });

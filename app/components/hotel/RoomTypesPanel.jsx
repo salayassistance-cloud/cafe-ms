@@ -217,10 +217,10 @@ export default function RoomTypesPanel({ request, notify, canManage }) {
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+        <div className="overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
           <table className="w-full min-w-[720px] text-left text-sm">
             <caption className="sr-only">{t("types.caption")}</caption>
-            <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+            <thead className="bg-[#F3F5F7] text-[11px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("types.colRoomType")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("types.colCapacity")}</th>
@@ -229,7 +229,7 @@ export default function RoomTypesPanel({ request, notify, canManage }) {
                 <th scope="col" className="px-4 py-2.5 text-right font-extrabold">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+            <tbody className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
               {loading ? (
                 <LoadingRow label={t("common.loadingRoomTypes")} colSpan={5} />
               ) : items.length === 0 ? (
@@ -253,8 +253,8 @@ export default function RoomTypesPanel({ request, notify, canManage }) {
                 items.map((roomType) => (
                   <tr key={roomType.id} className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60">
                     <td className="px-4 py-3">
-                      <p className="font-extrabold text-[#1E293B] dark:text-white">{roomType.name}</p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="font-extrabold text-[#17212B] dark:text-white">{roomType.name}</p>
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {roomType.code}
                         {amenityText(roomType.amenities)
                           ? ` · ${
@@ -265,10 +265,10 @@ export default function RoomTypesPanel({ request, notify, canManage }) {
                           : ""}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-[#1E293B] dark:text-white">
+                    <td className="px-4 py-3 text-sm font-semibold text-[#17212B] dark:text-white">
                       {roomType.capacity} {t("common.guestsUnit")}
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-[#1E293B] dark:text-white">
+                    <td className="px-4 py-3 text-sm font-semibold text-[#17212B] dark:text-white">
                       {formatMoney(roomType.baseNightlyRate)} {t("common.perNight")}
                     </td>
                     <td className="px-4 py-3">
@@ -314,7 +314,7 @@ export default function RoomTypesPanel({ request, notify, canManage }) {
                             )}
                           </>
                         ) : (
-                          <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                             {t("common.readOnlyManager")}
                           </span>
                         )}

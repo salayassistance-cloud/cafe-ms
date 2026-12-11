@@ -11,14 +11,15 @@
    ============================================================ */
 
 @theme {
-  /* Light palette */
-  --color-light-bg: #F4F5F9;
-  --color-light-header: #FFDC00;
-  --color-light-header-2: #FACC15;
-  --color-light-card: #FFFFFF;
-  --color-light-accent: #FFD600;
-  --color-light-text: #1E293B;
-  --color-light-muted: #64748B;
+  /* Light palette — Soft Enterprise White */
+  --color-light-bg: #F3F5F7;
+  --color-light-header: #FF5E00;
+  --color-light-header-2: #FF5E00;
+  --color-light-card: #FAFBFC;
+  --color-light-elevated: #FFFFFF;
+  --color-light-accent: #FF5E00;
+  --color-light-text: #17212B;
+  --color-light-muted: #667085;
 
   /* Dark palette */
   --color-dark-bg: #12131A;
@@ -29,7 +30,7 @@
   --color-dark-muted: #94A3B8;
 
   /* Borders */
-  --color-border-light: #E2E8F0;
+  --color-border-light: #E5E9EF;
   --color-border-dark: #2A2B36;
 
   --radius-card: 24px;
@@ -37,65 +38,98 @@
   --animate-stagger-up: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* ---------- LIGHT (base) ---------- */
+@theme inline {
+  --font-sans: var(--font-app);
+}
+
+:root,
+html[lang="am"] {
+  --font-app:
+    var(--font-ethiopic),
+    var(--font-barlow-semi-condensed),
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans Ethiopic",
+    "Noto Sans",
+    sans-serif;
+}
+
+html[lang="en"],
+html[lang="om"] {
+  --font-app:
+    var(--font-barlow-semi-condensed),
+    var(--font-ethiopic),
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans Ethiopic",
+    "Noto Sans",
+    sans-serif;
+}
+
+/* ---------- LIGHT (base) — Soft Enterprise White ---------- */
 :root {
   color-scheme: light;
 
-  --c-bg: #F4F5F9;
-  --c-surface: #FFFFFF;
-  --c-header: #FFDC00;
-  --c-header-2: #FACC15;
-  --c-card: #FFFFFF;
-  --c-accent: #FFD600;
-  --c-accent-strong: #FACC15;
-  --c-text: #1E293B;
-  --c-muted: #64748B;
-  --c-faint: rgba(100, 116, 139, 0.55);
-  --c-border: #E2E8F0;
-  --c-border-soft: rgba(226, 232, 240, 0.6);
-  --c-badge-bg: rgba(255, 214, 0, 0.14);
-  --c-badge-text: #1E293B;
+  --c-bg: #F3F5F7;
+  --c-surface: #FAFBFC;
+  --c-elevated: #FFFFFF;
+  --c-header: #FF5E00;
+  --c-header-2: #FF5E00;
+  --c-card: #FAFBFC;
+  --c-accent: #FF5E00;
+  --c-accent-strong: #FF5E00;
+  --c-text: #17212B;
+  --c-muted: #667085;
+  --c-faint: rgba(102, 112, 133, 0.65);
+  --c-border: #E5E9EF;
+  --c-border-soft: rgba(229, 233, 239, 0.85);
+  --c-badge-bg: rgba(255, 94, 0, 0.14);
+  --c-badge-text: #17212B;
   --c-scrollbar-thumb: #CBD5E1;
   --c-scrollbar-thumb-hover: #94A3B8;
 
-  --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-  --shadow-card-hover: 0 14px 30px -5px rgba(0, 0, 0, 0.08), 0 10px 12px -6px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 16px -4px rgba(23, 33, 43, 0.06), 0 2px 6px -2px rgba(23, 33, 43, 0.03);
+  --shadow-card-hover: 0 10px 24px -5px rgba(23, 33, 43, 0.08), 0 4px 10px -4px rgba(23, 33, 43, 0.04);
   --shadow-float: var(--shadow-card);
 
   /* HMS / Manager compatibility — map to light tokens */
-  --hms-bg: #F4F5F9;
-  --hms-surface: #FFFFFF;
-  --hms-soft: rgba(255, 214, 0, 0.10);
-  --hms-border: #E2E8F0;
-  --hms-border-soft: rgba(226, 232, 240, 0.6);
-  --hms-text: #1E293B;
-  --hms-muted: #64748B;
-  --hms-axis: #64748B;
+  --hms-bg: #F3F5F7;
+  --hms-surface: #FAFBFC;
+  --hms-soft: rgba(255, 94, 0, 0.12);
+  --hms-border: #E5E9EF;
+  --hms-border-soft: rgba(229, 233, 239, 0.85);
+  --hms-text: #17212B;
+  --hms-muted: #667085;
+  --hms-axis: #667085;
   --hms-btn: #FFFFFF;
-  --hms-btn-hover: #F8FAFC;
-  --hms-track: #E2E8F0;
-  --hms-grid: rgba(226, 232, 240, 0.9);
-  --hms-line: #FFD600;
-  --hms-drink: #FFD600;
-  --hms-drink-2: #FACC15;
-  --hms-other: rgba(255, 214, 0, 0.14);
-  --hms-other-2: rgba(255, 214, 0, 0.28);
-  --hms-other-text: #1E293B;
-  --hms-badge-bg: rgba(255, 214, 0, 0.14);
-  --hms-glow-a: rgba(255, 214, 0, 0.06);
-  --hms-glow-b: rgba(244, 245, 249, 0.6);
+  --hms-btn-hover: #F3F5F7;
+  --hms-track: #E5E9EF;
+  --hms-grid: rgba(229, 233, 239, 0.9);
+  --hms-line: #FF5E00;
+  --hms-drink: #FF5E00;
+  --hms-drink-2: #FF5E00;
+  --hms-other: rgba(255, 94, 0, 0.14);
+  --hms-other-2: rgba(255, 94, 0, 0.28);
+  --hms-other-text: #17212B;
+  --hms-badge-bg: rgba(255, 94, 0, 0.14);
+  --hms-glow-a: rgba(255, 94, 0, 0.06);
+  --hms-glow-b: rgba(243, 245, 247, 0.6);
   --hms-card-shadow: var(--shadow-card);
   --hms-btn-shadow: var(--shadow-card);
 
   /* legacy brand aliases (kept for compat, resolve to new palette) */
-  --color-brand-gold: #FFD600;
-  --color-brand-dark: #1E293B;
+  --color-brand-gold: #FF5E00;
+  --color-brand-dark: #17212B;
   --color-brand-white: #FFFFFF;
-  --color-brand-gray: #64748B;
-  --color-voyage-gold: #FFD600;
-  --color-voyage-dark: #1E293B;
+  --color-brand-gray: #667085;
+  --color-voyage-gold: #FF5E00;
+  --color-voyage-dark: #17212B;
   --color-voyage-white: #FFFFFF;
-  --color-voyage-gray: #64748B;
+  --color-voyage-gray: #667085;
 }
 
 /* ---------- DARK ---------- */
@@ -137,7 +171,7 @@ html.dark {
   --hms-grid: rgba(42, 43, 54, 0.9);
   --hms-line: #FF5E00;
   --hms-drink: #FF5E00;
-  --hms-drink-2: #F97316;
+  --hms-drink-2: #FF5E00;
   --hms-other: rgba(255, 94, 0, 0.14);
   --hms-other-2: rgba(255, 94, 0, 0.28);
   --hms-other-text: #FFFFFF;
@@ -165,14 +199,7 @@ body {
   color: var(--c-text);
   margin: 0;
   padding: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Noto Sans Ethiopic",
-    "Noto Sans",
-    sans-serif;
+  font-family: var(--font-app);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }

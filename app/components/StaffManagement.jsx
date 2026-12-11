@@ -53,14 +53,14 @@ const INDIVIDUAL_ROLES = ['WAITER', 'CASHIER', 'RECEPTION'];
 
 function roleBadgeCls(role) {
   const r = String(role).toUpperCase();
-  if (r === 'MANAGER') return 'bg-[#1E293B] text-white dark:bg-white dark:text-[#12131A]';
+  if (r === 'MANAGER') return 'bg-[#17212B] text-white dark:bg-white dark:text-[#12131A]';
   if (r === 'CASHIER') return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A] dark:bg-[#7C2D12] dark:text-[#FDBA74] dark:border-[#7C2D12]';
   if (r === 'RECEPTION') return 'bg-[#ECFEFF] text-[#0E7490] border-[#A5F3FC] dark:bg-[#083344] dark:text-[#67E8F9] dark:border-[#155E75]';
-  if (r === 'WAITER') return 'bg-[#FFD600]/20 text-[#8A6D00] border-[#FFD600]/30 dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D] dark:border-[#FF5E00]/20';
+  if (r === 'WAITER') return 'bg-[#FF5E00]/20 text-[#344054] border-[#FF5E00]/30 dark:bg-[rgba(255,94,0,0.12)] dark:text-[#FF8A3D] dark:border-[#FF5E00]/20';
   if (r === 'KITCHEN') return 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] dark:bg-[rgba(16,185,129,0.12)] dark:text-[#6EE7B7] dark:border-[#10B981]/20';
   if (r === 'BARISTA') return 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE] dark:bg-[#1E1B4B] dark:text-[#A5B4FC] dark:border-[#3730A3]';
   if (r === 'HOT_DRINK') return 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA] dark:bg-[#431407] dark:text-[#FDBA74] dark:border-[#7C2D12]';
-  return 'bg-[#F4F5F9] text-[#64748B] border-[var(--c-border-soft)]';
+  return 'bg-[#F3F5F7] text-[#667085] border-[var(--c-border-soft)]';
 }
 
 function statusBadge(isActive) {
@@ -489,7 +489,7 @@ export default function StaffManagement() {
                   type="button"
                   onClick={() => setPreset(p.key)}
                   aria-pressed={active}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black border transition-all duration-150 ease-out active:shadow-inner ${active ? 'bg-[var(--c-accent)] text-[#1E293B] dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'}`}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black border transition-all duration-150 ease-out active:shadow-inner ${active ? 'bg-[var(--c-accent)] text-white dark:text-white border-transparent shadow-sm' : 'bg-white dark:bg-[#12131A] text-[var(--c-muted)] border-[var(--c-border-soft)]'}`}
                 >
                   {p.label}
                 </button>
@@ -520,7 +520,7 @@ export default function StaffManagement() {
             <button
               type="button"
               onClick={() => { setShowAdd((v) => !v); setAddError(''); }}
-              className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm"
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm"
             >
               <IconUserPlus size={16} className="mr-1.5 h-4 w-4" /> {showAdd ? t('close') : t('staffAddStaff')}
             </button>
@@ -557,7 +557,7 @@ export default function StaffManagement() {
               </div>
               <p className="sm:col-span-2 text-[11px] font-medium text-[var(--c-muted)]">Choose a 4-digit numeric PIN.</p>
               <div className="sm:col-span-2 flex items-center gap-2">
-                <button type="submit" disabled={addBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{addBusy ? t('staffLoading') : t('staffCreateAccount')}</button>
+                <button type="submit" disabled={addBusy} className="inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{addBusy ? t('staffLoading') : t('staffCreateAccount')}</button>
                 <button type="button" onClick={() => { setShowAdd(false); setAddError(''); }} className="inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('staffCancel')}</button>
                 {addError && <span className="text-xs font-semibold text-[#DC2626]">{addError}</span>}
               </div>
@@ -646,7 +646,7 @@ export default function StaffManagement() {
                         <td className="px-4 py-3.5">
                           <div className="flex justify-end gap-1.5">
                             {s.role === 'WAITER' && (
-                              <button type="button" onClick={() => setSelectedWaiter(s)} className="inline-flex h-7 items-center justify-center rounded-lg bg-[var(--c-accent)] px-2.5 text-xs font-black text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"><IconEye size={14} className="mr-1 h-3.5 w-3.5" />{t('staffDetails')}</button>
+                              <button type="button" onClick={() => setSelectedWaiter(s)} className="inline-flex h-7 items-center justify-center rounded-lg bg-[var(--c-accent)] px-2.5 text-xs font-black text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner"><IconEye size={14} className="mr-1 h-3.5 w-3.5" />{t('staffDetails')}</button>
                             )}
                             <button type="button" onClick={() => openEdit(s)} className="inline-flex h-7 items-center justify-center rounded-lg border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-2.5 text-xs font-bold text-[var(--c-muted)]"><IconEdit size={14} className="mr-1 h-3.5 w-3.5" />{t('edit')}</button>
                             <button type="button" onClick={() => setPinTarget(s)} className="inline-flex h-7 items-center justify-center rounded-lg border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-2.5 text-xs font-bold text-[var(--c-muted)]"><IconKey size={14} className="mr-1 h-3.5 w-3.5" />{t('staffPin')}</button>
@@ -699,7 +699,7 @@ export default function StaffManagement() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {s.role === 'WAITER' && (
-                        <button type="button" onClick={() => setSelectedWaiter(s)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black text-[#1E293B] dark:text-white shadow-sm"><IconEye size={16} className="mr-1.5 h-4 w-4" />{t('staffDetails')}</button>
+                        <button type="button" onClick={() => setSelectedWaiter(s)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-3 text-xs font-black text-white dark:text-white shadow-sm"><IconEye size={16} className="mr-1.5 h-4 w-4" />{t('staffDetails')}</button>
                       )}
                       <button type="button" onClick={() => openEdit(s)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)]"><IconEdit size={16} className="mr-1.5 h-4 w-4" />{t('edit')}</button>
                       <button type="button" onClick={() => setPinTarget(s)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-3 text-xs font-bold text-[var(--c-muted)]"><IconKey size={16} className="mr-1.5 h-4 w-4" />{t('staffPin')}</button>
@@ -721,8 +721,8 @@ export default function StaffManagement() {
         {/* Waiter Details — KPIs, payment breakdown, item table, order history */}
         {selectedWaiter && (
           <div className="fixed inset-0 z-50 flex" onClick={(e) => { if (e.target === e.currentTarget) setSelectedWaiter(null); }}>
-            <div className="flex-1 bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm" onClick={() => setSelectedWaiter(null)} />
-            <div className="flex h-full w-[96%] max-w-3xl flex-col border-l border-[var(--c-border-soft)] bg-[#F4F5F9] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div className="flex-1 bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm" onClick={() => setSelectedWaiter(null)} />
+            <div className="flex h-full w-[96%] max-w-3xl flex-col border-l border-[var(--c-border-soft)] bg-[#F3F5F7] dark:bg-[#12131A] shadow-[0_12px_30px_rgba(0,0,0,0.45)] overflow-hidden">
               <div className="flex items-center justify-between border-b border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] px-4 py-4">
                 <div className="min-w-0">
                   <h2 className="truncate text-base font-black text-[var(--c-text)]">{selectedWaiter.name}</h2>
@@ -732,7 +732,7 @@ export default function StaffManagement() {
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${statusBadge(selectedWaiter.isActive)}`}>{selectedWaiter.isActive ? t('staffActive') : t('staffDisabled')}</span>
                   </div>
                 </div>
-                <button type="button" onClick={() => setSelectedWaiter(null)} className="shrink-0 rounded-full border border-[var(--c-border-soft)] bg-[#F4F5F9] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[var(--c-muted)]">✕ {t('staffClose')}</button>
+                <button type="button" onClick={() => setSelectedWaiter(null)} className="shrink-0 rounded-full border border-[var(--c-border-soft)] bg-[#F3F5F7] dark:bg-[#12131A] px-3 py-1 text-sm font-bold text-[var(--c-muted)]">✕ {t('staffClose')}</button>
               </div>
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
                 {detailLoading ? (
@@ -912,7 +912,7 @@ export default function StaffManagement() {
 
         {/* Edit modal */}
         {editStaff && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setEditStaff(null); }}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setEditStaff(null); }}>
             <form onSubmit={handleEdit} className="w-full max-w-md rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
               <h3 className="text-base font-black text-[var(--c-text)]">{t('staffEditStaff')}</h3>
               <p className="mt-1 text-xs font-medium text-[var(--c-muted)]">{editStaff.role} {editStaff.isActive ? t('staffActive') : t('staffDisabled')}</p>
@@ -926,7 +926,7 @@ export default function StaffManagement() {
               </label>
               {editError && <p className="mt-3 text-xs font-semibold text-[#DC2626]">{editError}</p>}
               <div className="mt-4 flex gap-2">
-                <button type="submit" disabled={editBusy} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{editBusy ? t('staffLoading') : t('staffSave')}</button>
+                <button type="submit" disabled={editBusy} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{editBusy ? t('staffLoading') : t('staffSave')}</button>
                 <button type="button" onClick={() => setEditStaff(null)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('staffCancel')}</button>
               </div>
             </form>
@@ -935,7 +935,7 @@ export default function StaffManagement() {
 
         {/* Disable/Enable confirm */}
         {toggleTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setToggleTarget(null); }}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setToggleTarget(null); }}>
             <div className="w-full max-w-md rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
               <h3 className="text-base font-black text-[var(--c-text)]">{toggleTarget.isActive ? t('staffDisable') : t('staffEnable')}</h3>
               <p className="mt-2 text-sm font-medium text-[var(--c-muted)]">
@@ -955,7 +955,7 @@ export default function StaffManagement() {
 
         {/* PIN reset */}
         {pinTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setPinTarget(null); }}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17212B]/20 dark:bg-[#12131A]/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setPinTarget(null); }}>
             <form onSubmit={handlePinReset} className="w-full max-w-md rounded-2xl border border-[var(--c-border-soft)] bg-white dark:bg-[#1C1D24] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
               <h3 className="text-base font-black text-[var(--c-text)]">{t('staffResetPin')} {pinTarget.name}</h3>
               <label className="mt-4 block">
@@ -974,7 +974,7 @@ export default function StaffManagement() {
               </div>
               {pinError && <p className="mt-3 text-xs font-semibold text-[#DC2626]">{pinError}</p>}
               <div className="mt-4 flex gap-2">
-                <button type="submit" disabled={pinBusy} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm disabled:opacity-50">{pinBusy ? t('staffLoading') : t('staffResetPin')}</button>
+                <button type="submit" disabled={pinBusy} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[var(--c-accent)] px-4 text-xs font-black uppercase tracking-wide text-white dark:text-white shadow-sm disabled:opacity-50">{pinBusy ? t('staffLoading') : t('staffResetPin')}</button>
                 <button type="button" onClick={() => setPinTarget(null)} className="flex-1 inline-flex h-9 items-center justify-center rounded-xl border border-[var(--c-border-soft)] bg-white dark:bg-[#12131A] px-4 text-xs font-bold text-[var(--c-muted)]">{t('staffCancel')}</button>
               </div>
             </form>

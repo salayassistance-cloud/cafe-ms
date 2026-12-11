@@ -73,7 +73,12 @@ describe('KDS single-flight station polling', () => {
 
   test('a confirmed transition triggers a prompt, coalesced refresh', () => {
     const lf = board.replace(/\r\n/g, '\n');
-    assert.ok(lf.includes('scheduleRefresh();\n    } catch (err) {'));
+    // A PATCH response that omits the authoritative order falls back to the
+    // coalesced refresh; a genuine server-state conflict also reconciles once.
+    assert.ok(
+      lf.includes('// Fallback reconcile only if PATCH response omitted the authoritative order\n        scheduleRefresh();')
+    );
+    assert.ok(lf.includes('scheduleRefresh();\n      } else {'));
   });
 
   test('optimistic actions still show in-flight labels, never saved state', () => {

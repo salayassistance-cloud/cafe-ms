@@ -11,17 +11,45 @@ import { SITE_CONFIG } from "@/lib/constants";
 // element also carries suppressHydrationWarning because React does not manage
 // this class attribute (it is set here, pre-hydration).
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('hotel_theme');if(t!=='light'&&t!=='dark'){t='dark';}var d=document.documentElement;if(t==='dark'){d.classList.add('dark');}else{d.classList.remove('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;
+const LANG_INIT_SCRIPT = `(function(){try{var l=localStorage.getItem('hms_lang');if(l!=='am'&&l!=='en'&&l!=='om'){l='am';}document.documentElement.lang=l;}catch(e){document.documentElement.lang='am';}})();`;
 
-// Geist is vendored locally (app/fonts/geist-latin.woff2, SIL OFL 1.1) so the
-// app never needs to reach fonts.googleapis.com / fonts.gstatic.com at build or
-// runtime. It is the same variable Geist family (weights 100–900) and the same
-// latin subset that `Geist({ subsets: ["latin"] })` requested.
-const geistSans = localFont({
-  src: "./fonts/geist-latin.woff2",
-  variable: "--font-geist-sans",
+const notoSansEthiopic = localFont({
+  src: [
+    {
+      path: "./fonts/noto-sans-ethiopic-ethiopic-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "./fonts/noto-sans-ethiopic-latin-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-ethiopic",
   display: "swap",
-  weight: "100 900",
-  style: "normal",
+});
+
+const barlowSemiCondensed = localFont({
+  src: [
+    {
+      path: "./fonts/barlow-semi-condensed-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/barlow-semi-condensed-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/barlow-semi-condensed-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  variable: "--font-barlow-semi-condensed",
+  display: "swap",
 });
 
 export const metadata = {
@@ -41,7 +69,7 @@ export const viewport = {
   userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F5F9" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F5F7" },
     { media: "(prefers-color-scheme: dark)", color: "#12131A" },
   ],
 };
@@ -50,14 +78,15 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="am"
-      className={`${geistSans.variable} h-full antialiased`}
+      className={`${notoSansEthiopic.variable} ${barlowSemiCondensed.variable} h-full antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
       </head>
-      <body className="bg-[var(--c-bg)] text-[var(--c-text)] antialiased min-h-screen selection:bg-[var(--c-accent)] selection:text-white dark:selection:text-white">
+      <body className="bg-[var(--c-bg)] text-[var(--c-text)] antialiased min-h-screen selection:bg-[var(--c-accent)] selection:text-white dark:text-white dark:selection:text-[#17212B] dark:text-white">
         <ThemeProvider>
           <LanguageProvider>
             {children}

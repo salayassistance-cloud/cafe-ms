@@ -134,12 +134,29 @@ function makeEditConn({ menuItems = [], recipes = [], extraItems = [], inventory
       const ids = (filter?._id?.$in || []).map(String);
       return chain(inventory.filter((i) => ids.includes(String(i._id))));
     },
+    findById(id) {
+      const doc = inventory.find((i) => String(i._id) === String(id)) || null;
+      return { session: async () => doc };
+    },
+    updateOne: async () => ({ modifiedCount: 1 }),
   };
+  let reservationDoc = null;
   const InventoryReservation = {
-    findOne: () => chain(null),
-    create: async (docs) => docs,
-    deleteOne: async () => ({ deletedCount: 0 }),
-    findOneAndUpdate: async () => null,
+    findOne: () => chain(reservationDoc),
+    create: async (docs) => {
+      reservationDoc = docs[0];
+      return docs;
+    },
+    deleteOne: async () => {
+      const deleted = reservationDoc ? 1 : 0;
+      reservationDoc = null;
+      return { deletedCount: deleted };
+    },
+    findOneAndUpdate: async (filter, update) => {
+      if (!reservationDoc) return null;
+      if (update?.$set) Object.assign(reservationDoc, update.$set);
+      return reservationDoc;
+    },
   };
   const conn = {
     models: {
@@ -287,6 +304,7 @@ describe("H1.1 Gap 1: editOrderItems gates every added catalog line", () => {
       _id: INVENTORY_ID,
       name: "Injera",
       unit: "pcs",
+      stockGroup: "KITCHEN",
       cost: 5,
       currentStock: 100,
       reservedStock: 0,
@@ -299,7 +317,7 @@ describe("H1.1 Gap 1: editOrderItems gates every added catalog line", () => {
     const doc = await editOrderItems(
       conn,
       existing._id,
-      [{ op: "extra", lineId: String(line.lineId), extraItemId: EXTRA_ID, quantity: 2 }],
+      [{ op: "extra", lineId: String(line.lineId), extraItemId: EXTRA_ID, quantity: 2, sellingPrice: 40 }],
       { staffRole: "MANAGER", staffId: STAFF_ID }
     );
     assert.equal(writes.length, 1);
@@ -307,7 +325,10 @@ describe("H1.1 Gap 1: editOrderItems gates every added catalog line", () => {
     const component = updated.components.find((c) => c.kind === "PRICED_COMPONENT");
     assert.ok(component, "EXTRA component still resolves");
     assert.equal(String(component.extraItemId), EXTRA_ID);
-    assert.equal(component.quantity, 2);
+    assert.equal(component.waiterQuantity, 2, "the waiter-entered whole-line quantity is preserved");
+    assert.equal(component.stockQuantity, 2, "quantity is converted into stock units");
+    assert.equal(component.unitPrice, 40, "the whole-line selling price is snapshotted");
+    assert.equal(component.lineSum, 40, "the whole-line price is charged once, not per unit");
   });
 });
 
@@ -373,7 +394,7 @@ describe("H1.1 Gap 2: UNTRACKED suppression in the deduction plan", () => {
     });
     const raw = await calculateRawRequirements(conn, orderFor(TRACKED_ID));
     assert.deepEqual(raw.requirements, [
-      { inventoryItemId: INVENTORY_ID, unit: "g", requiredQuantity: 6 },
+      { inventoryItemId: INVENTORY_ID, unit: "g", requiredQuantity: 6, station: "KITCHEN" },
     ]);
   });
 

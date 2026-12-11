@@ -154,7 +154,7 @@ export default function GuestsPanel({
             </label>
             <div className="relative">
               <IconSearch
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <input
@@ -192,7 +192,7 @@ export default function GuestsPanel({
           {hasFilter ? (
             <button
               type="button"
-              className="h-9 rounded-full px-3 text-[11px] font-bold text-[#64748B] hover:bg-[#F4F5F9] dark:text-[#94A3B8] dark:hover:bg-[#252631]"
+              className="h-9 rounded-full px-3 text-[11px] font-bold text-[#667085] hover:bg-[#F3F5F7] dark:text-[#94A3B8] dark:hover:bg-[#252631]"
               onClick={() => {
                 setSearchInput("");
                 setSearch("");
@@ -213,12 +213,12 @@ export default function GuestsPanel({
       </Card>
 
       <Card className="p-4 sm:p-5">
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2A2B36]">
+        <div className="overflow-x-auto rounded-2xl border border-[#E5E9EF] dark:border-[#2A2B36]">
           <table className="w-full min-w-[860px] text-left text-sm">
             <caption className="sr-only">
               {t("guests.caption")}
             </caption>
-            <thead className="bg-[#F4F5F9] text-[11px] uppercase tracking-wide text-[#64748B] dark:bg-[#252631] dark:text-[#94A3B8]">
+            <thead className="bg-[#F3F5F7] text-[11px] uppercase tracking-wide text-[#667085] dark:bg-[#252631] dark:text-[#94A3B8]">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("common.guest")}</th>
                 <th scope="col" className="px-4 py-2.5 font-extrabold">{t("guests.colContact")}</th>
@@ -228,7 +228,7 @@ export default function GuestsPanel({
                 <th scope="col" className="px-4 py-2.5 text-right font-extrabold">{t("common.actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#2A2B36]">
+            <tbody className="divide-y divide-[#E5E9EF] dark:divide-[#2A2B36]">
               {loading ? (
                 <LoadingRow label={t("common.loadingGuests")} colSpan={6} />
               ) : items.length === 0 ? (
@@ -247,22 +247,22 @@ export default function GuestsPanel({
                 items.map((guest) => (
                   <tr key={guest.id} className="align-top hover:bg-[#F8FAFC] dark:hover:bg-[#252631]/60">
                     <td className="px-4 py-3">
-                      <p className="font-extrabold text-[#1E293B] dark:text-white">
+                      <p className="font-extrabold text-[#17212B] dark:text-white">
                         {guest.fullName || t("common.unnamedGuest")}
                       </p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {guest.nationality || t("common.nationalityNotRecorded")}
                       </p>
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{guest.phone || "—"}</p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {guest.email || t("common.noEmail")}
                       </p>
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{guest.idNumber || "—"}</p>
-                      <p className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      <p className="text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                         {guest.idType
                           ? t(
                               ID_TYPE_KEYS[guest.idType],
@@ -275,7 +275,7 @@ export default function GuestsPanel({
                     <td className="px-4 py-3">
                       <StatusBadge status={guest.isActive ? "ACTIVE" : "INACTIVE"} />
                     </td>
-                    <td className="px-4 py-3 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                    <td className="px-4 py-3 text-[11px] font-medium text-[#667085] dark:text-[#94A3B8]">
                       {formatDateTime(guest.createdAt)}
                     </td>
                     <td className="px-4 py-3">
@@ -536,7 +536,7 @@ function CreateGuestModal({ request, onClose, onCreated }) {
         >
           <textarea
             id="guest-notes"
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
+            className="w-full rounded-xl border border-[#E5E9EF] bg-white px-3 py-2 text-sm font-medium text-[#17212B] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/60 dark:border-[#2A2B36] dark:bg-[#12131A] dark:text-white dark:focus:ring-[#FF5E00]/60"
             rows={3}
             value={form.notes}
             onChange={(event) => update("notes", event.target.value)}

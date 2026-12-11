@@ -120,24 +120,36 @@ describe("OBS-1: immutable reservation statuses", () => {
       async endSession() {},
     };
 
+    const InventoryItem = {
+      find() {
+        const query = { session: () => query, lean: async () => [] };
+        return query;
+      },
+    };
+
     const conn = {
-      models: { InventoryReservation: Reservation, InventoryItem: {} },
+      models: { InventoryReservation: Reservation, InventoryItem },
       startSession: async () => session,
     };
 
-    const result = await reconcileOrderInventory(conn, { _id: ORDER_ID, items: [] });
-
-    // The write was attempted with the atomic predicate...
+    // The write was attempted with the atomic predicate, but it did not match,
+    // so reconciliation fails closed instead of returning the stale snapshot.
+    await assert.rejects(
+      () => reconcileOrderInventory(conn, { _id: ORDER_ID, items: [] }),
+      (err) => {
+        assert.equal(err.name, "InventoryReservationError");
+        assert.equal(err.code, "RESERVATION_CONFLICT");
+        assert.equal(err.status, 409);
+        return true;
+      }
+    );
     assert.equal(writes.length, 1);
     assert.deepEqual([...writes[0].filter.status.$nin], [
       "CONSUMING",
       "CONSUMED",
       "RELEASED",
     ]);
-    // ...it did not match, so the stale snapshot is never returned as success.
-    assert.notEqual(result, stale);
-    assert.equal(result.status, "CONSUMING");
-    assert.equal(readIndex, 3, "the conflict handler must re-read the committed state");
+    assert.equal(readIndex, 2, "the initial read and the in-transaction read only");
   });
 
   test("no-match without a replacement document surfaces a conflict", async () => {
@@ -171,8 +183,15 @@ describe("OBS-1: immutable reservation statuses", () => {
       async endSession() {},
     };
 
+    const InventoryItem = {
+      find() {
+        const query = { session: () => query, lean: async () => [] };
+        return query;
+      },
+    };
+
     const conn = {
-      models: { InventoryReservation: Reservation, InventoryItem: {} },
+      models: { InventoryReservation: Reservation, InventoryItem },
       startSession: async () => session,
     };
 

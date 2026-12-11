@@ -11,8 +11,8 @@ export default function manifest() {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#F4F5F9",
-    theme_color: "#FFDC00",
+    background_color: "#F3F5F7",
+    theme_color: "#FF5E00",
     categories: ["food", "business"],
     icons: [
       {

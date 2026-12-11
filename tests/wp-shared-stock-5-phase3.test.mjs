@@ -1,25 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
+import { register } from "node:module";
 
-import {
+register(new URL("./helpers/pos-phase25-loader.mjs", import.meta.url));
+
+const {
   normalizeAndMergeRequirements,
   planReconciliation,
   mintAllocationId,
   makeReservationRequirementKey,
   solveMultiStationStoreAllocation,
   buildPolicyACandidateStores,
-} from "../lib/inventoryReservationRules.js";
-import {
+} = await import("../lib/inventoryReservationRules.js");
+const {
   calculateRawRequirements,
   validateRequirements,
   ensureOrderInventoryReservation,
   reconcileOrderInventory,
   consumeOrderInventory,
   releaseOrderInventory,
-} from "../lib/inventoryReservationService.js";
-import { prepareInventoryDeduction } from "../lib/inventoryDeductionService.js";
-import { buildSaleDeductionIdempotencyKey } from "../lib/menuStation.js";
+} = await import("../lib/inventoryReservationService.js");
+const { prepareInventoryDeduction } = await import("../lib/inventoryDeductionService.js");
+const { buildSaleDeductionIdempotencyKey } = await import("../lib/menuStation.js");
 
 const OID_ORDER = "675000000000000000000001";
 const OID_MILK = "67500000000000000000000a";

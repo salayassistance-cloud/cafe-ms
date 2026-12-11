@@ -84,10 +84,10 @@ describe("BONO Phase 4-B9 — Manager UI/UX Consistency & Shared Controls", () =
   });
 
   test("ManagerSidebar full accent-color styling and glass-effect active state", () => {
-    // Light mode full yellow accent (#FFD600)
+    // Light mode unified orange accent (#FF5E00)
     assert.ok(
-      managerSidebar.includes("bg-[#FFD600]"),
-      "sidebar container must use light mode yellow accent bg-[#FFD600]"
+      managerSidebar.includes("bg-[#FF5E00]"),
+      "sidebar container must use light mode orange accent bg-[#FF5E00]"
     );
     // Dark mode full orange accent (#FF5E00)
     assert.ok(
@@ -111,8 +111,8 @@ describe("BONO Phase 4-B9 — Manager UI/UX Consistency & Shared Controls", () =
 
     // Inactive hover states
     assert.ok(
-      managerSidebar.includes("hover:bg-[#FACC15]"),
-      "light mode hover must use yellow tint #FACC15"
+      managerSidebar.includes("hover:bg-white/15"),
+      "light mode hover must use subtle translucent white on #FF5E00"
     );
     assert.ok(
       managerSidebar.includes("dark:hover:bg-[#F97316]"),

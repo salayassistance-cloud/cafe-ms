@@ -155,7 +155,7 @@ describe("Phase B — server-side route enforcement", () => {
     assert.ok(patch.includes("if (needsCompatibility)"));
     // M-1: activation reloads the stored tuple (incl. legacy isActive) so the
     // effective full tuple is validated before a recipe can deduct again.
-    assert.ok(patch.includes('select("menuItemId ingredients isActive")'));
+    assert.ok(patch.includes('select("menuItemId ingredients isActive'));
     assert.ok(patch.includes("const activating = data.isActive === true"));
   });
 

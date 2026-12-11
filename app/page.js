@@ -59,37 +59,39 @@ export default function PortalHub() {
 
   return (
     <PageFrame>
-      {/* Upper image section: yellow-tinted in light mode, orange-tinted in dark mode */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[280px] sm:h-[310px] lg:h-[330px] overflow-hidden border-b-2 border-[#FFD600] dark:border-[#FF5E00]"
-      >
+      {/* Upper image section: yellow-tinted in light mode, orange-tinted in dark mode.
+          The heading/subtitle render inside this band so they always sit on the
+          hero image (white in Light Mode, token colors in Dark Mode). */}
+      <div className="absolute inset-x-0 top-0 z-0 h-[280px] sm:h-[310px] lg:h-[330px] overflow-hidden border-b-2 border-[#FF5E00] dark:border-[#FF5E00]">
         <Image
           src="/home/homepage.png"
           alt=""
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center opacity-85 select-none"
+          className="pointer-events-none object-cover object-center opacity-85 select-none"
         />
-        <div className="absolute inset-0 bg-[#FFD600] opacity-40 mix-blend-multiply dark:bg-[#FF5E00]" />
-        <div className="absolute inset-0 bg-[#FFD600]/15 dark:bg-orange-600/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#FF5E00] opacity-40 mix-blend-multiply dark:bg-[#FF5E00]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#FF5E00]/15 dark:bg-orange-600/15" />
+        <div className="absolute inset-x-0 top-16 z-10 px-4 text-center sm:top-20 lg:top-auto lg:bottom-[76px]">
+          <h1 className="text-xl font-black tracking-tight text-white dark:text-[var(--c-text)] sm:text-3xl">
+            Avenue Hotel Management System
+          </h1>
+          <p className="mt-1.5 text-xs font-medium text-white dark:text-[var(--c-muted)] sm:text-sm">
+            {resolvedText(t, "homeSubtitleLine1", "One place for every daily operation.")}
+          </p>
+        </div>
       </div>
 
       <div className="hidden lg:block">
         <TopControls />
       </div>
 
-      <main className="relative z-10 flex w-full max-w-5xl flex-col mx-auto px-4 sm:px-6 mt-auto pt-16 pb-3 sm:pt-20 sm:pb-4">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-xl font-black tracking-tight text-[var(--c-text)] sm:text-3xl">
-            Avenue Hotel Management System
-          </h1>
-          <p className="mt-1.5 text-xs font-medium text-[var(--c-muted)] sm:text-sm">
-            {resolvedText(t, "homeSubtitleLine1", "One place for every daily operation.")}
-          </p>
-        </div>
-
+      {/* pt reserves the hero text band so the bottom-anchored grid can never
+          rise under the heading/subtitle when the viewport is short or zoomed.
+          On the 1366x768 reference the reserve matches the grid's bottom-anchored
+          top (~283px), so the cards overlap the hero bottom edge as designed. */}
+      <main className="relative z-10 flex w-full max-w-5xl flex-col mx-auto px-4 sm:px-6 mt-auto pt-28 pb-3 sm:pt-40 sm:pb-4 lg:pt-[283px] lg:pb-[18px]">
         {/* Mobile-only controls row: Language toggle aligned with WAITER (col 1), Theme toggle aligned with KITCHEN (col 2) */}
         <div className="flex lg:hidden items-center justify-between w-full mb-3 px-0.5">
           <LanguageToggle />

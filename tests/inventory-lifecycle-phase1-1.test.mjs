@@ -498,11 +498,12 @@ describe("Phase 1.1 lifecycle — source contracts", () => {
   });
 
   test("release/consumption rules are implemented as single atomic claims", () => {
+    const balanceWriter = src("lib/inventoryBalanceWriter.js");
     assert.ok(reservationService.includes('status: { $in: ["RESERVED", "APPROVED", "NO_INVENTORY"] }'));
-    assert.ok(reservationService.includes('{ $set: { status: "CONSUMING" } }'));
-    assert.ok(reservationService.includes("currentStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes("reservedStock: { $gte: consumeQty }"));
-    assert.ok(reservationService.includes('status: { $nin: ["RELEASED", "CONSUMED"] }'));
+    assert.ok(reservationService.includes('$set: { status: "CONSUMING" }'));
+    assert.ok(balanceWriter.includes("currentStock: { $gte: qty }"));
+    assert.ok(balanceWriter.includes("reservedStock: { $gte: qty }"));
+    assert.ok(reservationService.includes('status: { $nin: ["RELEASED", "CONSUMED", "CONSUMING"] }'));
     assert.ok(reservationService.includes('status: "CONSUMED"'));
     assert.ok(reservationService.includes("appendPostPreparationVoid"));
   });
@@ -515,7 +516,8 @@ describe("Phase 1.1 lifecycle — source contracts", () => {
     assert.ok(alerts.includes("availableStock"));
     assert.ok(alerts.includes('$ifNull: ["$reservedStock", 0]'));
     assert.ok(dashboard.includes("availableStock"));
-    assert.ok(dashboard.includes("$multiply: [\"$currentStock\", \"$cost\"]"), "physical value stays currentStock * cost");
+    assert.ok(dashboard.includes("$multiply"), "physical value stays currentStock * cost");
+    assert.ok(dashboard.includes('$multiply: [') && dashboard.includes('{ $ifNull: ["$currentStock", 0] }'));
     assert.ok(itemsRoute.includes("reservedStock"));
     assert.ok(ui.includes("availableStock"));
   });

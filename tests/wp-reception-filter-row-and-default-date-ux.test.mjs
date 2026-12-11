@@ -144,7 +144,6 @@ describe("WP-RECEPTION-FILTER-ROW-AND-DEFAULT-DATE-UX-CORRECTION-1", () => {
       "today",
       "tomorrow",
       "thisWeek",
-      "nextWeek",
     ]);
 
     const indexOf = (key) => RECEPTION_DATE_PRESETS.indexOf(key);
@@ -215,13 +214,18 @@ describe("WP-RECEPTION-FILTER-ROW-AND-DEFAULT-DATE-UX-CORRECTION-1", () => {
     }
   });
 
-  test("busy indicator and preset geometry stay reserved so the row cannot shift", () => {
-    assert.match(DATE_FILTER, /role="status"/);
-    assert.match(DATE_FILTER, /aria-live="polite"/);
-    assert.match(DATE_FILTER, /busy \? "" : "invisible"/);
-    // The busy slot is always mounted; only its visibility changes.
-    assert.doesNotMatch(DATE_FILTER, /busy \? <|busy && </);
-    // No clear/All dates control remains in this workflow.
+  test("no Refreshing indicator is rendered in the preset/Clear area", () => {
+    // The visible loading label, spinner and live-region slot are gone; the
+    // group still carries aria-busy for loading-state semantics.
+    assert.doesNotMatch(DATE_FILTER, /role="status"/);
+    assert.doesNotMatch(DATE_FILTER, /aria-live="polite"/);
+    assert.doesNotMatch(DATE_FILTER, /common\.refreshing/);
+    assert.doesNotMatch(DATE_FILTER, /RECEPTION_STATUS_SLOT_CLASS/);
+    assert.match(DATE_FILTER, /aria-busy=\{busy \|\| undefined\}/);
+    // Clear is offered only while a preset (or custom range) is committed, and
+    // its action is the original default state — never an all-dates query.
+    assert.match(DATE_FILTER, /activePreset \? \(/);
+    assert.match(DATE_FILTER, /getReceptionDefaultFilter/);
     assert.doesNotMatch(DATE_FILTER, /reception\.allDates|res\.clearDates|allowEmpty/);
   });
 

@@ -108,7 +108,9 @@ export default function PinGuard({ role, next }) {
       }
     } catch (err) {
       const m = err?.message || "";
-      if (/timed out|timeout/i.test(m)) setError("Network error. Please try again.");
+      const status = Number(err?.status) || 0;
+      if (status >= 500) setError("Service temporarily unavailable. Please try again.");
+      else if (/timed out|timeout/i.test(m)) setError("Network error. Please try again.");
       else if (/Failed to fetch|NetworkError/i.test(m)) setError("Network error. Please try again.");
       else if (/disabled|inactive/i.test(m)) setError("Your waiter account is inactive. Please contact the manager.");
       else setError("Invalid username or PIN.");
@@ -165,17 +167,17 @@ export default function PinGuard({ role, next }) {
   if (role === "WAITER") {
     const canSubmit = username.trim().length > 0 && /^\d{4}$/.test(pin) && !busy;
     return (
-      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F4F5F9] dark:bg-[#12131A] px-4 py-6 text-[#1E293B] dark:text-white overflow-y-auto">
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F3F5F7] dark:bg-[#12131A] px-4 py-6 text-[#17212B] dark:text-white overflow-y-auto">
         <div className="w-full max-w-sm my-auto">
           <div className="mb-5 text-center">
-            <h1 className="text-xl font-extrabold tracking-tight text-[#1E293B] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#17212B] dark:text-white sm:text-2xl">
               {ROLE_LABEL[role] || "Portal"}
             </h1>
           </div>
-          <div className="rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-5 sm:p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)]">
+          <div className="rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-5 sm:p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)]">
             <form onSubmit={submitWaiterLogin} className="space-y-3.5" noValidate>
               <label className="block">
-                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">Username</span>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">Username</span>
                 <input
                   type="text"
                   autoComplete="username"
@@ -183,11 +185,11 @@ export default function PinGuard({ role, next }) {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. abebe"
                   disabled={busy}
-                  className="h-10 w-full rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3.5 text-sm font-semibold text-[#1E293B] dark:text-white placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] disabled:opacity-60"
+                  className="h-10 w-full rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3.5 text-sm font-semibold text-[#17212B] dark:text-white placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] disabled:opacity-60"
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#64748B] dark:text-[#94A3B8]">4-Digit PIN</span>
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#667085] dark:text-[#94A3B8]">4-Digit PIN</span>
                 <input
                   type="password"
                   inputMode="numeric"
@@ -198,7 +200,7 @@ export default function PinGuard({ role, next }) {
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
                   placeholder="••••"
                   disabled={busy}
-                  className="h-10 w-full rounded-xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3.5 text-sm font-semibold tracking-[0.35em] text-[#1E293B] dark:text-white placeholder:text-[#94A3B8] placeholder:tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-[#FFD600]/30 focus:border-[#FFD600]/40 dark:focus:ring-[#FF5E00]/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] disabled:opacity-60"
+                  className="h-10 w-full rounded-xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#12131A] px-3.5 text-sm font-semibold tracking-[0.35em] text-[#17212B] dark:text-white placeholder:text-[#94A3B8] placeholder:tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-[#FF5E00]/30 focus:border-[#FF5E00]/40 dark:focus:ring-[#FF5E00]/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] disabled:opacity-60"
                 />
               </label>
               {error && (
@@ -209,7 +211,7 @@ export default function PinGuard({ role, next }) {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-[#FFD600] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-[#1E293B] dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-[#FF5E00] dark:bg-[#FF5E00] text-sm font-black uppercase tracking-wide text-white dark:text-white shadow-sm transition-all duration-150 ease-out active:shadow-inner disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Signing in..." : "Sign In"}
               </button>
@@ -222,15 +224,15 @@ export default function PinGuard({ role, next }) {
 
   // KITCHEN / BARISTA / MANAGER: PIN only (legacy shared PIN, Staff-based)
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F4F5F9] dark:bg-[#12131A] px-4 py-6 text-[#1E293B] dark:text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F3F5F7] dark:bg-[#12131A] px-4 py-6 text-[#17212B] dark:text-white">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#1E293B] dark:text-white sm:text-2xl">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#17212B] dark:text-white sm:text-2xl">
             {ROLE_LABEL[role] || "Portal"}
           </h1>
         </div>
-        <div className="rounded-3xl border border-[#E2E8F0]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)]">
-          <p className="mb-4 text-center text-sm font-semibold text-[#64748B] dark:text-[#94A3B8]">
+        <div className="rounded-3xl border border-[#E5E9EF]/60 dark:border-[#2A2B36] bg-white dark:bg-[#1C1D24] p-6 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05)]">
+          <p className="mb-4 text-center text-sm font-semibold text-[#667085] dark:text-[#94A3B8]">
             {t("enterPin") || "Enter your 4-digit PIN"}
           </p>
           <PinKeypad value={pin} onChange={setPin} onSubmit={submitPin} disabled={busy} submitLabel={busy ? t("verifying") : t("signInBtn")} />

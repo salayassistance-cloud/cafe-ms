@@ -22,14 +22,13 @@ function readRepoFile(relPath) {
 }
 
 describe("WP-RECEPTION-DATE-PRESET-FILTER-1", () => {
-  test("uses exactly six presets in order and computes Monday–Sunday Addis ranges", () => {
+  test("uses exactly five presets in order and computes Monday–Sunday Addis ranges", () => {
     assert.deepEqual([...RECEPTION_DATE_PRESETS], [
       "lastWeek",
       "yesterday",
       "today",
       "tomorrow",
       "thisWeek",
-      "nextWeek",
     ]);
 
     // 2026-12-09 is a Wednesday in Africa/Addis_Ababa.
@@ -42,8 +41,6 @@ describe("WP-RECEPTION-DATE-PRESET-FILTER-1", () => {
       // Current Monday–Sunday week.
       thisWeek: { from: "2026-12-07", to: "2026-12-13" },
       tomorrow: { from: "2026-12-10", to: "2026-12-10" },
-      // Next complete Monday–Sunday week.
-      nextWeek: { from: "2026-12-14", to: "2026-12-20" },
     };
 
     for (const presetKey of RECEPTION_DATE_PRESETS) {
@@ -54,7 +51,7 @@ describe("WP-RECEPTION-DATE-PRESET-FILTER-1", () => {
       );
     }
 
-    for (const key of ["lastWeek", "thisWeek", "nextWeek"]) {
+    for (const key of ["lastWeek", "thisWeek"]) {
       const range = expected[key];
       const startDow = new Date(`${range.from}T12:00:00+03:00`).getUTCDay();
       const endDow = new Date(`${range.to}T12:00:00+03:00`).getUTCDay();
@@ -65,6 +62,8 @@ describe("WP-RECEPTION-DATE-PRESET-FILTER-1", () => {
     // Custom/manual state has no computed preset range.
     assert.equal(getReceptionDatePresetRange("custom", wednesday), null);
     assert.equal(getReceptionDatePresetRange("unknown", wednesday), null);
+    // The removed Next Week preset has no computed range either.
+    assert.equal(getReceptionDatePresetRange("nextWeek", wednesday), null);
   });
 
   test("detects a preset for diagnostics and treats manual dates as custom", () => {
@@ -90,9 +89,10 @@ describe("WP-RECEPTION-DATE-PRESET-FILTER-1", () => {
       detectActiveReceptionPreset("2026-12-10", "2026-12-10", ref),
       "tomorrow"
     );
+    // Next Week is no longer a preset, so its old bounds are a custom range.
     assert.equal(
       detectActiveReceptionPreset("2026-12-14", "2026-12-20", ref),
-      "nextWeek"
+      "custom"
     );
     // Manual date change outside presets activates custom
     assert.equal(

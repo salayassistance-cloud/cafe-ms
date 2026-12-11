@@ -284,6 +284,14 @@ export async function withHotelReplicaSetHarness(options = {}) {
     sanitized.code = error?.code;
     sanitized.status = error?.status;
     sanitized.details = error?.details;
+    // Preserve the wrapped cause for diagnosis. The sanitized message is still
+    // the only thing surfaced to callers; the stack keeps the failing line.
+    if (error && typeof error === "object") {
+      sanitized.cause = error;
+      if (typeof error.stack === "string") {
+        sanitized.stack = `${sanitized.stack}\nCaused by:\n${error.stack}`;
+      }
+    }
     throw sanitized;
   } finally {
     if (connection) {

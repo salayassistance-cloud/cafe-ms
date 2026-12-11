@@ -28,7 +28,7 @@ export default async function InventoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F3F5F7] dark:bg-[#12131A] flex flex-col lg:flex-row">
       <ManagerSidebar />
       <div className="flex-1 min-w-0 overflow-x-hidden">
         <InventoryUI menuPolicies={menuPolicies} />

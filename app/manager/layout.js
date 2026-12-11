@@ -10,7 +10,7 @@ export default async function ManagerLayout({ children }) {
   const session = await getPortalSession("MANAGER");
   if (!session) return <PinGuard role="MANAGER" next="/manager/reports" />;
   return (
-    <div className="min-h-screen bg-[#F4F5F9] dark:bg-[#12131A]">
+    <div className="min-h-screen bg-[#F3F5F7] dark:bg-[#12131A]">
       {children}
     </div>
   );

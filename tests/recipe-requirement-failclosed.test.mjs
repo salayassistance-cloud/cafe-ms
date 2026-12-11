@@ -138,7 +138,7 @@ describe("H-1: malformed required recipe rows stay unresolved", () => {
     const service = src("lib/inventoryReservationService.js");
     const forwarded = service.match(/unresolved: raw\.unresolved/g) || [];
     assert.equal(forwarded.length, 6, "all six validateRequirements call sites must pass the seed");
-    assert.ok(service.includes("unresolved: Array.isArray(plan.unresolved)"));
+    assert.ok(service.includes("Array.isArray(plan.unresolved)"));
     assert.ok(service.includes('code: "INVENTORY_UNRESOLVED"'));
   });
 });

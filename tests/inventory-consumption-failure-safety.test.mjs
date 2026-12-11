@@ -59,16 +59,49 @@ function harness(reservation, { updated = null } = {}) {
   };
 
   const InventoryItem = {
+    findById(id) {
+      return {
+        session: async () => ({
+          _id: id,
+          stores: null,
+          unit: "g",
+          currentStock: 100,
+          reservedStock: 10,
+        }),
+      };
+    },
     updateOne(filter, update, options) {
       itemWrites.push({ filter, update, options });
       return { modifiedCount: 1 };
     },
   };
 
+  // One qualifying SaleDeduction movement so the whole-order void path can
+  // validate, reclassify, and audit it.
+  const qualifyingMovements = [
+    {
+      _id: "507f1f77bcf86cd799439099",
+      item: ITEM_ID,
+      quantity: 10,
+      unit: "g",
+      reason: "SaleDeduction",
+    },
+  ];
+
   const StockMovement = {
+    find() {
+      const query = { session: () => query, lean: async () => qualifyingMovements };
+      return query;
+    },
     updateMany(filter, update, options) {
       movementWrites.push({ filter, update, options });
       return { modifiedCount: 1 };
+    },
+  };
+
+  const InventoryAudit = {
+    async create(docs) {
+      return docs;
     },
   };
 
@@ -80,7 +113,12 @@ function harness(reservation, { updated = null } = {}) {
   };
 
   const conn = {
-    models: { InventoryReservation: Reservation, InventoryItem, StockMovement },
+    models: {
+      InventoryReservation: Reservation,
+      InventoryItem,
+      StockMovement,
+      InventoryAudit,
+    },
     startSession: async () => {
       sessions.push(session);
       return session;
@@ -160,9 +198,17 @@ describe("OBS-6 P1 S3: payment-failure release cannot void consumed stock", () =
 
     assert.equal(result, released);
     assert.equal(h.itemWrites.length, 1, "the held quantity is returned");
-    assert.deepEqual(h.itemWrites[0].update[0].$set.reservedStock.$max[0], 0);
+    assert.equal(
+      h.itemWrites[0].update.$inc.reservedStock,
+      -10,
+      "reservedStock is decremented by the released hold"
+    );
     assert.equal(h.reservationWrites.length, 1);
-    assert.equal(h.reservationWrites[0].update.$push, undefined, "no void is appended");
+    assert.equal(
+      h.reservationWrites[0].update.$push?.voids,
+      undefined,
+      "no void is appended"
+    );
     assert.equal(h.movementWrites.length, 0, "no movement is reclassified");
   });
 });
